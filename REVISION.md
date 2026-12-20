@@ -1,0 +1,69 @@
+# Revisión del proyecto · 2026-12-20
+
+Revisión completa de código, datos, rendimiento, UX y tests antes de empezar con Johto.
+
+## Estado base
+
+- 69 tests en verde (`npm.cmd test`), build correcto (`npm.cmd run build`).
+- 51 archivos en `src/` (~405 KB), 186 especies, 170 movimientos, 236 sprites locales.
+- Kanto completo (151 especies). Resto de regiones con presencia simbólica: Johto 6, Hoenn 7, Sinnoh 6, Teselia 4, Kalos 1, Alola 5, Galar 4, Paldea 2.
+
+## Puntos fuertes
+
+- Buena separación de la lógica pura de batalla en `src/battle/` y datos en `src/data/`.
+- Tests unitarios rápidos y variados (habilidades, clima, trampas, dobles, PP, objetos, robustez…).
+- Audio procedural propio (`audio.mjs`) sin archivos externos.
+- Respeto por `prefers-reduced-motion`, guards de `localStorage`, saneado de datos guardados.
+- Ya hay scripts de generación de contenido (`scripts/prepare-kanto*.mjs`) que sirven de base para Johto.
+
+## Hallazgos prioritarios
+
+### 1. Sprites remotos en tiempo de ejecución (alto)
+68 de las 186 especies (33 de Kanto, incluidas evoluciones icónicas como Charizard, Pikachu, Gengar, Dragonite, Snorlax y los legendarios) no tienen `localSprite` y se descargan de `raw.githubusercontent.com` al iniciar: **136 peticiones HTTP** solo de sprites. Sin internet (o con rate limit) esas especies se quedan sin imagen.
+**Propuesta:** descargar los sprites que faltan a `public/sprites/pokemon/` con un script y poner `localSprite: true` a todas. Dejar un fallback visual si falta un archivo.
+
+### 2. Carga inicial pesada y sin indicador (alto)
+- Se precargan 372 imágenes de sprite.
+- Se cargan 4 escenarios `_legacy` (JPG, ~899 KB) que ya no se usan porque existen los SVG v2 (~655 KB).
+- La portada pesa 838 KB.
+- No hay pantalla de carga ni barra de progreso: durante la precarga la pantalla queda vacía.
+**Propuesta:** pantalla de carga con progreso, no precargar los `_legacy` (cargarlos solo como fallback) y, si hace falta, reducir el peso de la portada.
+
+### 3. Lógica de combate concentrada en `main.js` (alto, riesgo para Johto)
+`src/main.js` tiene 1.907 líneas. `performStatusAwareMove` ronda las 250 líneas y `resolvePlayerMove` / `resolveEnemyMove` están duplicados casi línea por línea. Los tests no cubren el flujo completo de un turno porque depende de la escena Phaser.
+**Propuesta:** extraer un motor de turno puro (sin Phaser) que devuelva eventos/mensajes, y dejar `main.js` como responsable de UI y animación. Así se pueden testear turnos completos y añadir cientos de especies con red de seguridad.
+
+### 4. UX: dependencia de `window.prompt` / `window.confirm` (medio)
+Hay 9 usos (buscar Pokémon, buscar movimiento, mote, IV/EV, nivel, nombre de equipo, borrar equipo, nivel fijo, buscar rival). Rompen la estética del juego, son incómodos en móvil y algunos navegadores los bloquean.
+También falta soporte de teclado (solo existe el `keydown` para desbloquear audio): no hay Esc para volver, Enter para confirmar, etc.
+**Propuesta:** campo de texto propio en Phaser para búsqueda y nombres; confirmaciones integradas; atajos Esc/Enter/flechas.
+
+### 5. Consistencia de datos (medio)
+- `Cinderace`: su movimiento inicial `terremoto` no está en su learnset (`APRENDIZAJE`).
+- Movimientos duplicados: `colmilloHielo` / `mordiscoHielo` (mismo "Colmillo hielo") y `garraDragon` / `garraDragon2` (mismo "Garra dragón").
+- Movimientos que nadie puede aprender: `redViscosa`, `ataqueArena`, `garraDragon2`.
+- Claves de movimiento con acentos o ñ (`psíquico`, `gruñido`, `arañazo`, `puño*`, `cañonResplandor`): funcionan, pero son frágiles para scripts y búsquedas.
+- En el editor de objetos existe la pestaña "MEGAPIEDRAS · Próximamente" (placeholder).
+
+### 6. Documentación y pipeline de contenido (medio)
+No hay README ni documentación del formato de datos. Para Johto conviene:
+- README con estructura, comandos (`npm.cmd test`, `npm.cmd run dev`, `npm run build`), convenciones y cómo añadir especies/movimientos.
+- Un script genérico `prepare-region.mjs` parametrizable (ID de región) en lugar de duplicar `prepare-kanto.mjs`.
+
+### 7. Detalles menores
+- `move-details.mjs`: los estados con probabilidad 100 % se describen como "Puede dormir/paralizar" en vez de "Duerme/Paraliza".
+- Equipos guardados: no se puede sobrescribir ni renombrar; al cargar uno no se avisa de que se reemplaza el equipo actual; máximo 6.
+- No se puede reordenar el equipo (el primer espacio es siempre el activo en individual).
+- Dobles tiene su propio motor (`battle/doubles.mjs`) separado del de individual: algunas reglas no tienen paridad exacta (p. ej. precisión en movimientos de estado). Conviene unificarlo cuando se extraiga el motor.
+- Aviso de build por tamaño de chunk (>500 KB, por Phaser). No es grave; se puede ajustar o dividir.
+
+## Plan sugerido antes de Johto (Fase 0)
+
+1. Sprites locales para todas las especies + fallback.
+2. Pantalla de carga y quitar precarga de escenarios legacy.
+3. Correcciones de datos (Cinderace, duplicados, movimientos huérfanos, clave `psíquico` si se decide normalizar).
+4. README + script de región reutilizable.
+5. Sustituir `prompt`/`confirm` por UI propia y añadir teclado básico.
+6. (Opcional pero recomendado) Extraer motor de turno testeable de `main.js`.
+
+Con esto, Johto se puede añadir como una tanda de datos más, sin arrastrar deuda técnica ni riesgos de regresión.
