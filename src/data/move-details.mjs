@@ -1,7 +1,7 @@
 import { STATUS_MOVES } from './status.mjs';
 
 const stats = { atk: 'Ataque', def: 'Defensa', spa: 'At. especial', spd: 'Def. especial', spe: 'Velocidad', accuracy: 'Precisión', evasion: 'Evasión' };
-const statuses = { quemadura: 'quemar', paralisis: 'paralizar', veneno: 'envenenar', toxico: 'envenenar gravemente', sueno: 'dormir', congelacion: 'congelar' };
+const statuses = { quemadura: ['quemar', 'quema'], paralisis: ['paralizar', 'paraliza'], veneno: ['envenenar', 'envenena'], toxico: ['envenenar gravemente', 'envenena gravemente'], sueno: ['dormir', 'duerme'], congelacion: ['congelar', 'congela'] };
 const fields = { rain: 'lluvia', sun: 'sol intenso', sand: 'tormenta de arena', snow: 'nieve', electric: 'campo eléctrico', grassy: 'campo de hierba', misty: 'campo de niebla', psychic: 'campo psíquico' };
 const hazards = { rocks: 'Trampa Rocas', spikes: 'Púas', toxic: 'Púas Tóxicas', web: 'Red Viscosa' };
 const spread = new Set(['terremoto', 'surf', 'avalancha', 'ventisca', 'chispazo', 'aireAfilado', 'ondaIgnea', 'ondaToxica', 'meteoros', 'vientoHielo', 'disparoDemora', 'burbuja']);
@@ -10,7 +10,9 @@ export function moveDetails(move, key) {
     if (!move) return null;
     const effects = [];
     const status = STATUS_MOVES[key];
-    if (status) effects.push((status.chance === 100 ? 'Puede ' : 'Tiene un ' + status.chance + '% de probabilidad de ') + statuses[status.status] + ' al objetivo.');
+    if (status) effects.push(status.chance === 100
+        ? statuses[status.status][1].charAt(0).toUpperCase() + statuses[status.status][1].slice(1) + ' al objetivo.'
+        : 'Tiene un ' + status.chance + '% de probabilidad de ' + statuses[status.status][0] + ' al objetivo.');
     if (move.healFraction) effects.push('Recupera el ' + Math.round(move.healFraction * 100) + '% de sus PS máximos.');
     if (key === 'transformacion') effects.push('Copia la forma, estadísticas, habilidad y movimientos del rival.');
     if (key === 'salpicadura') effects.push('No produce ningún efecto.');

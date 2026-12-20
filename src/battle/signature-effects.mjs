@@ -1,6 +1,6 @@
 export const SIGNATURE_ATTACKS = {
     lanzallamas: 550, hidrobomba: 600, rayo: 480, bolaSombra: 600,
-    garraDragon: 280, garraDragon2: 280, terremoto: 500
+    garraDragon: 280, garraDragon: 280, terremoto: 500
 };
 export const SIGNATURE_BOOSTS = new Set(['danzaEspada', 'danzaDragon', 'pazMental', 'agilidad']);
 

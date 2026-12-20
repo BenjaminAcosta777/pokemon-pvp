@@ -1,13 +1,13 @@
 export const slugs = {
     zumbido:'bug-buzz', ataqueAla:'wing-attack', confusion:'confusion', paranormal:'extrasensory',
     ondaVoltio:'shock-wave', chupavidas:'leech-life', meteoros:'swift', vientoHielo:'icy-wind',
-    polvoVeneno:'poison-powder', alaAcero:'steel-wing', psíquico:'psychic', gigaDrenado:'giga-drain',
-    puñoDrenaje:'drain-punch', puñoIncremento:'power-up-punch', golpeRoca:'rock-smash',
+    polvoVeneno:'poison-powder', alaAcero:'steel-wing', psiquico:'psychic', gigaDrenado:'giga-drain',
+    punoDrenaje:'drain-punch', punoIncremento:'power-up-punch', golpeRoca:'rock-smash',
     ondaToxica:'sludge-wave', lodo:'sludge', hojaMagica:'magical-leaf', garraMetal:'metal-claw',
-    golpeAereo:'aerial-ace', puñoSombra:'shadow-punch', bombaGermen:'seed-bomb',
-    ultrapuño:'mach-punch', esferaAural:'aura-sphere', pistolaAgua:'water-gun', megacuerno:'megahorn',
+    golpeAereo:'aerial-ace', punoSombra:'shadow-punch', bombaGermen:'seed-bomb',
+    ultrapuno:'mach-punch', esferaAural:'aura-sphere', pistolaAgua:'water-gun', megacuerno:'megahorn',
     ondaMental:'psystrike', ondaCertera:'focus-blast', bolaSombra:'shadow-ball', rayoHielo:'ice-beam',
-    lanzallamas:'flamethrower', 'psíquico':'psychic', pazMental:'calm-mind', recuperacion:'recover',
+    lanzallamas:'flamethrower', 'psiquico':'psychic', pazMental:'calm-mind', recuperacion:'recover',
     rayo:'thunderbolt', terremoto:'earthquake', trueno:'thunder', sofoco:'overheat',
     vendaval:'hurricane', ventisca:'blizzard', aireAfilado:'air-cutter', paisajeNevado:'snowscape',
     poderPasado:'ancient-power', tajoAereo:'air-slash', rayoSolar:'solar-beam', ondaIgnea:'heat-wave',
@@ -16,14 +16,14 @@ export const slugs = {
     bombaLodo:'sludge-bomb', somnifero:'sleep-powder', bombaAcida:'acid-spray', latigazo:'power-whip',
     campoHierba:'grassy-terrain', puyaNociva:'poison-jab', hidrobomba:'hydro-pump', surf:'surf',
     giroToxico:'mortal-spin', puasToxicas:'toxic-spikes', escaldar:'scald', hidroariete:'liquidation',
-    'puñoDinamico':'dynamic-punch', abocajarro:'close-combat', cascada:'waterfall', descanso:'rest',
-    'puñoHielo':'ice-punch', fuerzaBruta:'superpower', ondaVacio:'vacuum-wave',
+    'punoDinamico':'dynamic-punch', abocajarro:'close-combat', cascada:'waterfall', descanso:'rest',
+    'punoHielo':'ice-punch', fuerzaBruta:'superpower', ondaVacio:'vacuum-wave',
     taladradora:'drill-run', rocaAfilada:'stone-edge', cuchillada:'slash', giroRapido:'rapid-spin',
     danzaEspada:'swords-dance', tajoUmbrio:'night-slash', golpeCabeza:'headbutt', dobleFilo:'double-edge',
     ataqueRapido:'quick-attack', malicioso:'leer', picoTaladro:'drill-peck', agilidad:'agility',
     enviteIgneo:'flare-blitz', 'tajoCruzado':'cross-chop', velocidadExtrema:'extreme-speed',
-    venenoX:'cross-poison', triturar:'crunch', 'puñoFuego':'fire-punch', toxico:'toxic',
+    venenoX:'cross-poison', triturar:'crunch', 'punoFuego':'fire-punch', toxico:'toxic',
     trueno:'thunder', llamarada:'fire-blast', puas:'spikes', trampaRocas:'stealth-rock',
-    'puñoHielo':'ice-punch', acuaCola:'aqua-tail', avalancha:'rock-slide'
+    'punoHielo':'ice-punch', acuaCola:'aqua-tail', avalancha:'rock-slide'
 };
 

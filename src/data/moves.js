@@ -50,18 +50,18 @@ export const MOVIMIENTOS = {
     pazMental: { nombre: 'Paz mental', tipo: 'Psíquico', categoria: 'estado', poder: 0, precision: 100, prioridad: 0, pp: 20, efecto: 'estadistica', objetivo: 'usuario', cambios: { spa: 1, spd: 1 } },
     psicocarga: { nombre: 'Psicocarga', tipo: 'Psíquico', categoria: 'especial', poder: 80, precision: 100, prioridad: 0, pp: 10, defensaFisica: true },
     tajoCruzado: { nombre: 'Tajo cruzado', tipo: 'Lucha', categoria: 'fisico', poder: 100, precision: 80, prioridad: 0, pp: 5, criticoAlto: true },
-    puñoDinamico: { nombre: 'Puño dinámico', tipo: 'Lucha', categoria: 'fisico', poder: 100, precision: 50, prioridad: 0, pp: 5, confusionChance: 100 },
+    punoDinamico: { nombre: 'Puño dinámico', tipo: 'Lucha', categoria: 'fisico', poder: 100, precision: 50, prioridad: 0, pp: 5, confusionChance: 100 },
     avalancha: { nombre: 'Avalancha', tipo: 'Roca', categoria: 'fisico', poder: 75, precision: 90, prioridad: 0, pp: 10, retroceso: 30 },
     escaldar: { nombre: 'Escaldar', tipo: 'Agua', categoria: 'especial', poder: 80, precision: 100, prioridad: 0, pp: 15 },
     acuaCola: { nombre: 'Acua cola', tipo: 'Agua', categoria: 'fisico', poder: 90, precision: 90, prioridad: 0, pp: 10 },
     cascada: { nombre: 'Cascada', tipo: 'Agua', categoria: 'fisico', poder: 80, precision: 100, prioridad: 0, pp: 15, retroceso: 20 },
     enviteIgneo: { nombre: 'Envite ígneo', tipo: 'Fuego', categoria: 'fisico', poder: 120, precision: 100, prioridad: 0, pp: 15, recoilFraction: 0.333333 },
     danzaDragon: { nombre: 'Danza dragón', tipo: 'Dragón', categoria: 'estado', poder: 0, precision: 100, prioridad: 0, pp: 20, efecto: 'estadistica', objetivo: 'usuario', cambios: { atk: 1, spe: 1 } },
-    puñoBala: { nombre: 'Puño bala', tipo: 'Acero', categoria: 'fisico', poder: 40, precision: 100, prioridad: 1, pp: 30 },
+    punoBala: { nombre: 'Puño bala', tipo: 'Acero', categoria: 'fisico', poder: 40, precision: 100, prioridad: 1, pp: 30 },
     tijeraX: { nombre: 'Tijera X', tipo: 'Bicho', categoria: 'fisico', poder: 80, precision: 100, prioridad: 0, pp: 15 },
     cabezaHierro: { nombre: 'Cabeza de hierro', tipo: 'Acero', categoria: 'fisico', poder: 80, precision: 100, prioridad: 0, pp: 15, retroceso: 30 },
-    puñoMeteoro: { nombre: 'Puño meteoro', tipo: 'Acero', categoria: 'fisico', poder: 90, precision: 90, prioridad: 0, pp: 10, subeAtaque: 20 },
-    cañonResplandor: { nombre: 'Cañón resplandor', tipo: 'Acero', categoria: 'especial', poder: 80, precision: 100, prioridad: 0, pp: 10 },
+    punoMeteoro: { nombre: 'Puño meteoro', tipo: 'Acero', categoria: 'fisico', poder: 90, precision: 90, prioridad: 0, pp: 10, subeAtaque: 20 },
+    canonResplandor: { nombre: 'Cañón resplandor', tipo: 'Acero', categoria: 'especial', poder: 80, precision: 100, prioridad: 0, pp: 10 },
     pulsoDragon: { nombre: 'Pulso dragón', tipo: 'Dragón', categoria: 'especial', poder: 85, precision: 100, prioridad: 0, pp: 10 },
     garraSombra: { nombre: 'Garra umbría', tipo: 'Fantasma', categoria: 'fisico', poder: 70, precision: 100, prioridad: 0, pp: 15, criticoAlto: true },
     conchaFilo: { nombre: 'Concha filo', tipo: 'Agua', categoria: 'fisico', poder: 75, precision: 95, prioridad: 0, pp: 10, bajaDefensa: 50 },
@@ -74,7 +74,7 @@ export const MOVIMIENTOS = {
     desarme: { nombre: 'Desarme', tipo: 'Siniestro', categoria: 'fisico', poder: 65, precision: 100, prioridad: 0, pp: 20 },
     carantona: { nombre: 'Carantoña', tipo: 'Hada', categoria: 'fisico', poder: 90, precision: 90, prioridad: 0, pp: 10 },
     ondaCertera: { nombre: 'Onda certera', tipo: 'Lucha', categoria: 'especial', poder: 120, precision: 70, prioridad: 0, pp: 5 },
-    puñoTrueno: { nombre: 'Puño trueno', tipo: 'Eléctrico', categoria: 'fisico', poder: 75, precision: 100, prioridad: 0, pp: 15 },
+    punoTrueno: { nombre: 'Puño trueno', tipo: 'Eléctrico', categoria: 'fisico', poder: 75, precision: 100, prioridad: 0, pp: 15 },
     toxico: {
         nombre: 'Tóxico', tipo: 'Veneno', categoria: 'estado',
         poder: 0, precision: 90, prioridad: 0, pp: 10
@@ -175,11 +175,11 @@ export const MOVIMIENTOS = {
         nombre: 'Rayo confuso', tipo: 'Fantasma', categoria: 'estado',
         poder: 0, precision: 100, prioridad: 0, pp: 10, efecto: 'confusion'
     },
-    puñoFuego: {
+    punoFuego: {
         nombre: 'Puño fuego', tipo: 'Fuego', categoria: 'fisico',
         poder: 75, precision: 100, prioridad: 0, pp: 15
     },
-    puñoHielo: {
+    punoHielo: {
         nombre: 'Puño hielo', tipo: 'Hielo', categoria: 'fisico',
         poder: 75, precision: 100, prioridad: 0, pp: 15
     },
@@ -199,20 +199,12 @@ export const MOVIMIENTOS = {
         nombre: 'Terremoto', tipo: 'Tierra', categoria: 'fisico',
         poder: 100, precision: 100, prioridad: 0, pp: 10
     },
-    garraDragon2: {
-        nombre: 'Garra dragón', tipo: 'Dragón', categoria: 'fisico',
-        poder: 80, precision: 100, prioridad: 0, pp: 15
-    },
     excavar: {
         nombre: 'Excavar', tipo: 'Tierra', categoria: 'fisico',
         poder: 80, precision: 100, prioridad: 0, pp: 10
     },
     mordiscoFuego: {
         nombre: 'Colmillo ígneo', tipo: 'Fuego', categoria: 'fisico',
-        poder: 65, precision: 95, prioridad: 0, pp: 15
-    },
-    mordiscoHielo: {
-        nombre: 'Colmillo hielo', tipo: 'Hielo', categoria: 'fisico',
         poder: 65, precision: 95, prioridad: 0, pp: 15
     },
     ataqueArena: {
@@ -232,7 +224,7 @@ export const MOVIMIENTOS = {
         nombre: 'Psicorrayo', tipo: 'Psíquico', categoria: 'especial',
         poder: 65, precision: 100, prioridad: 0, pp: 20
     },
-    psíquico: {
+    psiquico: {
         nombre: 'Psíquico', tipo: 'Psíquico', categoria: 'especial',
         poder: 90, precision: 100, prioridad: 0, pp: 10
     },
@@ -278,7 +270,7 @@ export const MOVIMIENTOS = {
         efecto: 'estadistica', objetivo: 'usuario',
         cambios: { spe: 2 }
     },
-    gruñido: {
+    grunido: {
         nombre: 'Gruñido', tipo: 'Normal', categoria: 'estado',
         poder: 0, precision: 100, prioridad: 0, pp: 40,
         efecto: 'estadistica', objetivo: 'rival',

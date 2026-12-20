@@ -18,6 +18,6 @@ test('los iniciales evolucionados tienen movimientos y habilidades disponibles',
 
 test('Puño Férreo potencia los puñetazos', () => {
     const attacker = { ability: 'Puño Férreo', hp: 100, maxHP: 100 };
-    assert.equal(abilityDamage(attacker, {}, { ...MOVIMIENTOS.puñoFuego, key: 'puñoFuego' }), 1.2);
+    assert.equal(abilityDamage(attacker, {}, { ...MOVIMIENTOS.punoFuego, key: 'punoFuego' }), 1.2);
     assert.equal(abilityDamage(attacker, {}, { ...MOVIMIENTOS.lanzallamas, key: 'lanzallamas' }), 1);
 });

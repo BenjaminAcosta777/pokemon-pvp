@@ -133,8 +133,8 @@ export const customizationUI = {
         const build = getBuild(pokemon);
         this.buildPanel('OBJETO · ' + pokemon.name.toUpperCase());
         const category = this.itemCategory ?? 'all';
-        for (const [key, label, x] of [['all', 'TODOS', 160], ['berries', 'BAYAS', 385], ['objects', 'OBJETOS', 610], ['mega', 'MEGAPIEDRAS', 835]]) {
-            this.buildButton(x, 96, 205, 36, label, () => {
+        for (const [key, label, x] of [['all', 'TODOS', 210], ['berries', 'BAYAS', 500], ['objects', 'OBJETOS', 790]]) {
+            this.buildButton(x, 96, 250, 36, label, () => {
                 this.itemCategory = key;
                 this.itemPage = 0;
                 this.showItemEditor();
@@ -144,8 +144,7 @@ export const customizationUI = {
             (category === 'all' || item.category === category));
         const pages = Math.max(1, Math.ceil(items.length / 5));
         const page = Math.min(this.itemPage ?? 0, pages - 1);
-        if (!items.length) this.addText(500, 285, category === 'mega'
-            ? 'Megapiedras · Próximamente' : 'No hay objetos de esta categoría para este Pokémon.', { fontSize: '18px' });
+        if (!items.length) this.addText(500, 285, 'No hay objetos de esta categoría para este Pokémon.', { fontSize: '18px' });
         items.slice(page * 5, page * 5 + 5).forEach(([key, item], index) => {
             const y = 150 + index * 63;
             this.buildButton(255, y, 340, 45, item.name, () => {

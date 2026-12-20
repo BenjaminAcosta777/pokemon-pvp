@@ -34,7 +34,7 @@ export function damageAbilityTriggers(attacker, defender, move, field) {
     const lowType = { 'Mar llamas': 'Fuego', Torrente: 'Agua', Espesura: 'Planta', Enjambre: 'Bicho' };
     if ((attacker.hp <= attacker.maxHP / 3 && lowType[attacker.ability] === move.tipo) ||
         (attacker.ability === 'Experto' && move.poder > 0 && move.poder <= 60) ||
-        (attacker.ability === 'Puño Férreo' && move.key?.startsWith('puño')) ||
+        (attacker.ability === 'Puño Férreo' && move.key?.startsWith('puno')) ||
         (attacker.ability === 'Absorbe fuego' && attacker.fireBoost && move.tipo === 'Fuego') ||
         (attacker.ability === 'Adaptable' && attacker.type.split(' / ').includes(move.tipo)) ||
         (attacker.ability === 'Agallas' && attacker.status && move.categoria === 'fisico') ||
@@ -57,7 +57,7 @@ export function abilityDamage(attacker, defender, move) {
         (attacker.ability === 'Espesura' && move.tipo === 'Planta') ||
         (attacker.ability === 'Enjambre' && move.tipo === 'Bicho'))) multiplier *= 1.5;
     if (attacker.ability === 'Experto' && move.poder > 0 && move.poder <= 60) multiplier *= 1.5;
-    if (attacker.ability === 'Puño Férreo' && move.key?.startsWith('puño')) multiplier *= 1.2;
+    if (attacker.ability === 'Puño Férreo' && move.key?.startsWith('puno')) multiplier *= 1.2;
     if (defender.ability === 'Multiescamas' && defender.hp === defender.maxHP) multiplier *= 0.5;
     if (defender.ability === 'Sebo' && ['Fuego', 'Hielo'].includes(move.tipo)) multiplier *= 0.5;
     if (attacker.ability === 'Absorbe fuego' && attacker.fireBoost && move.tipo === 'Fuego') multiplier *= 1.5;

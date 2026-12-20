@@ -16,11 +16,11 @@ test('cada tipo tiene colores y una forma de ataque', () => {
 
 test('los ataques físicos distinguen contacto, suelo y proyectiles', () => {
     const motion = key => attackMotion({ ...MOVIMIENTOS[key], key });
-    assert.equal(motion('puñoTrueno'), 'strike');
+    assert.equal(motion('punoTrueno'), 'strike');
     assert.equal(motion('garraSombra'), 'slash');
     assert.equal(motion('mordisco'), 'bite');
     assert.equal(motion('terremoto'), 'ground');
     assert.equal(motion('rocaAfilada'), 'projectile');
     assert.equal(motion('rayo'), 'projectile');
-    assert.ok(impactDelay(MOVIMIENTOS.puñoTrueno) < impactDelay(MOVIMIENTOS.rayo));
+    assert.ok(impactDelay(MOVIMIENTOS.punoTrueno) < impactDelay(MOVIMIENTOS.rayo));
 });

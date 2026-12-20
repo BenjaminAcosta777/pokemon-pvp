@@ -44,7 +44,7 @@ export const STATUS_MOVES = {
     rayoHielo: { status: 'congelacion', chance: 10 },
     rayo: { status: 'paralisis', chance: 10 },
     balonIgneo: { status: 'quemadura', chance: 10 },
-    puñoTrueno: { status: 'paralisis', chance: 10 }
+    punoTrueno: { status: 'paralisis', chance: 10 }
 };
 
 export function canApplyStatus(pokemon, status) {

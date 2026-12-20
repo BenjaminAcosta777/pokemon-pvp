@@ -192,7 +192,7 @@ export const KANTO_LEARNSETS = {
         "zumbido",
         "somnifero",
         "polvoVeneno",
-        "psíquico",
+        "psiquico",
         "aireAfilado",
         "confusion",
         "meteoros",
@@ -204,7 +204,8 @@ export const KANTO_LEARNSETS = {
         "rayoSolar",
         "diaSoleado",
         "idaVuelta",
-        "energibola"
+        "energibola",
+        "redViscosa"
     ],
     "Beedrill": [
         "puyaNociva",
@@ -261,19 +262,19 @@ export const KANTO_LEARNSETS = {
         "bombaLodo"
     ],
     "Hypno": [
-        "psíquico",
+        "psiquico",
         "confusion",
         "bolaSombra",
-        "puñoFuego",
-        "puñoHielo",
+        "punoFuego",
+        "punoHielo",
         "hipnosis",
         "meteoros",
-        "puñoDrenaje",
-        "puñoIncremento",
+        "punoDrenaje",
+        "punoIncremento",
         "ondaCertera",
         "pazMental",
         "diaSoleado",
-        "puñoDinamico",
+        "punoDinamico",
         "descanso",
         "golpeCabeza",
         "dobleFilo"
@@ -282,14 +283,14 @@ export const KANTO_LEARNSETS = {
         "rayo",
         "ondaVoltio",
         "trueno",
-        "puñoHielo",
-        "puñoFuego",
+        "punoHielo",
+        "punoFuego",
         "meteoros",
-        "psíquico",
-        "puñoIncremento",
+        "psiquico",
+        "punoIncremento",
         "golpeRoca",
         "ondaCertera",
-        "puñoDinamico",
+        "punoDinamico",
         "descanso",
         "golpeCabeza",
         "dobleFilo",
@@ -300,9 +301,9 @@ export const KANTO_LEARNSETS = {
         "lanzallamas",
         "llamarada",
         "sofoco",
-        "puñoFuego",
-        "psíquico",
-        "puñoIncremento",
+        "punoFuego",
+        "psiquico",
+        "punoIncremento",
         "golpeRoca",
         "ondaCertera",
         "ondaIgnea",
@@ -311,18 +312,18 @@ export const KANTO_LEARNSETS = {
         "nitrocarga",
         "bombaAcida",
         "puyaNociva",
-        "puñoDinamico",
+        "punoDinamico",
         "descanso"
     ],
     "Mr. Mime": [
-        "psíquico",
+        "psiquico",
         "bolaSombra",
         "vientoHielo",
         "pazMental",
         "confusion",
         "ondaVoltio",
-        "puñoDrenaje",
-        "puñoIncremento",
+        "punoDrenaje",
+        "punoIncremento",
         "hojaMagica",
         "golpeAereo",
         "ondaCertera",
@@ -336,7 +337,7 @@ export const KANTO_LEARNSETS = {
         "meteoros",
         "rayo",
         "rayoHielo",
-        "psíquico",
+        "psiquico",
         "ondaVoltio",
         "vientoHielo",
         "bolaSombra",
@@ -373,7 +374,7 @@ export const KANTO_LEARNSETS = {
         "bombaLodo",
         "somnifero",
         "polvoVeneno",
-        "psíquico",
+        "psiquico",
         "energibola",
         "confusion",
         "chupavidas",
@@ -394,10 +395,10 @@ export const KANTO_LEARNSETS = {
         "pistolaAgua",
         "trueno",
         "trampaRocas",
-        "puñoHielo",
+        "punoHielo",
         "ondaVoltio",
         "vientoHielo",
-        "puñoIncremento",
+        "punoIncremento",
         "golpeRoca",
         "golpeAereo",
         "ondaCertera",
@@ -425,12 +426,12 @@ export const KANTO_LEARNSETS = {
     "Golduck": [
         "hidrobomba",
         "surf",
-        "psíquico",
+        "psiquico",
         "rayoHielo",
         "confusion",
         "meteoros",
         "vientoHielo",
-        "puñoIncremento",
+        "punoIncremento",
         "golpeRoca",
         "golpeAereo",
         "pistolaAgua",
@@ -496,7 +497,7 @@ export const KANTO_LEARNSETS = {
     "Hitmonlee": [
         "abocajarro",
         "fuerzaBruta",
-        "puñoIncremento",
+        "punoIncremento",
         "golpeRoca",
         "terremoto",
         "meteoros",
@@ -504,7 +505,7 @@ export const KANTO_LEARNSETS = {
         "ondaCertera",
         "diaSoleado",
         "puyaNociva",
-        "puñoDinamico",
+        "punoDinamico",
         "descanso",
         "ondaVacio",
         "rocaAfilada",
@@ -512,20 +513,20 @@ export const KANTO_LEARNSETS = {
         "golpeCabeza"
     ],
     "Hitmonchan": [
-        "puñoDrenaje",
-        "puñoIncremento",
-        "puñoFuego",
-        "puñoHielo",
+        "punoDrenaje",
+        "punoIncremento",
+        "punoFuego",
+        "punoHielo",
         "abocajarro",
         "meteoros",
         "golpeRoca",
-        "ultrapuño",
+        "ultrapuno",
         "esferaAural",
         "ondaCertera",
         "terremoto",
         "diaSoleado",
         "puyaNociva",
-        "puñoDinamico",
+        "punoDinamico",
         "descanso",
         "ondaVacio"
     ],
@@ -535,11 +536,11 @@ export const KANTO_LEARNSETS = {
         "dobleFilo",
         "poderPasado",
         "avalancha",
-        "puñoFuego",
-        "puñoHielo",
+        "punoFuego",
+        "punoHielo",
         "ondaVoltio",
         "vientoHielo",
-        "puñoIncremento",
+        "punoIncremento",
         "golpeRoca",
         "pistolaAgua",
         "ondaCertera",
@@ -567,11 +568,11 @@ export const KANTO_LEARNSETS = {
     ],
     "Kangaskhan": [
         "dobleFilo",
-        "puñoDrenaje",
-        "puñoIncremento",
+        "punoDrenaje",
+        "punoIncremento",
         "terremoto",
-        "puñoFuego",
-        "puñoHielo",
+        "punoFuego",
+        "punoHielo",
         "ondaVoltio",
         "vientoHielo",
         "golpeRoca",
@@ -625,7 +626,7 @@ export const KANTO_LEARNSETS = {
         "bolaSombra",
         "rayoHielo",
         "lanzallamas",
-        "psíquico",
+        "psiquico",
         "pazMental",
         "recuperacion",
         "rayo",
@@ -635,7 +636,7 @@ export const KANTO_LEARNSETS = {
         "ondaVoltio",
         "meteoros",
         "vientoHielo",
-        "puñoDrenaje"
+        "punoDrenaje"
     ],
     "Articuno": [
         "rayoHielo",
@@ -700,7 +701,7 @@ export const KANTO_LEARNSETS = {
         "rayoSolar",
         "campoHierba",
         "polvoVeneno",
-        "puñoDrenaje",
+        "punoDrenaje",
         "ondaToxica",
         "hojaMagica",
         "bombaGermen",
@@ -747,21 +748,21 @@ export const KANTO_LEARNSETS = {
     ],
     "Poliwrath": [
         "hidroariete",
-        "puñoDinamico",
+        "punoDinamico",
         "ondaCertera",
         "abocajarro",
         "cascada",
         "rayoHielo",
         "terremoto",
         "descanso",
-        "puñoHielo",
+        "punoHielo",
         "fuerzaBruta",
         "ondaVacio",
         "meteoros",
         "vientoHielo",
-        "psíquico",
-        "puñoDrenaje",
-        "puñoIncremento"
+        "psiquico",
+        "punoDrenaje",
+        "punoIncremento"
     ],
     "Dugtrio": [
         "terremoto",
@@ -855,16 +856,16 @@ export const KANTO_LEARNSETS = {
     ],
     "Primeape": [
         "abocajarro",
-        "puñoDinamico",
+        "punoDinamico",
         "tajoCruzado",
         "terremoto",
         "ondaVacio",
-        "puñoHielo",
+        "punoHielo",
         "golpeCabeza",
         "tajoUmbrio",
         "meteoros",
-        "puñoDrenaje",
-        "puñoIncremento",
+        "punoDrenaje",
+        "punoIncremento",
         "golpeRoca",
         "golpeAereo",
         "bombaGermen",
@@ -892,15 +893,15 @@ export const KANTO_LEARNSETS = {
     "Muk": [
         "puyaNociva",
         "bombaLodo",
-        "puñoFuego",
-        "puñoHielo",
+        "punoFuego",
+        "punoHielo",
         "bombaAcida",
         "toxico",
         "ondaVoltio",
         "meteoros",
         "gigaDrenado",
-        "puñoDrenaje",
-        "puñoIncremento",
+        "punoDrenaje",
+        "punoIncremento",
         "golpeRoca",
         "ondaToxica",
         "lodo",
@@ -967,7 +968,7 @@ export const KANTO_INITIAL = {
         "zumbido",
         "somnifero",
         "polvoVeneno",
-        "psíquico"
+        "psiquico"
     ],
     "Beedrill": [
         "puyaNociva",
@@ -988,25 +989,25 @@ export const KANTO_INITIAL = {
         "venenoX"
     ],
     "Hypno": [
-        "psíquico",
+        "psiquico",
         "confusion",
         "bolaSombra",
-        "puñoFuego"
+        "punoFuego"
     ],
     "Electabuzz": [
         "rayo",
         "ondaVoltio",
         "trueno",
-        "puñoHielo"
+        "punoHielo"
     ],
     "Magmar": [
         "lanzallamas",
         "llamarada",
         "sofoco",
-        "puñoFuego"
+        "punoFuego"
     ],
     "Mr. Mime": [
-        "psíquico",
+        "psiquico",
         "bolaSombra",
         "vientoHielo",
         "pazMental"
@@ -1015,7 +1016,7 @@ export const KANTO_INITIAL = {
         "meteoros",
         "rayo",
         "rayoHielo",
-        "psíquico"
+        "psiquico"
     ],
     "Farfetch'd": [
         "golpeAereo",
@@ -1044,7 +1045,7 @@ export const KANTO_INITIAL = {
     "Golduck": [
         "hidrobomba",
         "surf",
-        "psíquico",
+        "psiquico",
         "rayoHielo"
     ],
     "Dodrio": [
@@ -1068,14 +1069,14 @@ export const KANTO_INITIAL = {
     "Hitmonlee": [
         "abocajarro",
         "fuerzaBruta",
-        "puñoIncremento",
+        "punoIncremento",
         "golpeRoca"
     ],
     "Hitmonchan": [
-        "puñoDrenaje",
-        "puñoIncremento",
-        "puñoFuego",
-        "puñoHielo"
+        "punoDrenaje",
+        "punoIncremento",
+        "punoFuego",
+        "punoHielo"
     ],
     "Rhydon": [
         "terremoto",
@@ -1091,8 +1092,8 @@ export const KANTO_INITIAL = {
     ],
     "Kangaskhan": [
         "dobleFilo",
-        "puñoDrenaje",
-        "puñoIncremento",
+        "punoDrenaje",
+        "punoIncremento",
         "terremoto"
     ],
     "Seaking": [
@@ -1151,7 +1152,7 @@ export const KANTO_INITIAL = {
     ],
     "Poliwrath": [
         "hidroariete",
-        "puñoDinamico",
+        "punoDinamico",
         "ondaCertera",
         "abocajarro"
     ],
@@ -1187,7 +1188,7 @@ export const KANTO_INITIAL = {
     ],
     "Primeape": [
         "abocajarro",
-        "puñoDinamico",
+        "punoDinamico",
         "tajoCruzado",
         "terremoto"
     ],
@@ -1200,8 +1201,8 @@ export const KANTO_INITIAL = {
     "Muk": [
         "puyaNociva",
         "bombaLodo",
-        "puñoFuego",
-        "puñoHielo"
+        "punoFuego",
+        "punoHielo"
     ],
     "Weezing": [
         "bombaLodo",

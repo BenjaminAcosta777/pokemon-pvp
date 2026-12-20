@@ -75,20 +75,20 @@ export const POKEMON = [
 
 // MOVIMIENTOS QUE PUEDE APRENDER CADA POKÉMON
 export const APRENDIZAJE = {
-    Scyther: ['tijeraX', 'danzaEspada', 'idaVuelta', 'cuchillada', 'garraDragon', 'ataqueRapido', 'tajoAereo', 'psicocorte'],
+    Scyther: ['tijeraX', 'danzaEspada', 'idaVuelta', 'cuchillada', 'garraDragon', 'ataqueRapido', 'tajoAereo', 'psicocorte', 'redViscosa'],
     Electrode: ['rayo', 'descarga', 'electrocanon', 'ondaTrueno', 'voltiocambio', 'trueno', 'agilidad'],
-    Marowak: ['terremoto', 'huesoPalo', 'rocaAfilada', 'avalancha', 'danzaEspada', 'puñoFuego', 'trampaRocas'],
-    Magneton: ['rayo', 'cañonResplandor', 'bombaIman', 'voltiocambio', 'ondaTrueno', 'trueno', 'descarga'],
-    Sandslash: ['terremoto', 'taladradora', 'cuchillada', 'rocaAfilada', 'danzaEspada', 'giroRapido', 'trampaRocas'],
-    Slowbro: ['surf', 'psíquico', 'psicocarga', 'recuperacion', 'rayoHielo', 'pazMental', 'llamarada'],
+    Marowak: ['terremoto', 'huesoPalo', 'rocaAfilada', 'avalancha', 'danzaEspada', 'punoFuego', 'trampaRocas'],
+    Magneton: ['rayo', 'canonResplandor', 'bombaIman', 'voltiocambio', 'ondaTrueno', 'trueno', 'descarga'],
+    Sandslash: ['terremoto', 'taladradora', 'cuchillada', 'rocaAfilada', 'danzaEspada', 'giroRapido', 'trampaRocas', 'ataqueArena'],
+    Slowbro: ['surf', 'psiquico', 'psicocarga', 'recuperacion', 'rayoHielo', 'pazMental', 'llamarada'],
     Clefable: ['brilloMagico', 'pazMental', 'lanzallamas', 'rayoHielo', 'rayo', 'amortiguador', 'ondaTrueno', 'fuegoFatuo'],
     Chansey: ['amortiguador', 'ondaTrueno', 'rayoHielo', 'lanzallamas', 'rayo', 'toxico', 'descanso'],
     Golem: ['terremoto', 'rocaAfilada', 'avalancha', 'trampaRocas', 'triturar', 'danzaEspada'],
     Cloyster: ['rayoHielo', 'ventisca', 'surf', 'hidrobomba', 'puas', 'giroRapido', 'cascada'],
-    Exeggutor: ['rayoSolar', 'gigaDrenado', 'psíquico', 'psicocarga', 'somnifero', 'bombaLodo', 'diaSoleado'],
-    Mew: ['psíquico', 'psicocarga', 'psicocorte', 'pazMental', 'recuperacion', 'terremoto', 'lanzallamas', 'rayoHielo', 'rayo', 'trampaRocas', 'giroRapido', 'danzaEspada', 'bolaSombra', 'idaVuelta', 'fuegoFatuo'],
+    Exeggutor: ['rayoSolar', 'gigaDrenado', 'psiquico', 'psicocarga', 'somnifero', 'bombaLodo', 'diaSoleado'],
+    Mew: ['psiquico', 'psicocarga', 'psicocorte', 'pazMental', 'recuperacion', 'terremoto', 'lanzallamas', 'rayoHielo', 'rayo', 'trampaRocas', 'giroRapido', 'danzaEspada', 'bolaSombra', 'idaVuelta', 'fuegoFatuo'],
     Nidoking: ['terremoto', 'tierraViva', 'bombaLodo', 'rayoHielo', 'lanzallamas', 'rayo', 'rocaAfilada', 'danzaEspada', 'trampaRocas'],
-    Starmie: ['surf', 'hidrobomba', 'psíquico', 'psicocarga', 'rayoHielo', 'rayo', 'recuperacion', 'giroRapido', 'hidropulso'],
+    Starmie: ['surf', 'hidrobomba', 'psiquico', 'psicocarga', 'rayoHielo', 'rayo', 'recuperacion', 'giroRapido', 'hidropulso'],
     Gyarados: ['cascada', 'acuaCola', 'danzaDragon', 'mordisco', 'terremoto', 'colmilloHielo', 'triturar', 'enviteIgneo'],
     Lapras: ['surf', 'hidrobomba', 'rayoHielo', 'ventisca', 'rayo', 'trueno', 'descanso'],
     Aerodactyl: ['rocaAfilada', 'avalancha', 'tajoAereo', 'vuelo', 'terremoto', 'trampaRocas', 'mordisco', 'colmilloHielo'],
@@ -101,7 +101,7 @@ export const APRENDIZAJE = {
     Glimmora: ['giroToxico', 'trampaRocas', 'puasToxicas', 'bombaLodo', 'tierraViva', 'rocaAfilada'],
     Kingdra: ['surf', 'hidrobomba', 'garraDragon', 'pulsoDragon', 'danzaLluvia'],
     Excadrill: ['terremoto', 'cabezaHierro', 'rocaAfilada', 'danzaEspada', 'tormentaArena'],
-    Beartic: ['colmilloHielo', 'puñoHielo', 'ventisca', 'terremoto', 'paisajeNevado'],
+    Beartic: ['colmilloHielo', 'punoHielo', 'ventisca', 'terremoto', 'paisajeNevado'],
     Pelipper: ['danzaLluvia', 'surf', 'hidrobomba', 'tajoAereo', 'rayoHielo'],
     Torkoal: ['diaSoleado', 'lanzallamas', 'llamarada', 'terremoto', 'fuegoFatuo'],
     Tyranitar: ['tormentaArena', 'rocaAfilada', 'triturar', 'terremoto', 'danzaDragon'],
@@ -109,59 +109,59 @@ export const APRENDIZAJE = {
     'Tapu Koko': ['campoElectrico', 'rayo', 'trueno', 'brilloMagico', 'ataqueRapido'],
     Rillaboom: ['campoHierba', 'hojaAguda', 'danzaEspada', 'mazazo', 'terremoto'],
     'Tapu Fini': ['campoNiebla', 'surf', 'hidrobomba', 'brilloMagico', 'rayoHielo'],
-    Indeedee: ['campoPsiquico', 'psíquico', 'psicocarga', 'bolaSombra', 'pazMental'],
+    Indeedee: ['campoPsiquico', 'psiquico', 'psicocarga', 'bolaSombra', 'pazMental'],
     Feraligatr: ['acuaCola', 'cascada', 'triturar', 'colmilloHielo', 'danzaDragon', 'terremoto', 'rayoHielo', 'surf'],
     Sceptile: ['gigaDrenado', 'hojaAguda', 'rayoSolar', 'garraDragon', 'tierraViva', 'danzaEspada'],
     Blaziken: ['patadaIgnea', 'nitrocarga', 'enviteIgneo', 'abocajarro', 'danzaEspada', 'lanzallamas', 'terremoto'],
-    Swampert: ['acuaCola', 'cascada', 'terremoto', 'rayoHielo', 'puñoHielo', 'surf', 'triturar'],
+    Swampert: ['acuaCola', 'cascada', 'terremoto', 'rayoHielo', 'punoHielo', 'surf', 'triturar'],
     Torterra: ['mazazo', 'terremoto', 'hojaAguda', 'tierraViva', 'rocaAfilada', 'danzaEspada'],
-    Infernape: ['enviteIgneo', 'nitrocarga', 'abocajarro', 'ondaCertera', 'lanzallamas', 'puñoFuego', 'terremoto', 'danzaEspada'],
-    Empoleon: ['cañonResplandor', 'surf', 'hidrobomba', 'rayoHielo', 'acuaJet', 'psíquico', 'paisajeNevado'],
-    Raichu: ['trueno', 'chispazo', 'rayo', 'ondaTrueno', 'impactrueno', 'colaHierro', 'ataqueRapido', 'agilidad', 'puñoTrueno', 'voltiocambio'],
-    Alakazam: ['pazMental', 'psicocarga', 'psíquico', 'psicorrayo', 'ondaCertera', 'bolaSombra', 'recuperacion'],
-    Machamp: ['tajoCruzado', 'puñoDinamico', 'avalancha', 'abocajarro', 'terremoto', 'puñoTrueno', 'puñoFuego', 'danzaEspada', 'descanso'],
+    Infernape: ['enviteIgneo', 'nitrocarga', 'abocajarro', 'ondaCertera', 'lanzallamas', 'punoFuego', 'terremoto', 'danzaEspada'],
+    Empoleon: ['canonResplandor', 'surf', 'hidrobomba', 'rayoHielo', 'acuaJet', 'psiquico', 'paisajeNevado'],
+    Raichu: ['trueno', 'chispazo', 'rayo', 'ondaTrueno', 'impactrueno', 'colaHierro', 'ataqueRapido', 'agilidad', 'punoTrueno', 'voltiocambio'],
+    Alakazam: ['pazMental', 'psicocarga', 'psiquico', 'psicorrayo', 'ondaCertera', 'bolaSombra', 'recuperacion'],
+    Machamp: ['tajoCruzado', 'punoDinamico', 'avalancha', 'abocajarro', 'terremoto', 'punoTrueno', 'punoFuego', 'danzaEspada', 'descanso'],
     Vaporeon: ['escaldar', 'acuaCola', 'cascada', 'surf', 'hidrobomba', 'hidropulso', 'rayoHielo', 'descanso'],
     Jolteon: ['trueno', 'chispazo', 'rayo', 'ondaTrueno', 'bolaSombra', 'agilidad', 'mordisco'],
-    Flareon: ['enviteIgneo', 'lanzallamas', 'llamarada', 'puñoFuego', 'mordiscoFuego', 'danzaEspada', 'ataqueRapido', 'golpeCuerpo', 'descanso'],
-    Dragonite: ['danzaDragon', 'garraDragon', 'velocidadExtrema', 'puñoFuego', 'puñoHielo', 'puñoTrueno', 'terremoto', 'pulsoDragon', 'lanzallamas'],
-    Scizor: ['puñoBala', 'tijeraX', 'danzaEspada', 'cabezaHierro', 'tajoUmbrio', 'abocajarro'],
-    Metagross: ['puñoMeteoro', 'cabezazoZen', 'puñoBala', 'terremoto', 'psíquico', 'bolaSombra', 'cabezaHierro', 'cañonResplandor'],
-    Typhlosion: ['lanzallamas', 'llamarada', 'rayoSolar', 'terremoto', 'bolaSombra', 'fuegoFatuo', 'ondaCertera', 'puñoTrueno'],
+    Flareon: ['enviteIgneo', 'lanzallamas', 'llamarada', 'punoFuego', 'mordiscoFuego', 'danzaEspada', 'ataqueRapido', 'golpeCuerpo', 'descanso'],
+    Dragonite: ['danzaDragon', 'garraDragon', 'velocidadExtrema', 'punoFuego', 'punoHielo', 'punoTrueno', 'terremoto', 'pulsoDragon', 'lanzallamas'],
+    Scizor: ['punoBala', 'tijeraX', 'danzaEspada', 'cabezaHierro', 'tajoUmbrio', 'abocajarro'],
+    Metagross: ['punoMeteoro', 'cabezazoZen', 'punoBala', 'terremoto', 'psiquico', 'bolaSombra', 'cabezaHierro', 'canonResplandor'],
+    Typhlosion: ['lanzallamas', 'llamarada', 'rayoSolar', 'terremoto', 'bolaSombra', 'fuegoFatuo', 'ondaCertera', 'punoTrueno'],
     Samurott: ['surf', 'hidrobomba', 'rayoHielo', 'acuaJet', 'conchaFilo', 'tajoUmbrio', 'danzaEspada', 'desarme'],
     Decidueye: ['hojaAguda', 'puntadaSombria', 'danzaEspada', 'bolaSombra', 'rayoSolar', 'desarme', 'garraSombra'],
-    Cinderace: ['balonIgneo', 'lanzallamas', 'llamarada', 'danzaEspada', 'fuegoFatuo', 'puñoFuego', 'ataqueRapido'],
-    Meowscarada: ['trucoFloral', 'desarme', 'tajoUmbrio', 'carantona', 'rayoSolar', 'puñoTrueno', 'bolaSombra'],
+    Cinderace: ['balonIgneo', 'lanzallamas', 'llamarada', 'danzaEspada', 'fuegoFatuo', 'punoFuego', 'ataqueRapido', 'terremoto'],
+    Meowscarada: ['trucoFloral', 'desarme', 'tajoUmbrio', 'carantona', 'rayoSolar', 'punoTrueno', 'bolaSombra'],
     Pikachu: [
         'impactrueno', 'rayo', 'colmilloRayo', 'ataqueRapido',
         'placaje', 'golpeCuerpo', 'colaHierro', 'agilidad',
-        'gruñido', 'ondaTrueno'
+        'grunido', 'ondaTrueno'
     ],
     Charizard: [
         'diaSoleado',
-        'lanzallamas', 'llamarada', 'puñoFuego', 'garraDragon',
+        'lanzallamas', 'llamarada', 'punoFuego', 'garraDragon',
         'vuelo', 'tajoAereo', 'golpeCuerpo', 'terremoto',
-        'danzaEspada', 'agilidad', 'gruñido', 'fuegoFatuo'
+        'danzaEspada', 'agilidad', 'grunido', 'fuegoFatuo'
     ],
     Blastoise: [
         'danzaLluvia',
         'surf', 'hidrobomba', 'rayoHielo', 'hidropulso',
         'mordisco', 'golpeCuerpo', 'terremoto',
-        'gruñido', 'malicioso'
+        'grunido', 'malicioso'
     ],
     Venusaur: [
         'campoHierba', 'diaSoleado',
         'latigoCepa', 'rayoSolar', 'bombaLodo', 'toxico',
         'golpeCuerpo', 'placaje', 'recuperacion',
-        'danzaEspada', 'gruñido', 'malicioso'
+        'danzaEspada', 'grunido', 'malicioso'
     ],
     Gengar: [
         'bolaSombra', 'lenguetazo', 'bombaLodo',
         'pulsoUmbrio', 'psicorrayo', 'rayoHielo',
-        'recuperacion', 'placaje', 'gruñido', 'hipnosis', 'fuegoFatuo', 'toxico', 'rayoConfuso'
+        'recuperacion', 'placaje', 'grunido', 'hipnosis', 'fuegoFatuo', 'toxico', 'rayoConfuso'
     ],
     Lucario: [
         'esferaAural', 'abocajarro', 'colaHierro',
-        'puñoFuego', 'puñoHielo', 'terremoto',
+        'punoFuego', 'punoHielo', 'terremoto',
         'mordisco', 'velocidadExtrema', 'danzaEspada',
         'agilidad', 'malicioso'
     ],
@@ -169,40 +169,40 @@ export const APRENDIZAJE = {
         'trampaRocas', 'puas',
         'tormentaArena',
         'garraDragon', 'terremoto', 'excavar', 'mordisco',
-        'mordiscoFuego', 'mordiscoHielo',
+        'mordiscoFuego', 'colmilloHielo',
         'velocidadExtrema', 'golpeCuerpo',
-        'danzaEspada', 'agilidad', 'gruñido'
+        'danzaEspada', 'agilidad', 'grunido'
     ],
     Eevee: [
         'placaje', 'ataqueRapido', 'mordisco',
         'golpeCuerpo', 'velocidadExtrema',
         'colaHierro', 'recuperacion',
-        'danzaEspada', 'agilidad', 'gruñido'
+        'danzaEspada', 'agilidad', 'grunido'
     ],
     Snorlax: [
         'golpeCuerpo', 'golpeFuerte', 'terremoto',
-        'mordisco', 'puñoFuego', 'puñoHielo',
+        'mordisco', 'punoFuego', 'punoHielo',
         'descanso', 'recuperacion', 'danzaEspada',
-        'gruñido', 'malicioso'
+        'grunido', 'malicioso'
     ],
     Gardevoir: [
         'campoNiebla', 'campoPsiquico',
-        'psicorrayo', 'psíquico', 'brilloMagico',
+        'psicorrayo', 'psiquico', 'brilloMagico',
         'bolaSombra', 'rayoHielo', 'recuperacion',
-        'agilidad', 'gruñido'
+        'agilidad', 'grunido'
     ],
     Greninja: [
         'puas', 'puasToxicas', 'idaVuelta',
         'surf', 'hidropulso', 'shurikenAgua',
         'pulsoUmbrio', 'mordisco', 'rayoHielo',
         'golpeCuerpo', 'velocidadExtrema',
-        'agilidad', 'gruñido'
+        'agilidad', 'grunido'
     ],
     Arcanine: [
-        'lanzallamas', 'llamarada', 'puñoFuego',
+        'lanzallamas', 'llamarada', 'punoFuego',
         'mordiscoFuego', 'colmilloRayo',
         'velocidadExtrema', 'golpeCuerpo', 'terremoto',
-        'danzaEspada', 'agilidad', 'gruñido'
+        'danzaEspada', 'agilidad', 'grunido'
     ]
 };
 
@@ -211,15 +211,15 @@ export const MOVIMIENTOS_INICIALES = {
     Scyther: ['tijeraX', 'danzaEspada', 'idaVuelta', 'cuchillada'],
     Electrode: ['rayo', 'descarga', 'ondaTrueno', 'voltiocambio'],
     Marowak: ['terremoto', 'huesoPalo', 'rocaAfilada', 'danzaEspada'],
-    Magneton: ['rayo', 'cañonResplandor', 'bombaIman', 'voltiocambio'],
+    Magneton: ['rayo', 'canonResplandor', 'bombaIman', 'voltiocambio'],
     Sandslash: ['terremoto', 'taladradora', 'danzaEspada', 'giroRapido'],
-    Slowbro: ['surf', 'psíquico', 'recuperacion', 'pazMental'],
+    Slowbro: ['surf', 'psiquico', 'recuperacion', 'pazMental'],
     Clefable: ['brilloMagico', 'pazMental', 'amortiguador', 'lanzallamas'],
     Chansey: ['amortiguador', 'toxico', 'ondaTrueno', 'rayoHielo'],
     Golem: ['terremoto', 'rocaAfilada', 'trampaRocas', 'avalancha'],
     Cloyster: ['rayoHielo', 'surf', 'puas', 'giroRapido'],
-    Exeggutor: ['psíquico', 'gigaDrenado', 'somnifero', 'rayoSolar'],
-    Mew: ['psíquico', 'terremoto', 'lanzallamas', 'recuperacion'],
+    Exeggutor: ['psiquico', 'gigaDrenado', 'somnifero', 'rayoSolar'],
+    Mew: ['psiquico', 'terremoto', 'lanzallamas', 'recuperacion'],
     Nidoking: ['terremoto', 'bombaLodo', 'rayoHielo', 'lanzallamas'],
     Starmie: ['surf', 'psicocarga', 'rayoHielo', 'giroRapido'],
     Gyarados: ['cascada', 'danzaDragon', 'terremoto', 'triturar'],
@@ -234,7 +234,7 @@ export const MOVIMIENTOS_INICIALES = {
     Glimmora: ['giroToxico', 'trampaRocas', 'puasToxicas', 'bombaLodo'],
     Kingdra: ['surf', 'hidrobomba', 'pulsoDragon', 'danzaLluvia'],
     Excadrill: ['terremoto', 'cabezaHierro', 'rocaAfilada', 'danzaEspada'],
-    Beartic: ['colmilloHielo', 'puñoHielo', 'terremoto', 'paisajeNevado'],
+    Beartic: ['colmilloHielo', 'punoHielo', 'terremoto', 'paisajeNevado'],
     Pelipper: ['surf', 'tajoAereo', 'danzaLluvia', 'hidrobomba'],
     Torkoal: ['lanzallamas', 'terremoto', 'diaSoleado', 'fuegoFatuo'],
     Tyranitar: ['rocaAfilada', 'triturar', 'terremoto', 'danzaDragon'],
@@ -242,23 +242,23 @@ export const MOVIMIENTOS_INICIALES = {
     'Tapu Koko': ['rayo', 'trueno', 'brilloMagico', 'campoElectrico'],
     Rillaboom: ['mazazo', 'hojaAguda', 'danzaEspada', 'campoHierba'],
     'Tapu Fini': ['surf', 'brilloMagico', 'rayoHielo', 'campoNiebla'],
-    Indeedee: ['psíquico', 'psicocarga', 'bolaSombra', 'campoPsiquico'],
+    Indeedee: ['psiquico', 'psicocarga', 'bolaSombra', 'campoPsiquico'],
     Feraligatr: ['cascada', 'triturar', 'danzaDragon', 'colmilloHielo'],
     Sceptile: ['gigaDrenado', 'hojaAguda', 'garraDragon', 'tierraViva'],
     Blaziken: ['patadaIgnea', 'abocajarro', 'nitrocarga', 'danzaEspada'],
-    Swampert: ['terremoto', 'acuaCola', 'rayoHielo', 'puñoHielo'],
+    Swampert: ['terremoto', 'acuaCola', 'rayoHielo', 'punoHielo'],
     Torterra: ['mazazo', 'terremoto', 'rocaAfilada', 'danzaEspada'],
     Infernape: ['enviteIgneo', 'abocajarro', 'nitrocarga', 'terremoto'],
-    Empoleon: ['surf', 'cañonResplandor', 'rayoHielo', 'acuaJet'],
+    Empoleon: ['surf', 'canonResplandor', 'rayoHielo', 'acuaJet'],
     Raichu: ['rayo', 'ondaTrueno', 'colaHierro', 'ataqueRapido'],
-    Alakazam: ['psíquico', 'pazMental', 'psicocarga', 'ondaCertera'],
-    Machamp: ['tajoCruzado', 'puñoDinamico', 'avalancha', 'terremoto'],
+    Alakazam: ['psiquico', 'pazMental', 'psicocarga', 'ondaCertera'],
+    Machamp: ['tajoCruzado', 'punoDinamico', 'avalancha', 'terremoto'],
     Vaporeon: ['escaldar', 'rayoHielo', 'surf', 'descanso'],
     Jolteon: ['rayo', 'chispazo', 'bolaSombra', 'ondaTrueno'],
     Flareon: ['enviteIgneo', 'danzaEspada', 'ataqueRapido', 'lanzallamas'],
     Dragonite: ['danzaDragon', 'garraDragon', 'velocidadExtrema', 'terremoto'],
-    Scizor: ['puñoBala', 'tijeraX', 'danzaEspada', 'cabezaHierro'],
-    Metagross: ['puñoMeteoro', 'cabezazoZen', 'puñoBala', 'terremoto'],
+    Scizor: ['punoBala', 'tijeraX', 'danzaEspada', 'cabezaHierro'],
+    Metagross: ['punoMeteoro', 'cabezazoZen', 'punoBala', 'terremoto'],
     Typhlosion: ['lanzallamas', 'rayoSolar', 'bolaSombra', 'fuegoFatuo'],
     Samurott: ['conchaFilo', 'acuaJet', 'rayoHielo', 'tajoUmbrio'],
     Decidueye: ['hojaAguda', 'puntadaSombria', 'danzaEspada', 'bolaSombra'],
@@ -273,7 +273,7 @@ export const MOVIMIENTOS_INICIALES = {
     Garchomp: ['garraDragon', 'terremoto', 'excavar', 'mordisco'],
     Eevee: ['placaje', 'ataqueRapido', 'mordisco', 'golpeCuerpo'],
     Snorlax: ['golpeCuerpo', 'terremoto', 'descanso', 'mordisco'],
-    Gardevoir: ['psicorrayo', 'psíquico', 'brilloMagico', 'bolaSombra'],
+    Gardevoir: ['psicorrayo', 'psiquico', 'brilloMagico', 'bolaSombra'],
     Greninja: ['surf', 'shurikenAgua', 'pulsoUmbrio', 'rayoHielo'],
     Arcanine: ['lanzallamas', 'colmilloRayo', 'mordiscoFuego', 'velocidadExtrema']
 };

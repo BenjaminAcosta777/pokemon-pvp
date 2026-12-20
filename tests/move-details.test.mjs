@@ -6,6 +6,8 @@ import { moveDetails } from '../src/data/move-details.mjs';
 test('las fichas muestran datos y efectos de curación, estados y prioridad', () => {
     assert.match(moveDetails(MOVIMIENTOS.recuperacion, 'recuperacion').description, /50%/);
     assert.match(moveDetails(MOVIMIENTOS.rayo, 'rayo').description, /10%.*paralizar/);
+    assert.match(moveDetails(MOVIMIENTOS.ondaTrueno, 'ondaTrueno').description, /^Paraliza al objetivo\./);
+    assert.match(moveDetails(MOVIMIENTOS.toxico, 'toxico').description, /^Envenena gravemente al objetivo\./);
     const quick = moveDetails(MOVIMIENTOS.ataqueRapido, 'ataqueRapido');
     assert.equal(quick.priority, '+1');
     assert.equal(quick.accuracy, '100%');
