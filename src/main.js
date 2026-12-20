@@ -65,38 +65,78 @@ class MainScene extends withBattleAI(withBattleStats(Phaser.Scene)) {
 
     
     preload() {
+        this.drawLoadingScreen();
         POKEMON.forEach(pokemon => {
-            const spriteRoot = pokemon.localSprite ? 'sprites/pokemon/' + pokemon.id
-                : 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/' + pokemon.id;
-            const backRoot = pokemon.localSprite ? spriteRoot + '_back'
-                : 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/' + pokemon.id;
-            this.load.image(
-                pokemon.name,
-                spriteRoot + '.png'
-            );
-            this.load.image(
-                pokemon.name + '_back',
-                backRoot + '.png'
-            );
+            this.load.image(pokemon.name, 'sprites/pokemon/' + pokemon.id + '.png');
+            this.load.image(pokemon.name + '_back', 'sprites/pokemon/' + pokemon.id + '_back.png');
         });
 
         // PORTADA
-        this.load.image(
-            'portada',
-            'portada/portada.jpeg'
-        );
+        this.load.image('portada', 'portada/portada.jpeg');
 
         // ESCENARIOS DE COMBATE
-        for (const [key, original] of Object.entries({
-            yermo: 'yermos.jpg', bosque: 'bosque 2.jpg', estadio: 'estadio.jpeg', helado: 'congelado.jpg'
-        })) {
-            this.load.image(key + '_legacy', 'escenarios/' + original);
+        for (const key of ['yermo', 'bosque', 'estadio', 'helado']) {
             this.load.svg(key, 'escenarios/v2/' + key + '.svg');
         }
 
         this.load.on('loaderror', file => {
             console.warn('No se pudo cargar:', file.key);
         });
+    }
+
+    drawLoadingScreen() {
+        this.loadingElements = [
+            this.add.rectangle(500, 300, 1000, 600, 0x101e2b),
+            this.add.text(500, 245, 'POKÉMON PvP', {
+                fontFamily: 'Segoe UI, Arial, sans-serif', fontSize: '38px', fontStyle: 'bold', color: '#edf5f5'
+            }).setOrigin(0.5),
+            this.add.text(500, 292, 'Cargando sprites y escenarios…', {
+                fontFamily: 'Segoe UI, Arial, sans-serif', fontSize: '16px', color: '#c5edc4'
+            }).setOrigin(0.5),
+            this.add.rectangle(500, 340, 464, 18, 0x192e3e).setStrokeStyle(2, 0x486475),
+            this.add.rectangle(270, 340, 0, 10, 0xe9c77e).setOrigin(0, 0.5)
+        ];
+        const fill = this.loadingElements[4];
+        const percent = this.add.text(500, 372, '0%', {
+            fontFamily: 'Segoe UI, Arial, sans-serif', fontSize: '14px', color: '#f5d982'
+        }).setOrigin(0.5);
+        this.loadingElements.push(percent);
+        const cleanup = () => {
+            for (const element of this.loadingElements) element.destroy();
+            this.loadingElements = null;
+        };
+        this.load.on('progress', value => {
+            if (!fill.active) return;
+            fill.setSize(460 * Math.max(0, Math.min(1, value)), 10);
+            percent.setText(Math.round(value * 100) + '%');
+        });
+        this.load.once('complete', cleanup);
+    }
+
+    ensureSpriteFallbacks() {
+        for (const pokemon of POKEMON) {
+            for (const key of [pokemon.name, pokemon.name + '_back']) {
+                if (this.textures.exists(key)) continue;
+                const texture = this.textures.createCanvas(key, 96, 96);
+                if (!texture) continue;
+                const ctx = texture.context;
+                ctx.fillStyle = '#101e2b';
+                ctx.fillRect(0, 0, 96, 96);
+                ctx.beginPath();
+                ctx.arc(48, 46, 27, 0, Math.PI * 2);
+                ctx.fillStyle = '#' + (pokemon.color >>> 0).toString(16).padStart(6, '0');
+                ctx.fill();
+                ctx.lineWidth = 3;
+                ctx.strokeStyle = '#e9c77e';
+                ctx.stroke();
+                ctx.fillStyle = '#edf5f5';
+                ctx.font = 'bold 28px Segoe UI, Arial, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(pokemon.name[0], 48, 47);
+                texture.refresh();
+            }
+        }
     }
 
 
@@ -110,6 +150,7 @@ class MainScene extends withBattleAI(withBattleStats(Phaser.Scene)) {
         window.removeEventListener('keydown', unlockAudio, true);
         this.gameAudio.dispose();
     });
+    this.ensureSpriteFallbacks();
     this.showTitleScreen();
 }
 
