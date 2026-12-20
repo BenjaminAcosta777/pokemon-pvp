@@ -2,6 +2,15 @@
 
 Revisión completa de código, datos, rendimiento, UX y tests antes de empezar con Johto.
 
+## Estado de aplicación (actualizado)
+
+- ✅ Sprites locales para todas las especies (372 PNG), descarga reproducible con `npm run sprites` y fallback visual.
+- ✅ Pantalla de carga con progreso; los escenarios `_legacy` ya no se precargan.
+- ✅ Claves de movimientos normalizadas a ASCII, duplicados y movimientos huérfanos resueltos, Cinderace completo y fichas de estado al 100 % corregidas.
+- ✅ Pestaña placeholder de Megapiedras eliminada.
+- ✅ `README.md`, `scripts/prepare-region.mjs` y `scripts/move-slugs.mjs` para preparar regiones nuevas.
+- ⏳ Pendiente: sustituir `window.prompt`/`confirm` y añadir teclado; extraer el motor de turnos de `main.js`; unificar reglas de dobles; renombrar/sobrescribir equipos guardados y reordenar el equipo.
+
 ## Estado base
 
 - 69 tests en verde (`npm.cmd test`), build correcto (`npm.cmd run build`).
