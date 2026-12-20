@@ -1,12 +1,14 @@
 {
   "name": "pokemon-pvp",
   "version": "1.0.0",
-  "description": "",
+  "description": "Pokémon PvP: editor de equipos y combates por turnos para un jugador en el navegador (Phaser + Vite).",
   "main": "index.js",
   "scripts": {
     "test": "node --test",
     "dev": "vite",
-    "build": "vite build"
+    "build": "vite build",
+    "sprites": "node scripts/download-sprites.mjs",
+    "region": "node scripts/prepare-region.mjs"
   },
   "keywords": [],
   "author": "",
