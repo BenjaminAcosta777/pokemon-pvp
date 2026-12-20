@@ -23,22 +23,39 @@ export const teamUI = {
                 this.showMessage('Equipo cargado');
             });
             this.buildButton(905, y, 88, 38, 'BORRAR', () => {
-                if (!window.confirm('¿Borrar el equipo ' + team.name + '?')) return;
-                teams.splice(index, 1);
-                writeTeams(teams);
-                this.showSavedTeams();
+                this.openConfirm({
+                    title: 'BORRAR EQUIPO',
+                    message: '¿Seguro que quieres borrar «' + team.name + '»? Esta acción no se puede deshacer.',
+                    confirmLabel: 'BORRAR',
+                    cancelLabel: 'CANCELAR',
+                    onConfirm: () => {
+                        teams.splice(index, 1);
+                        writeTeams(teams);
+                        this.showSavedTeams();
+                    }
+                });
             });
         });
         if (!teams.length) this.addText(500, 265, 'Todavía no hay equipos guardados.', { fontSize: '19px' });
         this.buildButton(300, 525, 280, 42, 'GUARDAR EQUIPO ACTUAL', () => {
             if (!this.team.length) return this.showMessage('Primero elegí tu equipo');
             if (teams.length >= 6) return this.showMessage('Ya hay seis equipos guardados');
-            const name = window.prompt('Nombre del equipo', 'Equipo ' + (teams.length + 1));
-            if (!name?.trim()) return;
-            teams.push(snapshotTeam(name, this.team));
-            if (!writeTeams(teams)) return this.showMessage('No se pudo guardar el equipo');
-            this.showSavedTeams();
+            this.openTextInput({
+                title: 'GUARDAR EQUIPO',
+                hint: 'Ponle un nombre al equipo (máximo 20 caracteres).',
+                value: 'Equipo ' + (teams.length + 1),
+                maxLength: 20,
+                allowEmpty: false,
+                placeholder: 'Nombre del equipo',
+                submitLabel: 'GUARDAR',
+                onSubmit: name => {
+                    teams.push(snapshotTeam(name, this.team));
+                    if (!writeTeams(teams)) return this.showMessage('No se pudo guardar el equipo');
+                    this.showSavedTeams();
+                }
+            });
         });
         this.buildButton(700, 525, 250, 42, 'VOLVER AL MENÚ', () => this.showMainMenu());
+        this.backAction = () => this.showMainMenu();
     }
 };

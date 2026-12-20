@@ -40,6 +40,7 @@ import { transformPokemon } from './battle/transform.mjs';
 import { endTurnAbility } from './data/abilities.mjs';
 import { teamUI } from './team-ui.mjs';
 import { regionUI } from './region-ui.mjs';
+import { modalUI } from './modal-ui.mjs';
 import { REGIONS, speciesInRegion } from './data/regions.mjs';
 import { absorbMove, onAbilityEntry, applyBattleStatus, afterContact, resetOnSwitch } from './data/abilities.mjs';
 
@@ -143,11 +144,14 @@ class MainScene extends withBattleAI(withBattleStats(Phaser.Scene)) {
   create() {
     this.gameAudio = new GameAudio(window.localStorage);
     const unlockAudio = () => this.gameAudio.unlock();
+    const handleKeyboard = event => this.handleGlobalKeyDown(event);
     window.addEventListener('pointerdown', unlockAudio, true);
     window.addEventListener('keydown', unlockAudio, true);
+    window.addEventListener('keydown', handleKeyboard);
     this.events.once('shutdown', () => {
         window.removeEventListener('pointerdown', unlockAudio, true);
         window.removeEventListener('keydown', unlockAudio, true);
+        window.removeEventListener('keydown', handleKeyboard);
         this.gameAudio.dispose();
     });
     this.ensureSpriteFallbacks();
@@ -187,6 +191,7 @@ class MainScene extends withBattleAI(withBattleStats(Phaser.Scene)) {
 
 
     clearScreen() {
+        this.resetKeyboardNavigation();
         this.abilityBannerTimer?.remove(false);
         this.abilityBannerTimer = null;
         this.abilityBannerQueue = [];
@@ -346,6 +351,7 @@ class MainScene extends withBattleAI(withBattleStats(Phaser.Scene)) {
             if (this.team[i]) this.addElement(this.add.image(x, 532, this.team[i].name).setScale(0.65));
             else this.addText(x, 532, '·', { fontSize: '22px', color: '#7193a3' });
         }
+        this.backAction = () => this.showTitleScreen();
     }
 
     showOptions() {
@@ -399,23 +405,40 @@ class MainScene extends withBattleAI(withBattleStats(Phaser.Scene)) {
         this.buildButton(760, 525, 250, 42, 'VOLVER AL MENÚ', () => {
             this.showMainMenu();
         });
+        this.backAction = () => this.showMainMenu();
     }
 
 
     searchPokemon() {
-        const query = window.prompt('Buscar Pokémon de todas las generaciones. Deja vacío para volver a la región.', this.pokemonQuery ?? '');
-        if (query === null) return;
-        this.pokemonQuery = query.trim().slice(0, 40);
-        this.regionListOffset = 0;
-        this.showPokemonSelection();
+        this.openTextInput({
+            title: 'BUSCAR POKÉMON',
+            hint: 'Escribe parte del nombre. Déjalo vacío para volver a la región.',
+            value: this.pokemonQuery ?? '',
+            maxLength: 40,
+            placeholder: 'Nombre del Pokémon',
+            submitLabel: 'BUSCAR',
+            onSubmit: query => {
+                this.pokemonQuery = query;
+                this.regionListOffset = 0;
+                this.showPokemonSelection();
+            }
+        });
     }
 
     searchMoves() {
-        const query = window.prompt('Buscar movimientos de este Pokémon. Deja vacío para mostrar todos.', this.moveQuery ?? '');
-        if (query === null) return;
-        this.moveQuery = query.trim().slice(0, 40);
-        this.moveListOffset = 0;
-        this.showMoveEditor();
+        this.openTextInput({
+            title: 'BUSCAR MOVIMIENTO',
+            hint: 'Escribe parte del nombre. Déjalo vacío para mostrar todos.',
+            value: this.moveQuery ?? '',
+            maxLength: 40,
+            placeholder: 'Nombre del movimiento',
+            submitLabel: 'BUSCAR',
+            onSubmit: query => {
+                this.moveQuery = query;
+                this.moveListOffset = 0;
+                this.showMoveEditor();
+            }
+        });
     }
 
     showPokemonSelection() {
@@ -430,6 +453,7 @@ class MainScene extends withBattleAI(withBattleStats(Phaser.Scene)) {
             this.addText(500, 260, 'No se encontraron Pokémon para «' + pokemonQuery + '».', { fontSize: '20px' });
             this.buildButton(500, 330, 260, 42, 'BUSCAR DE NUEVO', () => this.searchPokemon());
             this.createButton(500, 552, 'LIMPIAR BÚSQUEDA', () => { this.pokemonQuery = ''; this.showPokemonSelection(); });
+            this.backAction = () => this.showRegionSelection();
             return;
         }
         if (!available.length) return this.showRegionSelection();
@@ -463,10 +487,12 @@ class MainScene extends withBattleAI(withBattleStats(Phaser.Scene)) {
             this.addText(405, y, inTeam ? 'EN EQUIPO' : pokemon.type, {
                 fontSize: '11px', color: inTeam ? '#f5d982' : '#c5edc4'
             }).setOrigin(1, 0.5);
-            row.on('pointerdown', () => {
+            const selectPokemon = () => {
                 this.selectedPokemon = pokemon;
                 this.showPokemonSelection();
-            });
+            };
+            row.on('pointerdown', selectPokemon);
+            this.registerKeyboardControl({ x: 225, y, width: 390, height: 37, callback: selectPokemon });
         });
         if (maxOffset > 0) {
             this.buildButton(120, 495, 130, 30, '▲ Subir', () => scroll(-1));
@@ -511,10 +537,12 @@ class MainScene extends withBattleAI(withBattleStats(Phaser.Scene)) {
         const add = this.addElement(this.add.rectangle(705, 442, 250, 32, inTeam ? 0x45515a : 0x477f9b)
             .setStrokeStyle(2, 0xd8e9c7).setInteractive({ useHandCursor: true }));
         this.addText(705, 442, inTeam ? 'YA ESTÁ EN EL EQUIPO' : 'AÑADIR AL EQUIPO', { fontSize: '13px', fontStyle: 'bold' });
-        add.on('pointerdown', () => {
+        const addToTeam = () => {
             this.addPokemon(selected);
             this.showPokemonSelection();
-        });
+        };
+        add.on('pointerdown', addToTeam);
+        this.registerKeyboardControl({ x: 705, y: 442, width: 250, height: 32, callback: addToTeam });
         this.addText(705, 471, 'TU EQUIPO · pulsa un espacio ocupado para quitarlo', { fontSize: '12px', color: '#c5edc4' });
         for (let index = 0; index < 6; index++) {
             const x = 505 + index * 80;
@@ -522,16 +550,19 @@ class MainScene extends withBattleAI(withBattleStats(Phaser.Scene)) {
             const slot = this.addElement(this.add.rectangle(x, 505, 76, 42, 0x35566a)
                 .setStrokeStyle(1, 0x9bb8c4).setInteractive({ useHandCursor: true }));
             this.addText(x, 505, member ? displayName(member) : (index + 1) + '. Vacío', { fontSize: '11px' });
-            slot.on('pointerdown', () => {
+            const toggleSlot = () => {
                 this.removePokemon(index);
                 this.showPokemonSelection();
-            });
+            };
+            slot.on('pointerdown', toggleSlot);
+            this.registerKeyboardControl({ x, y: 505, width: 76, height: 42, callback: toggleSlot });
         }
         this.createButton(190, 562, 'CAMBIAR REGIÓN', () => this.showRegionSelection());
         this.createButton(810, 562, 'CONFIRMAR EQUIPO', () => {
             if (!this.team.length) this.showMessage('Primero elegí algún Pokémon');
             else this.showMainMenu();
         });
+        this.backAction = () => this.showRegionSelection();
     }
 
     addPokemon(pokemon) {
@@ -1133,6 +1164,7 @@ class MainScene extends withBattleAI(withBattleStats(Phaser.Scene)) {
         if (!roster.length) {
             this.addText(500, 270, 'Primero tenés que elegir tu equipo.');
             this.createButton(500, 550, 'VOLVER', () => this.showMainMenu());
+            this.backAction = () => this.showMainMenu();
             return;
         }
         this.selectedMovePokemonIndex = Math.min(this.selectedMovePokemonIndex ?? 0, roster.length - 1);
@@ -1155,12 +1187,14 @@ class MainScene extends withBattleAI(withBattleStats(Phaser.Scene)) {
                 .setInteractive({ useHandCursor: true }));
             this.addElement(this.add.image(65, y, member.name).setScale(0.65));
             this.addText(100, y, displayName(member), { fontSize: '15px', fontStyle: 'bold' }).setOrigin(0, 0.5);
-            row.on('pointerdown', () => {
+            const selectMember = () => {
                 this.selectedMovePokemonIndex = index;
                 this.selectedMoveSlot = 0;
                 this.moveListOffset = 0;
                 this.showMoveEditor();
-            });
+            };
+            row.on('pointerdown', selectMember);
+            this.registerKeyboardControl({ x: 155, y, width: 240, height: 55, callback: selectMember });
         });
         this.addElement(this.add.image(465, 119, pokemon.name).setScale(0.65));
         const detailsPanel = this.addElement(this.add.container(0, 0));
@@ -1190,11 +1224,13 @@ class MainScene extends withBattleAI(withBattleStats(Phaser.Scene)) {
                 .setInteractive({ useHandCursor: true }));
             this.addText(465, y - 8, (index + 1) + '. ' + (move?.nombre ?? 'Vacío'), { fontSize: '14px', fontStyle: 'bold' });
             this.addText(465, y + 11, move ? move.tipo + ' · ' + move.categoria : '', { fontSize: '11px', color: '#c5edc4' });
-            slot.on('pointerover', () => showDetails(key));
-            slot.on('pointerdown', () => {
+            const selectSlot = () => {
                 this.selectedMoveSlot = index;
                 this.showMoveEditor();
-            });
+            };
+            slot.on('pointerover', () => showDetails(key));
+            slot.on('pointerdown', selectSlot);
+            this.registerKeyboardControl({ x: 465, y, width: 275, height: 46, callback: selectSlot });
         });
         const moves = (APRENDIZAJE[pokemon.name] || []).filter(key => MOVIMIENTOS[key] && matchesSearch(MOVIMIENTOS[key].nombre, this.moveQuery));
         const visible = 6;
@@ -1222,19 +1258,22 @@ class MainScene extends withBattleAI(withBattleStats(Phaser.Scene)) {
                 fontSize: '11px', color: '#c5edc4'
             }).setOrigin(0, 0.5);
             if (equipped) this.addText(936, y - 10, '✓', { fontSize: '15px', color: '#f5d982' });
-            row.on('pointerover', () => showDetails(key));
-            row.on('pointerdown', () => {
+            const equipMove = () => {
                 showDetails(key);
                 if (equipped) return;
                 pokemon.moveset[this.selectedMoveSlot] = key;
                 this.showMoveEditor();
-            });
+            };
+            row.on('pointerover', () => showDetails(key));
+            row.on('pointerdown', equipMove);
+            this.registerKeyboardControl({ x: 800, y, width: 300, height: 50, callback: equipMove });
         });
         const pageButton = (x, label, delta) => {
             const button = this.addElement(this.add.rectangle(x, 465, 85, 28, 0x477f9b)
                 .setStrokeStyle(1, 0x9bb8c4).setInteractive({ useHandCursor: true }));
             this.addText(x, 465, label, { fontSize: '12px' });
             button.on('pointerdown', () => scroll(delta));
+            this.registerKeyboardControl({ x, y: 465, width: 85, height: 28, callback: () => scroll(delta) });
         };
         pageButton(710, '▲ Subir', -1);
         pageButton(890, '▼ Bajar', 1);
@@ -1247,6 +1286,7 @@ class MainScene extends withBattleAI(withBattleStats(Phaser.Scene)) {
         this.buildButton(155, 550, 245, 38, 'PERSONALIZAR POKÉMON', () => this.showBuildEditor());
         this.createButton(500, 555, this.editingOpponent ? 'VOLVER AL RIVAL' : 'VOLVER AL MENÚ',
             () => this.editingOpponent ? this.showOpponentEditor() : this.showMainMenu());
+        this.backAction = () => this.editingOpponent ? this.showOpponentEditor() : this.showMainMenu();
     }
 
         getPlayerMoves() {
@@ -1914,6 +1954,7 @@ resolveEnemyMove(move) {
     }
 }
 
+Object.assign(MainScene.prototype, modalUI);
 Object.assign(MainScene.prototype, customizationUI);
 Object.assign(MainScene.prototype, battleIndicatorsUI);
 Object.assign(MainScene.prototype, teamUI);

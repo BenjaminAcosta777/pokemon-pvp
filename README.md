@@ -21,12 +21,19 @@ En Windows también puedes abrir el juego con doble clic en `Abrir juego.cmd`.
 
 > En PowerShell, si `npm` está bloqueado por la política de ejecución, usa `npm.cmd` (`npm.cmd test`, `npm.cmd run build`).
 
+## Controles
+
+- **Ratón o táctil:** pulsa botones, filas, celdas de IV/EV y espacios del equipo.
+- **Teclado:** flechas para mover el foco entre controles (se resalta con un marco dorado), `Enter` para activar el control enfocado y `Esc` para volver a la pantalla anterior.
+- **Diálogos:** los campos de texto aceptan escritura normal, `Backspace`, `Ctrl+V` y `Enter` para aceptar; `Esc` cancela. Los campos numéricos solo admiten dígitos y validan el rango antes de cerrarse.
+
 ## Estructura
 
 ```text
 src/
   main.js                 Escena principal de Phaser: carga, menús y flujo de turnos
   style.css               Estilos mínimos del contenedor del lienzo
+  modal-ui.mjs            Diálogos modales (texto, confirmación) y foco de teclado
   *-ui.mjs                Pantallas y widgets (equipo, rival, región, audio, ajustes, dobles…)
   audio.mjs               Música y efectos procedurales con Web Audio
   data/
@@ -44,6 +51,7 @@ src/
     move-details.mjs      Fichas legibles de movimientos
     battle-settings.mjs   Ajustes de combate persistentes
     search.mjs            Búsqueda sin tildes ni mayúsculas
+    text-input.mjs        Edición y validación de campos de texto y numéricos
   battle/
     damage.mjs, stats.mjs, accuracy.mjs, pp.mjs, trap.mjs, transform.mjs
     field.mjs, hazards.mjs, entry-effects.mjs, condition-effects.mjs,

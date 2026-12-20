@@ -17,5 +17,6 @@ export const audioUI = {
         });
         this.buildButton(500, 450, 350, 40, 'PROBAR EFECTOS', () => audio.effect('effective'));
         this.createButton(500, 552, 'VOLVER A OPCIONES', () => this.showOptions());
+        this.backAction = () => this.showOptions();
     }
 };

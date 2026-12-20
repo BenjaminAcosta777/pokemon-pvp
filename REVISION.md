@@ -9,7 +9,8 @@ Revisión completa de código, datos, rendimiento, UX y tests antes de empezar c
 - ✅ Claves de movimientos normalizadas a ASCII, duplicados y movimientos huérfanos resueltos, Cinderace completo y fichas de estado al 100 % corregidas.
 - ✅ Pestaña placeholder de Megapiedras eliminada.
 - ✅ `README.md`, `scripts/prepare-region.mjs` y `scripts/move-slugs.mjs` para preparar regiones nuevas.
-- ⏳ Pendiente: sustituir `window.prompt`/`confirm` y añadir teclado; extraer el motor de turnos de `main.js`; unificar reglas de dobles; renombrar/sobrescribir equipos guardados y reordenar el equipo.
+- ✅ UX: los 9 `window.prompt`/`confirm` se sustituyeron por campos y diálogos en Phaser; navegación con flechas, `Enter` y `Esc`, con anillo de foco.
+- ⏳ Pendiente: extraer el motor de turnos de `main.js`; unificar reglas de dobles; renombrar/sobrescribir equipos guardados y reordenar el equipo.
 
 ## Estado base
 
@@ -46,6 +47,8 @@ Revisión completa de código, datos, rendimiento, UX y tests antes de empezar c
 Hay 9 usos (buscar Pokémon, buscar movimiento, mote, IV/EV, nivel, nombre de equipo, borrar equipo, nivel fijo, buscar rival). Rompen la estética del juego, son incómodos en móvil y algunos navegadores los bloquean.
 También falta soporte de teclado (solo existe el `keydown` para desbloquear audio): no hay Esc para volver, Enter para confirmar, etc.
 **Propuesta:** campo de texto propio en Phaser para búsqueda y nombres; confirmaciones integradas; atajos Esc/Enter/flechas.
+
+**Resuelto:** `src/modal-ui.mjs` aporta `openTextInput` y `openConfirm` (con validación, error en línea, `Backspace`, `Ctrl+V`, `Enter` y `Esc`), y `src/data/text-input.mjs` concentra la edición/validación testeable. Los botones, filas, celdas de IV/EV y espacios del equipo se registran para navegación con flechas, `Enter` y `Esc`; las pantallas principales tienen `backAction`. No quedan usos de `window.prompt`, `window.confirm` ni `window.alert`.
 
 ### 5. Consistencia de datos (medio)
 - `Cinderace`: su movimiento inicial `terremoto` no está en su learnset (`APRENDIZAJE`).

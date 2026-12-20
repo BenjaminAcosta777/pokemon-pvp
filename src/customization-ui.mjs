@@ -19,6 +19,7 @@ export const customizationUI = {
             this.gameAudio?.effect('click');
             callback(...args);
         });
+        this.registerKeyboardControl({ x, y, width, height, callback, active });
     },
     buildPanel(title) {
         this.clearScreen();
@@ -48,10 +49,18 @@ export const customizationUI = {
             this.showItemEditor();
         });
         this.buildButton(215, 490, 310, 38, 'Mote · ' + (build.nickname || 'Sin mote'), () => {
-            const value = window.prompt('Escribe un mote de hasta 12 caracteres. Déjalo vacío para quitarlo.', build.nickname || '');
-            if (value === null) return;
-            setNickname(pokemon, value);
-            this.showBuildEditor();
+            this.openTextInput({
+                title: 'MOTE',
+                hint: 'Hasta 12 caracteres. Déjalo vacío para quitarlo.',
+                value: build.nickname || '',
+                maxLength: 12,
+                placeholder: 'Sin mote',
+                submitLabel: 'GUARDAR',
+                onSubmit: value => {
+                    setNickname(pokemon, value);
+                    this.showBuildEditor();
+                }
+            });
         });
         this.addText(650, 100, 'ESTADÍSTICA', { fontSize: '14px', color: '#f5d982' });
         this.addText(735, 100, 'IV', { fontSize: '14px', color: '#f5d982' });
@@ -71,15 +80,30 @@ export const customizationUI = {
                 const cell = this.addElement(this.add.rectangle(x, y, 52, 34, 0x35566a)
                     .setStrokeStyle(1, 0x9bb8c4).setInteractive({ useHandCursor: true }));
                 this.addText(x, y, String(build[kind][key]), { fontSize: '16px', fontStyle: 'bold' });
-                cell.on('pointerdown', () => {
-                    const answer = window.prompt((kind === 'ivs' ? 'IV (0–31)' : 'EV (0–252)') + ' · ' + label, String(build[kind][key]));
-                    if (answer !== null && answer.trim() !== '' && Number.isFinite(Number(answer))) edit(kind, key, Number(answer));
-                });
+                const editValue = () => {
+                    this.openTextInput({
+                        title: (kind === 'ivs' ? 'IV' : 'EV') + ' · ' + label.toUpperCase(),
+                        hint: kind === 'ivs' ? 'Valor entre 0 y 31.' : 'Valor entre 0 y 252.',
+                        value: String(build[kind][key]),
+                        numeric: true,
+                        min: 0,
+                        max: kind === 'ivs' ? 31 : 252,
+                        maxLength: 3,
+                        allowEmpty: false,
+                        placeholder: '0',
+                        submitLabel: 'APLICAR',
+                        onSubmit: value => edit(kind, key, value)
+                    });
+                };
+                cell.on('pointerdown', editValue);
+                this.registerKeyboardControl({ x, y, width: 52, height: 34, callback: editValue });
                 for (const [dx, delta, symbol] of [[-39, -1, '−'], [39, 1, '+']]) {
                     const control = this.addElement(this.add.rectangle(x + dx, y, 17, 28, 0x477f9b)
                         .setInteractive({ useHandCursor: true }));
                     this.addText(x + dx, y, symbol, { fontSize: '13px' });
-                    control.on('pointerdown', () => edit(kind, key, build[kind][key] + delta));
+                    const step = () => edit(kind, key, build[kind][key] + delta);
+                    control.on('pointerdown', step);
+                    this.registerKeyboardControl({ x: x + dx, y, width: 17, height: 28, callback: step });
                 }
             }
             this.addText(925, y, String(stats[key]), { fontSize: '19px', fontStyle: 'bold', color });
@@ -88,6 +112,7 @@ export const customizationUI = {
         this.addText(685, 455, 'EV totales · ' + total + ' / 510', { fontSize: '16px', color: '#f5d982' });
         this.addText(500, 530, 'Pulsa un número para escribirlo o usa − y +. Verde sube y rojo baja por naturaleza.', { fontSize: '13px', color: '#c5edc4' });
         this.createButton(500, 560, 'VOLVER A MOVIMIENTOS', () => this.showMoveEditor());
+        this.backAction = () => this.showMoveEditor();
     },
     showLevelEditor() {
         const pokemon = this.currentBuildPokemon();
@@ -101,13 +126,25 @@ export const customizationUI = {
         };
         this.buildButton(350, 340, 90, 44, '− 1', () => change(level - 1));
         this.buildButton(500, 340, 160, 44, 'ESCRIBIR NIVEL', () => {
-            const value = window.prompt('Nivel del Pokémon (1–100)', String(level));
-            if (value !== null && value.trim() && Number.isFinite(Number(value))) change(Number(value));
+            this.openTextInput({
+                title: 'NIVEL',
+                hint: 'Nivel del Pokémon (1–100).',
+                value: String(level),
+                numeric: true,
+                min: 1,
+                max: 100,
+                maxLength: 3,
+                allowEmpty: false,
+                placeholder: '50',
+                submitLabel: 'APLICAR',
+                onSubmit: value => change(value)
+            });
         });
         this.buildButton(650, 340, 90, 44, '+ 1', () => change(level + 1));
         this.buildButton(400, 420, 140, 40, 'NIVEL 50', () => change(50));
         this.buildButton(600, 420, 140, 40, 'NIVEL 100', () => change(100));
         this.createButton(500, 552, 'VOLVER A PERSONALIZACIÓN', () => this.showBuildEditor());
+        this.backAction = () => this.showBuildEditor();
     },
     showNatureEditor() {
         const pokemon = this.currentBuildPokemon();
@@ -127,6 +164,7 @@ export const customizationUI = {
             if (nature.down) this.addText(x, y + 20, '− ' + statName(nature.down), { fontSize: '11px', color: '#ff9292' });
         });
         this.createButton(500, 552, 'VOLVER', () => this.showBuildEditor());
+        this.backAction = () => this.showBuildEditor();
     },
     showItemEditor() {
         const pokemon = this.currentBuildPokemon();
@@ -162,6 +200,7 @@ export const customizationUI = {
             this.itemPage = Math.min(pages - 1, page + 1); this.showItemEditor();
         });
         this.createButton(500, 552, 'VOLVER', () => this.showBuildEditor());
+        this.backAction = () => this.showBuildEditor();
     },
     showAbilityEditor() {
         const pokemon = this.currentBuildPokemon();
@@ -178,5 +217,6 @@ export const customizationUI = {
             this.addText(500, y + 33, ABILITY_DESCRIPTIONS[ability] || '', { fontSize: '12px', color: '#c5edc4' });
         });
         this.createButton(500, 552, 'VOLVER', () => this.showBuildEditor());
+        this.backAction = () => this.showBuildEditor();
     }
 };

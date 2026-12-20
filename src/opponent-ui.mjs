@@ -30,11 +30,19 @@ export const opponentUI = {
         });
         this.addText(155, 134, 'EQUIPO', { fontSize: '14px', color: '#f5d982' });
         this.buildButton(800, 134, 300, 30, this.opponentQuery ? 'BUSCAR · ' + this.opponentQuery.slice(0, 14) : 'BUSCAR POKÉMON', () => {
-            const query = window.prompt('Buscar Pokémon rival. Deja vacío para mostrar todos.', this.opponentQuery ?? '');
-            if (query === null) return;
-            this.opponentQuery = query.trim().slice(0, 40);
-            this.opponentOffset = 0;
-            this.showOpponentEditor();
+            this.openTextInput({
+                title: 'BUSCAR POKÉMON RIVAL',
+                hint: 'Escribe parte del nombre. Déjalo vacío para mostrar todos.',
+                value: this.opponentQuery ?? '',
+                maxLength: 40,
+                placeholder: 'Nombre del Pokémon',
+                submitLabel: 'BUSCAR',
+                onSubmit: query => {
+                    this.opponentQuery = query;
+                    this.opponentOffset = 0;
+                    this.showOpponentEditor();
+                }
+            });
         });
         settings.members.forEach((pokemon, index) => {
             const y = 175 + index * 53;
@@ -94,5 +102,6 @@ export const opponentUI = {
             this.showMessage('Rival guardado');
         });
         this.buildButton(700, 540, 250, 42, 'SALIR SIN GUARDAR', () => this.showMainMenu());
+        this.backAction = () => this.showMainMenu();
     }
 };

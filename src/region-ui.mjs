@@ -14,14 +14,17 @@ export const regionUI = {
             this.addText(x, y - 23, 'GENERACIÓN ' + region.generation, { fontSize: '13px', color: '#c5edc4' });
             this.addText(x, y, region.name, { fontSize: '23px', fontStyle: 'bold', color: '#f5d982' });
             this.addText(x, y + 28, count + ' Pokémon disponibles', { fontSize: '13px' });
-            button.on('pointerdown', () => {
+            const openRegion = () => {
                 this.selectedRegion = region.generation;
                 this.pokemonQuery = '';
                 this.selectedPokemon = null;
                 this.regionListOffset = 0;
                 this.showPokemonSelection();
-            });
+            };
+            button.on('pointerdown', openRegion);
+            this.registerKeyboardControl({ x, y, width: 280, height: 105, callback: openRegion });
         });
         this.createButton(500, 552, 'VOLVER AL MENÚ', () => this.showMainMenu());
+        this.backAction = () => this.showMainMenu();
     }
 };

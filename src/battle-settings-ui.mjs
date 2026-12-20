@@ -13,11 +13,22 @@ export const battleSettingsUI = {
         this.buildButton(500, 145, 560, 46, 'Nivel · ' + (settings.levelMode === 'fixed' ? 'Fijo ' + settings.fixedLevel : 'Según el equipo'),
             () => update('levelMode', settings.levelMode === 'fixed' ? 'team' : 'fixed'));
         this.buildButton(500, 200, 560, 40, 'Elegir nivel fijo · ' + settings.fixedLevel, () => {
-            const answer = window.prompt('Nivel para ambos equipos (1–100)', String(settings.fixedLevel));
-            if (answer !== null && answer.trim() && Number.isInteger(Number(answer))) {
-                settings.levelMode = 'fixed';
-                update('fixedLevel', Math.max(1, Math.min(100, Number(answer))));
-            }
+            this.openTextInput({
+                title: 'NIVEL FIJO',
+                hint: 'Nivel para ambos equipos durante el combate (1–100).',
+                value: String(settings.fixedLevel),
+                numeric: true,
+                min: 1,
+                max: 100,
+                maxLength: 3,
+                allowEmpty: false,
+                placeholder: '50',
+                submitLabel: 'APLICAR',
+                onSubmit: level => {
+                    settings.levelMode = 'fixed';
+                    update('fixedLevel', level);
+                }
+            });
         });
         const difficulties = ['easy', 'normal', 'hard'];
         const labels = { easy: 'Fácil', normal: 'Normal', hard: 'Difícil' };
@@ -29,5 +40,6 @@ export const battleSettingsUI = {
             () => update('showDamage', !settings.showDamage));
         this.addText(500, 460, 'El nivel fijo se aplica a los dos equipos durante el combate.', { fontSize: '15px', color: '#c5edc4' });
         this.createButton(500, 540, 'VOLVER A OPCIONES', () => this.showOptions());
+        this.backAction = () => this.showOptions();
     }
 };
