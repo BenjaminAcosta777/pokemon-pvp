@@ -3,12 +3,14 @@ import { KANTO_MOVES } from './kanto-moves.mjs';
 import { KANTO_EXTRA_MOVES } from './kanto-extra-moves.mjs';
 import { KANTO_THIRD_MOVES } from './kanto-third-moves.mjs';
 import { KANTO_BASIC_MOVES } from './kanto-basic-moves.mjs';
+import { JOHTO_MOVES } from './johto-moves.mjs';
 
 export const MOVIMIENTOS = {
     ...KANTO_MOVES,
     ...KANTO_EXTRA_MOVES,
     ...KANTO_THIRD_MOVES,
     ...KANTO_BASIC_MOVES,
+    ...JOHTO_MOVES,
     cuchillada: { nombre: 'Cuchillada', tipo: 'Normal', categoria: 'fisico', poder: 70, precision: 100, prioridad: 0, pp: 20, criticoAlto: true },
     descarga: { nombre: 'Descarga', tipo: 'Eléctrico', categoria: 'especial', poder: 80, precision: 100, prioridad: 0, pp: 15 },
     electrocanon: { nombre: 'Electrocañón', tipo: 'Eléctrico', categoria: 'especial', poder: 120, precision: 50, prioridad: 0, pp: 5 },

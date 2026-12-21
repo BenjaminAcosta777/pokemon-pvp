@@ -1,6 +1,7 @@
 import { canEquipItem } from './items.mjs';
 import { KANTO_ABILITIES } from './kanto-species.mjs';
 import { KANTO_COMPLETION_ABILITIES } from './kanto-completion.mjs';
+import { JOHTO_ABILITIES } from './johto-species.mjs';
 
 export const STATS = [
     ['hp', 'PS'], ['atk', 'Ataque'], ['def', 'Defensa'],
@@ -22,6 +23,7 @@ export const NATURES = natureRows.flatMap((row, up) => row.map((name, down) => (
 export const ABILITIES = {
     ...KANTO_ABILITIES,
     ...KANTO_COMPLETION_ABILITIES,
+    ...JOHTO_ABILITIES,
     Scyther: ['Enjambre', 'Experto'], Electrode: ['Electricidad estática'],
     Marowak: ['Cabeza Roca'], Magneton: ['Robustez'], Sandslash: ['Velo arena'], Slowbro: ['Regeneración'],
     Clefable: ['Ignorante'], Chansey: ['Cura natural'], Golem: ['Robustez'],
@@ -147,7 +149,49 @@ export const ABILITY_DESCRIPTIONS = {
     Telepatía: 'Evita ataques de aliados en combates múltiples.',
     Mutatipo: 'Adopta el tipo del primer movimiento al entrar.',
     Intimidación: 'Reduce el ataque del rival al entrar.',
-    'Absorbe fuego': 'Absorbe fuego y potencia sus ataques de fuego.'
+    'Absorbe fuego': 'Absorbe fuego y potencia sus ataques de fuego.',
+    'Cálculo Final': 'Potencia sus ataques cuando se mueve después del rival.',
+    Competitivo: 'Sube dos niveles el Ataque Especial cuando el rival reduce alguna de sus estadísticas.',
+    'Inversión': 'Invierte los cambios de estadísticas que le aplica el rival.',
+    'Gran Encanto': 'Puede enamorar al rival que le ataque por contacto.',
+    Humedad: 'Evita los movimientos de autodestrucción.',
+    Descarga: 'Sube su Ataque o su Ataque Especial al entrar en combate según el rival.',
+    Madrugar: 'Se despierta antes de lo normal.',
+    'Cuerpo Llama': 'Puede quemar al rival que le ataque por contacto.',
+    'Amigo Guardián': 'Reduce el daño que reciben sus aliados en combates dobles.',
+    Cacheo: 'Revela el objeto que lleva el rival al entrar en combate.',
+    'Curación': 'Puede curar el estado de un aliado al final del turno en combates dobles.',
+    Recogemiel: 'Puede recoger miel después del combate.',
+    Potencia: 'Duplica su Ataque.',
+    Entusiasmo: 'Aumenta su Ataque pero reduce la precisión de sus movimientos.',
+    'Hidratación': 'Cura sus problemas de estado cuando llueve.',
+    'Iluminación': 'Aumenta la probabilidad de encontrar Pokémon en la hierba alta.',
+    'Infiltración': 'Ignora las protecciones del rival.',
+    'Defensa Hoja': 'Evita los problemas de estado bajo el sol intenso.',
+    'Espejo Mágico': 'Devuelve al rival los movimientos de estado.',
+    'Armadura Magma': 'Evita quedarse congelado.',
+    Veleta: 'Sube una estadística al azar y baja otra cada turno.',
+    Autoestima: 'Sube su Ataque al debilitar a un rival.',
+    Despiste: 'Evita caer enamorado.',
+    Funda: 'Protege de los efectos del clima y del polvo.',
+    Cacos: 'Roba el objeto del rival si le atacan por contacto.',
+    Recogida: 'Puede recoger objetos después del combate.',
+    'Más': 'Sube su Ataque Especial si un aliado tiene la habilidad Menos.',
+    Bromista: 'Los movimientos de estado tienen prioridad +1.',
+    Cobardía: 'Sube su Velocidad si le asusta un ataque.',
+    'Herbívoro': 'Absorbe los ataques de Planta y sube su Ataque.',
+    'Intrépido': 'Permite golpear a Pokémon de tipo Fantasma con movimientos Normales y de Lucha.',
+    Dicha: 'Duplica la probabilidad de los efectos secundarios de sus movimientos.',
+    Sombratrampa: 'Impide que el rival escape del combate.',
+    'Potencia Bruta': 'Aumenta la potencia de sus movimientos pero anula sus efectos secundarios.',
+    Encadenado: 'Sus movimientos de golpes múltiples siempre conectan el máximo de veces.',
+    'Manto Níveo': 'Aumenta su evasión cuando nieva.',
+    Firmeza: 'Sube su Velocidad si retrocede.',
+    Ventosas: 'Impide que el rival le fuerce a cambiar.',
+    'Superguía': 'Aumenta la probabilidad de golpes críticos.',
+    Nerviosismo: 'Evita que el rival coma bayas.',
+    'Velo Agua': 'Evita que el rival le queme.',
+    'Armadura Frágil': 'Baja su Defensa pero sube su Velocidad al recibir un ataque físico.'
 };
 
 export function getBuild(pokemon) {

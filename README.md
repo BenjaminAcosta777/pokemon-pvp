@@ -3,7 +3,7 @@
 Juego fan de Pokémon para un jugador en el navegador: arma tu equipo, personaliza estadísticas, naturaleza, habilidades, objeto y movimientos, y combate contra equipos generados o contra un rival configurado a mano. Funciona sin conexión una vez instalado: todos los sprites, escenarios y el audio (sintetizado en tiempo real) son locales.
 
 - **Motor:** [Phaser 4](https://phaser.io/) + [Vite 8](https://vite.dev/).
-- **Contenido actual:** 186 especies (Kanto completo, 151, más 35 de otras regiones), 168 movimientos y 372 sprites locales.
+- **Contenido actual:** 280 especies (Kanto completo, 151; Johto completo, 100; y 29 de otras regiones), 233 movimientos y 560 sprites locales.
 - **Idioma:** español.
 
 ## Inicio rápido
@@ -39,6 +39,8 @@ src/
   data/
     species.mjs           POKEMON, APRENDIZAJE y MOVIMIENTOS_INICIALES (especies base + Kanto)
     kanto-*.mjs           Tandas de datos de Kanto generadas desde PokeAPI
+    johto-species.mjs     Datos de Johto generados con scripts/prepare-region.mjs
+    johto-moves.mjs       Movimientos nuevos de la 2.ª generación
     moves.js              MOVIMIENTOS: catálogo completo (claves en camelCase ASCII)
     status.mjs            Estados, movimientos de estado y daño residual
     abilities.mjs         Ganchos de habilidades (daño, entrada, contacto, fin de turno…)
@@ -81,7 +83,7 @@ REVISION.md               Revisión técnica y propuestas de mejora
 - **Nombres de movimiento:** únicos. El test `tests/catalog.test.mjs` falla si hay nombres duplicados, claves no ASCII, movimientos que nadie aprende o movimientos iniciales fuera del aprendizaje de la especie.
 - **Especies:** cada entrada de `POKEMON` tiene `id` nacional de PokeAPI, tipos, color, estadísticas base, nivel y `localSprite`. Las especies de Kanto se añaden desde `kanto-species.mjs` y `kanto-completion.mjs`; el resto vive directamente en `species.mjs`.
 - **Aprendizaje:** `APRENDIZAJE[nombre]` es la lista de movimientos que puede equipar el editor (máximo 16 en los scripts generadores) y `MOVIMIENTOS_INICIALES[nombre]` son los cuatro que trae por defecto. Ambos deben ser subconjuntos de `MOVIMIENTOS`.
-- **Sprites:** `public/sprites/pokemon/<id>.png` (espalda del rival) y `<id>_back.png`. `preload()` de `main.js` solo carga rutas locales; si falta un archivo, `ensureSpriteFallbacks()` dibuja un marcador con el color de la especie. `tests/sprites.test.mjs` comprueba que existen los 372 PNG.
+- **Sprites:** `public/sprites/pokemon/<id>.png` (espalda del rival) y `<id>_back.png`. `preload()` de `main.js` solo carga rutas locales; si falta un archivo, `ensureSpriteFallbacks()` dibuja un marcador con el color de la especie. `tests/sprites.test.mjs` comprueba que existen los 560 PNG.
 - **Estados:** si un movimiento puede causar un estado, añádelo a `STATUS_MOVES` en `src/data/status.mjs`; las descripciones de `move-details.mjs` se generan solas.
 - **Efectos especiales:** muchos campos del movimiento (`healFraction`, `hazard`, `fieldEffect`, `pivot`, `drainFraction`, `retroceso`, `criticoAlto`, `cambios`, `subeAtaque`…) ya se interpretan en el motor y en las fichas. Los casos únicos se resuelven en `src/battle/signature-effects.mjs`, `condition-effects.mjs` o `attack-effects.mjs`.
 - **Habilidades:** el nombre local se registra en `ABILITIES` (por especie) y `ABILITY_DESCRIPTIONS` en `src/data/customization.mjs`; la lógica vive en `src/data/abilities.mjs` y, si aplica, en `ai.mjs` o `battle/field.mjs`.
@@ -97,17 +99,17 @@ REVISION.md               Revisión técnica y propuestas de mejora
 4. Inclúyelo en el `APRENDIZAJE` de al menos una especie (`src/data/species.mjs` o la tanda de su región) para que el test de catálogo no lo marque como huérfano.
 5. Ejecuta `npm test` y `npm run build`.
 
-### Una región nueva (por ejemplo, Johto)
+### Una región nueva (Johto ya está integrada como referencia)
 
-1. Copia `scripts/regions/region-template.mjs` a `scripts/regions/johto.mjs` y rellena `id`, `prefix`, `output` y `rows`. Cada fila es `[id PokeAPI, Nombre, [[slugHabilidad, NombreLocal], …], [movimientos preferidos…]]`.
+1. Copia `scripts/regions/region-template.mjs` a `scripts/regions/<region>.mjs` (`scripts/regions/johto.mjs` sirve de referencia) y rellena `id`, `prefix`, `output` y `rows`. Cada fila es `[id PokeAPI, Nombre, [[slugHabilidad, NombreLocal], …], [movimientos preferidos…], [movimientos extra opcionales]]`. El quinto campo garantiza movimientos que PokeAPI ya no lista en la última generación (útil para especies como Smeargle o Unown).
    - Las habilidades deben existir en `ABILITY_DESCRIPTIONS`; si la región trae habilidades nuevas, añádelas antes a `customization.mjs` y a `abilities.mjs`.
    - Los movimientos nuevos deben existir en `MOVIMIENTOS` y en `scripts/move-slugs.mjs`.
    - El script elige hasta 16 movimientos legales (los preferidos primero y el resto por afinidad con tipos y estadísticas) y los 4 primeros como iniciales.
 2. Genera los datos y los sprites:
 
    ```bash
-   npm run region -- scripts/regions/johto.mjs --sprites
-   # equivale a: node scripts/prepare-region.mjs scripts/regions/johto.mjs --sprites
+   npm run region -- scripts/regions/<region>.mjs --sprites
+   # equivale a: node scripts/prepare-region.mjs scripts/regions/<region>.mjs --sprites
    ```
 
    Si algún sprite no se descarga, `npm run sprites` vuelve a intentar solo los que falten.
@@ -133,7 +135,7 @@ El build avisa de que el chunk principal supera los 500 kB (Phaser va incluido);
 
 ## Estado y próximos pasos
 
-- Kanto está completo (151 especies). El resto de regiones tiene presencia testimonial: Johto 6, Hoenn 7, Sinnoh 6, Teselia 4, Kalos 1, Alola 5, Galar 4 y Paldea 2.
+- Kanto está completo (151 especies) y Johto también (100 especies, con 65 movimientos nuevos de 2.ª generación). El resto de regiones tiene presencia testimonial: Hoenn 7, Sinnoh 6, Teselia 4, Kalos 1, Alola 5, Galar 4 y Paldea 2.
 - La revisión técnica inicial y la lista de mejoras pendientes (UX sin `window.prompt`, extracción del motor de turnos fuera de `main.js`, paridad de dobles, etc.) están en [`REVISION.md`](REVISION.md).
 
 ## Créditos y aviso legal

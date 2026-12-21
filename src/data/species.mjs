@@ -1,5 +1,6 @@
 import { KANTO_SPECIES, KANTO_LEARNSETS, KANTO_INITIAL } from './kanto-species.mjs';
 import { KANTO_COMPLETION_SPECIES, KANTO_COMPLETION_LEARNSETS, KANTO_COMPLETION_INITIAL } from './kanto-completion.mjs';
+import { JOHTO_SPECIES, JOHTO_LEARNSETS, JOHTO_INITIAL } from './johto-species.mjs';
 
 export const POKEMON = [
     { name: 'Scyther', type: 'Bicho / Volador', level: 50, color: 0x78a866, id: 123, stats: { hp: 70, atk: 110, def: 80, spa: 55, spd: 80, spe: 105 } },
@@ -77,7 +78,7 @@ export const POKEMON = [
 export const APRENDIZAJE = {
     Scyther: ['tijeraX', 'danzaEspada', 'idaVuelta', 'cuchillada', 'garraDragon', 'ataqueRapido', 'tajoAereo', 'psicocorte', 'redViscosa'],
     Electrode: ['rayo', 'descarga', 'electrocanon', 'ondaTrueno', 'voltiocambio', 'trueno', 'agilidad'],
-    Marowak: ['terremoto', 'huesoPalo', 'rocaAfilada', 'avalancha', 'danzaEspada', 'punoFuego', 'trampaRocas'],
+    Marowak: ['terremoto', 'huesoPalo', 'rocaAfilada', 'avalancha', 'danzaEspada', 'punoFuego', 'trampaRocas', 'ataqueOseo'],
     Magneton: ['rayo', 'canonResplandor', 'bombaIman', 'voltiocambio', 'ondaTrueno', 'trueno', 'descarga'],
     Sandslash: ['terremoto', 'taladradora', 'cuchillada', 'rocaAfilada', 'danzaEspada', 'giroRapido', 'trampaRocas', 'ataqueArena'],
     Slowbro: ['surf', 'psiquico', 'psicocarga', 'recuperacion', 'rayoHielo', 'pazMental', 'llamarada'],
@@ -97,20 +98,20 @@ export const APRENDIZAJE = {
     Corviknight: ['despejar', 'idaVuelta', 'cabezaHierro', 'vuelo'],
     Toxapex: ['puasToxicas', 'escaldar', 'bombaLodo', 'descanso', 'toxico'],
     Incineroar: ['ultimaPalabra', 'idaVuelta', 'enviteIgneo', 'triturar', 'abocajarro'],
-    Forretress: ['giroRapido', 'puas', 'puasToxicas', 'trampaRocas', 'cabezaHierro'],
+    Forretress: ['giroRapido', 'puas', 'puasToxicas', 'trampaRocas', 'cabezaHierro', 'divideDolor', 'relevo'],
     Glimmora: ['giroToxico', 'trampaRocas', 'puasToxicas', 'bombaLodo', 'tierraViva', 'rocaAfilada'],
-    Kingdra: ['surf', 'hidrobomba', 'garraDragon', 'pulsoDragon', 'danzaLluvia'],
+    Kingdra: ['surf', 'hidrobomba', 'garraDragon', 'pulsoDragon', 'danzaLluvia', 'dragoaliento', 'ciclon', 'torbellino'],
     Excadrill: ['terremoto', 'cabezaHierro', 'rocaAfilada', 'danzaEspada', 'tormentaArena'],
     Beartic: ['colmilloHielo', 'punoHielo', 'ventisca', 'terremoto', 'paisajeNevado'],
     Pelipper: ['danzaLluvia', 'surf', 'hidrobomba', 'tajoAereo', 'rayoHielo'],
     Torkoal: ['diaSoleado', 'lanzallamas', 'llamarada', 'terremoto', 'fuegoFatuo'],
-    Tyranitar: ['tormentaArena', 'rocaAfilada', 'triturar', 'terremoto', 'danzaDragon'],
+    Tyranitar: ['tormentaArena', 'rocaAfilada', 'triturar', 'terremoto', 'danzaDragon', 'dragoaliento', 'persecucion'],
     Abomasnow: ['paisajeNevado', 'rayoHielo', 'gigaDrenado', 'hojaAguda', 'terremoto'],
     'Tapu Koko': ['campoElectrico', 'rayo', 'trueno', 'brilloMagico', 'ataqueRapido'],
     Rillaboom: ['campoHierba', 'hojaAguda', 'danzaEspada', 'mazazo', 'terremoto'],
     'Tapu Fini': ['campoNiebla', 'surf', 'hidrobomba', 'brilloMagico', 'rayoHielo'],
     Indeedee: ['campoPsiquico', 'psiquico', 'psicocarga', 'bolaSombra', 'pazMental'],
-    Feraligatr: ['acuaCola', 'cascada', 'triturar', 'colmilloHielo', 'danzaDragon', 'terremoto', 'rayoHielo', 'surf'],
+    Feraligatr: ['acuaCola', 'cascada', 'triturar', 'colmilloHielo', 'danzaDragon', 'terremoto', 'rayoHielo', 'surf', 'torbellino', 'caraSusto', 'rencor', 'bofetonLodo'],
     Sceptile: ['gigaDrenado', 'hojaAguda', 'rayoSolar', 'garraDragon', 'tierraViva', 'danzaEspada'],
     Blaziken: ['patadaIgnea', 'nitrocarga', 'enviteIgneo', 'abocajarro', 'danzaEspada', 'lanzallamas', 'terremoto'],
     Swampert: ['acuaCola', 'cascada', 'terremoto', 'rayoHielo', 'punoHielo', 'surf', 'triturar'],
@@ -124,9 +125,9 @@ export const APRENDIZAJE = {
     Jolteon: ['trueno', 'chispazo', 'rayo', 'ondaTrueno', 'bolaSombra', 'agilidad', 'mordisco'],
     Flareon: ['enviteIgneo', 'lanzallamas', 'llamarada', 'punoFuego', 'mordiscoFuego', 'danzaEspada', 'ataqueRapido', 'golpeCuerpo', 'descanso'],
     Dragonite: ['danzaDragon', 'garraDragon', 'velocidadExtrema', 'punoFuego', 'punoHielo', 'punoTrueno', 'terremoto', 'pulsoDragon', 'lanzallamas'],
-    Scizor: ['punoBala', 'tijeraX', 'danzaEspada', 'cabezaHierro', 'tajoUmbrio', 'abocajarro'],
+    Scizor: ['punoBala', 'tijeraX', 'danzaEspada', 'cabezaHierro', 'tajoUmbrio', 'abocajarro', 'falsoTortazo', 'persecucion'],
     Metagross: ['punoMeteoro', 'cabezazoZen', 'punoBala', 'terremoto', 'psiquico', 'bolaSombra', 'cabezaHierro', 'canonResplandor'],
-    Typhlosion: ['lanzallamas', 'llamarada', 'rayoSolar', 'terremoto', 'bolaSombra', 'fuegoFatuo', 'ondaCertera', 'punoTrueno'],
+    Typhlosion: ['lanzallamas', 'llamarada', 'rayoSolar', 'terremoto', 'bolaSombra', 'fuegoFatuo', 'ondaCertera', 'punoTrueno', 'ruedaFuego', 'bofetonLodo', 'corteFuria', 'deteccion'],
     Samurott: ['surf', 'hidrobomba', 'rayoHielo', 'acuaJet', 'conchaFilo', 'tajoUmbrio', 'danzaEspada', 'desarme'],
     Decidueye: ['hojaAguda', 'puntadaSombria', 'danzaEspada', 'bolaSombra', 'rayoSolar', 'desarme', 'garraSombra'],
     Cinderace: ['balonIgneo', 'lanzallamas', 'llamarada', 'danzaEspada', 'fuegoFatuo', 'punoFuego', 'ataqueRapido', 'terremoto'],
@@ -287,8 +288,11 @@ export const ENEMY_TEAM_NAMES = [
 
 POKEMON.push(...KANTO_SPECIES);
 POKEMON.push(...KANTO_COMPLETION_SPECIES);
+POKEMON.push(...JOHTO_SPECIES);
 Object.assign(APRENDIZAJE, KANTO_LEARNSETS);
 Object.assign(MOVIMIENTOS_INICIALES, KANTO_INITIAL);
 Object.assign(APRENDIZAJE, KANTO_COMPLETION_LEARNSETS);
 Object.assign(MOVIMIENTOS_INICIALES, KANTO_COMPLETION_INITIAL);
+Object.assign(APRENDIZAJE, JOHTO_LEARNSETS);
+Object.assign(MOVIMIENTOS_INICIALES, JOHTO_INITIAL);
 

@@ -46,12 +46,28 @@ export function moveDetails(move, key) {
     }
     if (move.retroceso) effects.push('Tiene un ' + move.retroceso + '% de hacer retroceder al rival.');
     if (move.subirTodo) effects.push('Puede subir todas sus estadísticas (' + move.subirTodo + '%).');
+    if (move.golpes > 1) effects.push('Golpea ' + move.golpes + ' veces.');
+    if (move.robaObjeto) effects.push('Roba el objeto del rival.');
+    if (move.dejaEnPie) effects.push('No puede debilitar al objetivo: lo deja con 1 PS.');
+    if (move.proteccion) effects.push('Se protege de los ataques del rival durante este turno.');
+    if (move.aguante) effects.push('Sobrevive con al menos 1 PS a los golpes de este turno.');
+    if (move.fijarBlanco) effects.push('El siguiente movimiento del usuario acertará siempre.');
+    if (move.atrapaEstado) effects.push('Impide que el objetivo se retire del combate.');
+    if (move.curaEstado) effects.push('Cura el problema de estado del usuario.');
+    if (move.divideDolor) effects.push('Iguala los PS del usuario y del rival al promedio de ambos.');
+    if (move.efecto === 'tambor') effects.push('Sacrifica la mitad de sus PS máximos para maximizar su Ataque.');
+    if (move.efecto === 'maldicion') effects.push('Los Pokémon de tipo Fantasma sacrifican PS para maldecir al rival; el resto sube Ataque y Defensa y baja Velocidad.');
+    if (move.cantoMortal) effects.push('Ambos Pokémon en combate caen tras 3 turnos.');
+    if (move.efecto === 'pesadilla') effects.push('El rival dormido pierde un cuarto de sus PS máximos cada turno.');
+    if (move.copiarEstadisticas) effects.push('Copia los cambios de estadísticas del rival.');
+    if (move.soloDormido) effects.push('Solo funciona mientras el usuario duerme.');
+    if (move.bajaPrecision) effects.push('Tiene un ' + move.bajaPrecision + '% de probabilidad de bajar la Precisión.');
     if (!effects.length) effects.push(move.poder ? 'Inflige daño al objetivo.' : 'Movimiento de estado.');
     const target = move.objetivo === 'usuario' || move.healFraction || key === 'descanso' ? 'Usuario'
         : move.hazard || move.fieldEffect ? 'Campo'
         : spread.has(key) ? 'Área en dobles' : 'Objetivo';
     return { name: move.nombre, type: move.tipo, category: move.categoria === 'fisico' ? 'Físico' : move.categoria === 'especial' ? 'Especial' : 'Estado',
-        power: key === 'azote' ? 'Variable' : move.poder || '—', accuracy: move.siempreAcierta || move.precision === 0 ? '—' : move.precision + '%',
+        power: key === 'azote' || key === 'inversion' ? 'Variable' : move.poder || '-', accuracy: move.siempreAcierta || move.precision === 0 ? '-' : move.precision + '%',
         pp: move.pp, priority: move.prioridad > 0 ? '+' + move.prioridad : String(move.prioridad ?? 0), target,
         description: effects.join(' ') };
 }

@@ -5,6 +5,7 @@ export function hitChance(move, attacker, defender, field) {
     if (move.key === 'trueno' && field?.weather === 'rain') return 100;
     if (move.key === 'trueno' && field?.weather === 'sun') return 50;
     if (attacker?.ability === 'Indefenso' || defender?.ability === 'Indefenso') return 100;
+    if (attacker?.lockOn) return 100;
     if (move.siempreAcierta) return 100;
     const accuracy = move.precision ?? 100;
     if (move.objetivo === 'usuario') return 100;

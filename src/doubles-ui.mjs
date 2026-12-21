@@ -365,5 +365,22 @@ export const doublesUI = {
             state.active.player[slot] = null;
         }
         this.beginDoublePlanning(message.trim());
+    },
+
+    confirmLeaveBattle() {
+        if (!this.doubleState) {
+            this.showMainMenu();
+            return;
+        }
+        this.openConfirm({
+            title: 'ABANDONAR COMBATE',
+            message: '¿Seguro que quieres volver al menú principal? Se perderá el progreso de este combate.',
+            confirmLabel: 'ABANDONAR',
+            cancelLabel: 'SEGUIR',
+            onConfirm: () => {
+                this.doubleState = null;
+                this.showMainMenu();
+            }
+        });
     }
 };

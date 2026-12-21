@@ -60,7 +60,7 @@ function scoreMove(key, types, stats) {
 }
 
 async function prepareRow(row) {
-    const [id, rowName, abilityList = [], preferred = []] = row;
+    const [id, rowName, abilityList = [], preferred = [], extra = []] = row;
     if (!Number.isInteger(id) || !rowName) throw Error('Fila inválida: ' + JSON.stringify(row));
     if (!abilityList.length) throw Error(rowName + ': indica al menos una habilidad [slug, nombre local]');
     for (const [, label] of abilityList) {
@@ -78,14 +78,18 @@ async function prepareRow(row) {
     const types = data.types.map(entry => typeNames[entry.type.name]).filter(Boolean);
     if (!types.length) throw Error(rowName + ': tipo desconocido');
     const stats = Object.fromEntries(['hp', 'atk', 'def', 'spa', 'spd', 'spe'].map((key, index) => [key, data.stats[index].base_stat]));
-    const preferredLegal = preferred.filter(key => MOVIMIENTOS[key] && legal.has(moveSlugs[key]));
+    const preferredLegal = [
+        ...preferred.filter(key => MOVIMIENTOS[key] && legal.has(moveSlugs[key])),
+        ...extra.filter(key => MOVIMIENTOS[key])
+    ];
     const auto = Object.keys(moveSlugs)
         .filter(key => MOVIMIENTOS[key] && legal.has(moveSlugs[key]) && !preferredLegal.includes(key))
         .sort((a, b) => scoreMove(b, types, stats) - scoreMove(a, types, stats));
     const choices = [...preferredLegal, ...auto].slice(0, 16);
     const missing = preferred.filter(key => !preferredLegal.includes(key));
     if (missing.length) console.warn(rowName + ': se ignoran movimientos no válidos o sin slug:', missing.join(', '));
-    if (choices.length < 4) throw Error(rowName + ': menos de 4 movimientos compatibles (revisa moveSlugs)');
+    if (!choices.length) throw Error(rowName + ': ningún movimiento compatible (revisa moveSlugs)');
+    if (choices.length < 4) console.warn(rowName + ': solo ' + choices.length + ' movimiento(s) compatible(s); se usará lo disponible.');
     if (saveSprites) {
         await mkdir(spriteDirectory, { recursive: true });
         for (const [suffix, url] of [['', data.sprites.front_default], ['_back', data.sprites.back_default]]) {

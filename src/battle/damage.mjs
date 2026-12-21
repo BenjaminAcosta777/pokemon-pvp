@@ -9,6 +9,11 @@ export function baseDamage(level, power, attack, defense) {
 }
 
 export function movePower(attacker, move) {
+    if (move.key === 'inversion') {
+        const ratio = attacker.hp / attacker.maxHP;
+        return ratio <= 1/48 ? 200 : ratio <= 1/12 ? 150 : ratio <= 1/5 ? 100 :
+            ratio <= 1/3 ? 80 : ratio <= 2/3 ? 40 : 20;
+    }
     if (move.key !== 'azote') return move.poder;
     const ratio = attacker.hp / attacker.maxHP;
     return ratio <= 1/48 ? 200 : ratio <= 1/12 ? 150 : ratio <= 1/5 ? 100 :

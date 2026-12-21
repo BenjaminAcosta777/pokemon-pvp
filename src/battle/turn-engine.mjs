@@ -49,7 +49,10 @@ export function resolveMoveEffect(ctx, move, attacker, defender) {
         return;
     }
 
-    if (!move.poder || move.poder <= 0) return;
+    if (!move.poder || move.poder <= 0) {
+        setMessage(ctx, '¡' + attacker.name + ' usó ' + move.nombre + '!');
+        return;
+    }
 
     if (!ctx.moveHits(move, attacker, defender)) {
         setMessage(ctx, '¡El ataque de ' + attacker.name + ' falló!');
@@ -64,17 +67,29 @@ export function resolveMoveEffect(ctx, move, attacker, defender) {
         return;
     }
 
-    const incoming = applyIncomingDamage(defender, result.damage);
+    const hits = Math.max(1, move.golpes ?? 1);
+    const incoming = applyIncomingDamage(defender, result.damage * hits);
     ctx.showDamageAbility?.(defender, incoming, move);
     defender.itemTriggerMessage = incoming.message;
     defender.hp = Math.max(0, defender.hp - incoming.damage);
+
+    let extraText = '';
+    if (move.dejaEnPie && defender.hp <= 0) {
+        defender.hp = 1;
+        extraText = ' ¡' + defender.name + ' resistió con 1 PS!';
+    }
+    if (defender.enduringThisTurn && defender.hp <= 0) {
+        defender.hp = 1;
+        extraText = ' ¡' + defender.name + ' aguantó el golpe!';
+    }
+    if (hits > 1) extraText += ' ¡Golpeó ' + hits + ' veces!';
 
     let effectivenessText = '';
     if (result.effectiveness > 1) effectivenessText = ' ¡Es supereficaz!';
     else if (result.effectiveness < 1) effectivenessText = ' No es muy eficaz...';
     if (result.critical) effectivenessText += ' ¡Golpe crítico!';
 
-    setMessage(ctx, attacker.name + ' usó ' + move.nombre + '!' + effectivenessText);
+    setMessage(ctx, attacker.name + ' usó ' + move.nombre + '!' + effectivenessText + extraText);
     ctx.updateHPBars?.();
 }
 
@@ -112,8 +127,38 @@ export function performStatusAwareMove(ctx, move, attacker, defender) {
         return;
     }
 
+    if (move.soloDormido && attacker.status !== 'sueno') {
+        setMessage(ctx, '¡' + move.nombre + ' solo funciona mientras duerme!');
+        return;
+    }
+
     if (!spendPP(attacker, move.key, !move.healFraction && move.key !== 'descanso' && defender.ability === 'Presión' ? 2 : 1)) return;
     if (ITEMS[attacker.item]?.choice && move.key !== 'esfuerzo') attacker.choiceMove = move.key;
+
+    const targetsFoe = move.poder > 0 || move.efecto === 'confusion' || move.efecto === 'pesadilla' ||
+        Boolean(STATUS_MOVES[move.key]) || Boolean(move.atrapaEstado) || Boolean(move.atrapa);
+    if (defender.protectedThisTurn && targetsFoe) {
+        setMessage(ctx, '¡' + defender.name + ' se protegió!');
+        return;
+    }
+
+    if (move.proteccion) {
+        attacker.protectedThisTurn = true;
+        setMessage(ctx, '¡' + attacker.name + ' se protegió!');
+        return;
+    }
+
+    if (move.aguante) {
+        attacker.enduringThisTurn = true;
+        setMessage(ctx, '¡' + attacker.name + ' se preparó para aguantar!');
+        return;
+    }
+
+    if (move.fijarBlanco) {
+        attacker.lockOn = true;
+        setMessage(ctx, '¡' + attacker.name + ' fijó su blanco!');
+        return;
+    }
 
     ctx.gameAudio?.effect(moveSound(move.tipo));
     if (move.poder > 0) {
@@ -169,7 +214,10 @@ export function performStatusAwareMove(ctx, move, attacker, defender) {
     if (move.efecto === 'confusion') {
         const applied = ctx.battleField?.terrain !== 'misty' || !fieldBlocksStatus(ctx.battleField, defender, 'confusion');
         const confused = applied && ctx.moveHits(move, attacker, defender) && confuse(defender, rng);
-        if (confused) ctx.playConditionEffect?.(defender, 'confusion');
+        if (confused) {
+            for (const [stat, amount] of Object.entries(move.cambios ?? {})) changeStat(ctx, defender, stat, amount, attacker);
+            ctx.playConditionEffect?.(defender, 'confusion');
+        }
         ctx.updateHPBars?.();
         setMessage(ctx, confused ? '¡' + defender.name + ' está confuso!' : '¡' + move.nombre + ' no tuvo efecto!');
         return;
@@ -226,6 +274,97 @@ export function performStatusAwareMove(ctx, move, attacker, defender) {
         return;
     }
 
+    if (move.atrapaEstado) {
+        if (!ctx.moveHits(move, attacker, defender)) {
+            setMessage(ctx, '¡' + move.nombre + ' falló!');
+            return;
+        }
+        if (defender.type.split(' / ').includes('Fantasma')) {
+            setMessage(ctx, '¡' + move.nombre + ' no afecta a ' + defender.name + '!');
+            return;
+        }
+        defender.trappedBy = attacker;
+        setMessage(ctx, '¡' + defender.name + ' no puede escapar!');
+        return;
+    }
+
+    if (move.curaEstado) {
+        if (!attacker.status) {
+            setMessage(ctx, '¡' + attacker.name + ' no tiene ningún problema de estado!');
+            return;
+        }
+        attacker.status = null;
+        attacker.statusTurns = 0;
+        setMessage(ctx, '¡' + attacker.name + ' recuperó su estado!');
+        ctx.updateHPBars?.();
+        return;
+    }
+
+    if (move.efecto === 'tambor') {
+        const cost = Math.floor(attacker.maxHP / 2);
+        if (attacker.hp <= cost) {
+            setMessage(ctx, '¡' + move.nombre + ' no tuvo efecto!');
+            return;
+        }
+        attacker.hp -= cost;
+        for (let i = 0; i < 6; i++) changeStat(ctx, attacker, 'atk', 1);
+        setMessage(ctx, '¡' + attacker.name + ' sacrificó PS y maximizó su Ataque!');
+        ctx.updateHPBars?.();
+        return;
+    }
+
+    if (move.divideDolor) {
+        const average = Math.floor((attacker.hp + defender.hp) / 2);
+        attacker.hp = average;
+        defender.hp = Math.min(defender.maxHP, average);
+        setMessage(ctx, '¡' + attacker.name + ' igualó los PS con ' + defender.name + '!');
+        ctx.updateHPBars?.();
+        return;
+    }
+
+    if (move.efecto === 'maldicion') {
+        if (attacker.type.split(' / ').includes('Fantasma')) {
+            const cost = Math.floor(attacker.maxHP / 2);
+            if (attacker.hp <= cost) {
+                setMessage(ctx, '¡' + move.nombre + ' no tuvo efecto!');
+                return;
+            }
+            attacker.hp -= cost;
+            defender.cursed = true;
+            setMessage(ctx, '¡' + attacker.name + ' sacrificó PS y maldijo a ' + defender.name + '!');
+        } else {
+            for (const [stat, amount] of Object.entries({ atk: 1, def: 1, spe: -1 })) {
+                changeStat(ctx, attacker, stat, amount);
+            }
+            setMessage(ctx, '¡' + attacker.name + ' usó Maldición!');
+        }
+        ctx.updateHPBars?.();
+        return;
+    }
+
+    if (move.cantoMortal) {
+        attacker.perishTurns = 3;
+        defender.perishTurns = 3;
+        setMessage(ctx, '¡Un canto mortal resonó! Ambos Pokémon caerán en 3 turnos.');
+        return;
+    }
+
+    if (move.efecto === 'pesadilla') {
+        if (defender.status !== 'sueno') {
+            setMessage(ctx, '¡' + move.nombre + ' no tuvo efecto!');
+            return;
+        }
+        defender.nightmare = true;
+        setMessage(ctx, '¡' + defender.name + ' sufre una pesadilla!');
+        return;
+    }
+
+    if (move.copiarEstadisticas) {
+        attacker.stages = { ...defender.stages };
+        setMessage(ctx, '¡' + attacker.name + ' copió los cambios de estadísticas de ' + defender.name + '!');
+        return;
+    }
+
     const effect = STATUS_MOVES[move.key];
     if (effect && !move.poder) {
         if (!ctx.moveHits(move, attacker, defender)) {
@@ -261,7 +400,7 @@ export function performStatusAwareMove(ctx, move, attacker, defender) {
     }
 
     if (defender.hp < previousHP) {
-        if (move.key === 'desarme' && defender.hp > 0) {
+        if ((move.key === 'desarme' || move.robaObjeto) && defender.hp > 0) {
             const removed = removeHeldItem(defender);
             if (removed.ability) ctx.showDamageAbility?.(defender, removed, move);
             if (removed.message) appendMessage(ctx, removed.message);
@@ -318,6 +457,9 @@ export function performStatusAwareMove(ctx, move, attacker, defender) {
         if (move.bajaDefensaEspecial && defender.hp > 0 && rng() * 100 < move.bajaDefensaEspecial) {
             changeStat(ctx, defender, 'spd', -(move.etapasDefensaEspecial ?? 1), attacker);
         }
+        if (move.bajaPrecision && defender.hp > 0 && rng() * 100 < move.bajaPrecision) {
+            changeStat(ctx, defender, 'accuracy', -1, attacker);
+        }
         if (move.subeVelocidad && attacker.hp > 0 && rng() * 100 < move.subeVelocidad) {
             changeStat(ctx, attacker, 'spe', 1);
         }
@@ -368,6 +510,28 @@ export function applyEndOfTurnEffects(ctx) {
             pokemon.hp = Math.max(0, pokemon.hp - damage);
             messages.push(`${pokemon.name} perdió ${damage} PS por ${STATUS[pokemon.status].label.toLowerCase()}.`);
         }
+        if (pokemon.hp > 0 && pokemon.nightmare && pokemon.status === 'sueno') {
+            const nightmareDamage = Math.max(1, Math.floor(pokemon.maxHP / 4));
+            pokemon.hp = Math.max(0, pokemon.hp - nightmareDamage);
+            messages.push(`${pokemon.name} perdió ${nightmareDamage} PS por la pesadilla.`);
+        }
+        if (pokemon.hp > 0 && pokemon.cursed) {
+            const curseDamage = Math.max(1, Math.floor(pokemon.maxHP / 4));
+            pokemon.hp = Math.max(0, pokemon.hp - curseDamage);
+            messages.push(`${pokemon.name} perdió ${curseDamage} PS por la maldición.`);
+        }
+        if (pokemon.hp > 0 && pokemon.perishTurns > 0) {
+            pokemon.perishTurns--;
+            if (pokemon.perishTurns === 0) {
+                pokemon.hp = 0;
+                messages.push(`${pokemon.name} sucumbió al Canto Mortal.`);
+            } else {
+                messages.push(`${pokemon.name} caerá en ${pokemon.perishTurns} turno(s) por el Canto Mortal.`);
+            }
+        }
+        pokemon.protectedThisTurn = false;
+        pokemon.enduringThisTurn = false;
+        pokemon.lockOn = false;
         const abilityMessage = endTurnAbility(pokemon, rng);
         if (abilityMessage) messages.push(abilityMessage);
         const healing = itemEndTurn(pokemon);

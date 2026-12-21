@@ -4,13 +4,17 @@ Revisión completa de código, datos, rendimiento, UX y tests antes de empezar c
 
 ## Estado de aplicación (actualizado)
 
-- ✅ Sprites locales para todas las especies (372 PNG), descarga reproducible con `npm run sprites` y fallback visual.
+- ✅ Sprites locales para todas las especies (560 PNG, 280 especies), descarga reproducible con `npm run sprites` y fallback visual.
 - ✅ Pantalla de carga con progreso; los escenarios `_legacy` ya no se precargan.
 - ✅ Claves de movimientos normalizadas a ASCII, duplicados y movimientos huérfanos resueltos, Cinderace completo y fichas de estado al 100 % corregidas.
 - ✅ Pestaña placeholder de Megapiedras eliminada.
 - ✅ `README.md`, `scripts/prepare-region.mjs` y `scripts/move-slugs.mjs` para preparar regiones nuevas.
 - ✅ UX: los 9 `window.prompt`/`confirm` se sustituyeron por campos y diálogos en Phaser; navegación con flechas, `Enter` y `Esc`, con anillo de foco.
-- ⏳ Pendiente: extraer el motor de turnos de `main.js`; unificar reglas de dobles; renombrar/sobrescribir equipos guardados y reordenar el equipo.
+- ✅ Motor de turnos extraído a `src/battle/turn-engine.mjs` con tests (`tests/turn-engine.test.mjs`, `tests/johto.test.mjs`).
+- ✅ Equipos guardados: renombrar, sobrescribir y reordenar el equipo actual.
+- ✅ Johto completo: 100 especies (152-251), 65 movimientos nuevos de 2.ª generación en `src/data/johto-moves.mjs`, sprites locales y mecánicas nuevas en el motor (protección, aguante, golpes múltiples, maldición, pesadilla, canto mortal, etc.).
+- ✅ Corregido `confirmLeaveBattle` en combates dobles (ahora pide confirmación antes de abandonar).
+- ⏳ Pendiente: unificar reglas de dobles con el motor individual; pulir UX de teclado en batalla; implementar mecánica de las habilidades que hoy solo tienen descripción; dar efecto a los ataques que siguen siendo daño plano (ver auditoría).
 
 ## Estado base
 
