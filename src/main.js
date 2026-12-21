@@ -4,24 +4,25 @@ import { opponentUI } from './opponent-ui.mjs';
 import { doublesUI } from './doubles-ui.mjs';
 import { visualUI } from './visual-ui.mjs';
 import { fieldUI } from './battle-field-ui.mjs';
-import { GameAudio, moveSound } from './audio.mjs';
+import { GameAudio } from './audio.mjs';
 import { BATTLE_PACING, readingTime, messagePages } from './battle/pacing.mjs';
-import { attackEffects, attackMotion, impactDelay } from './battle/attack-effects.mjs';
+import { attackEffects, attackMotion } from './battle/attack-effects.mjs';
 import { conditionEffects } from './battle/condition-effects.mjs';
 import { entryEffects } from './battle/entry-effects.mjs';
 import { signatureEffects } from './battle/signature-effects.mjs';
 import { audioUI } from './audio-ui.mjs';
 import { hazardUI } from './hazard-ui.mjs';
-import { createHazards, addHazard, clearHazards, entryHazards, otherSide, HAZARDS } from './battle/hazards.mjs';
-import { createField, setField, fieldBlocksStatus, fieldBlocksPriority, fieldEndTurn, tickField } from './battle/field.mjs';
+import { createHazards, entryHazards } from './battle/hazards.mjs';
+import { createField } from './battle/field.mjs';
 import { battleSettingsUI } from './battle-settings-ui.mjs';
-import { readBattleSettings } from './data/battle-settings.mjs';
-import { applyIncomingDamage, itemEndTurn, consumeBerry, removeHeldItem, ITEMS } from './data/items.mjs';
+import { readBattleSettings, readScenario, writeScenario } from './data/battle-settings.mjs';
+import { consumeBerry } from './data/items.mjs';
 import { readOpponent, configuredOpponentTeam } from './data/opponent.mjs';
 import { withBattleAI } from './battle/ai.mjs';
 import { withBattleStats } from './battle/stats.mjs';
-import { STRUGGLE, availablePP, spendPP } from './battle/pp.mjs';
+import { STRUGGLE, availablePP } from './battle/pp.mjs';
 import { moveHits } from './battle/accuracy.mjs';
+import { performStatusAwareMove, applyEndOfTurnEffects } from './battle/turn-engine.mjs';
 import { animateHealth } from './battle/health-display.mjs';
 import { isTrapped } from './battle/trap.mjs';
 
@@ -29,20 +30,18 @@ import Phaser from 'phaser';
 import './style.css';
 import { getTypeEffectiveness } from './data/types.js';
 import { MOVIMIENTOS } from './data/moves.js';
-import { STATUS, STATUS_MOVES, beforeAction, residualDamage, confuse, checkConfusion, visibleStatus } from './data/status.mjs';
+import { visibleStatus } from './data/status.mjs';
 import { customizationUI } from './customization-ui.mjs';
 import { displayName } from './data/customization.mjs';
 import { matchesSearch } from './data/search.mjs';
 import { moveDetails } from './data/move-details.mjs';
 import { battleIndicatorsUI } from './battle-indicators-ui.mjs';
 import { typePalette, paintTypeMotif } from './battle/battle-indicators.mjs';
-import { transformPokemon } from './battle/transform.mjs';
-import { endTurnAbility } from './data/abilities.mjs';
 import { teamUI } from './team-ui.mjs';
 import { regionUI } from './region-ui.mjs';
 import { modalUI } from './modal-ui.mjs';
 import { REGIONS, speciesInRegion } from './data/regions.mjs';
-import { absorbMove, onAbilityEntry, applyBattleStatus, afterContact, resetOnSwitch } from './data/abilities.mjs';
+import { onAbilityEntry, resetOnSwitch } from './data/abilities.mjs';
 
 for (const [key, move] of Object.entries(MOVIMIENTOS)) move.key = key;
 
@@ -154,6 +153,7 @@ class MainScene extends withBattleAI(withBattleStats(Phaser.Scene)) {
         window.removeEventListener('keydown', handleKeyboard);
         this.gameAudio.dispose();
     });
+    this.selectedScenario = readScenario();
     this.ensureSpriteFallbacks();
     this.showTitleScreen();
 }
@@ -342,7 +342,7 @@ class MainScene extends withBattleAI(withBattleStats(Phaser.Scene)) {
         this.buildButton(687, 371, 480, 42, 'OPCIONES', () => this.showOptions());
         this.buildButton(562, 430, 230, 40, 'EQUIPOS GUARDADOS', () => this.showSavedTeams());
         this.buildButton(812, 430, 230, 40, 'EQUIPO RIVAL', () => this.openOpponentEditor());
-        this.addText(687, 495, 'Tu equipo', { fontSize: '14px', color: '#b6d2d9' });
+        this.addText(687, 495, 'Tu equipo · el primero abre el combate', { fontSize: '14px', color: '#b6d2d9' });
         for (let i = 0; i < 6; i++) {
             const x = 530 + i * 63;
             const slot = this.addElement(this.add.graphics());
@@ -396,6 +396,7 @@ class MainScene extends withBattleAI(withBattleStats(Phaser.Scene)) {
             this.addElement(this.add.rectangle(x, y, 450, 132, 0xffffff, 0.001)
                 .setInteractive({ useHandCursor: true }).on('pointerdown', () => {
                     this.selectedScenario = i;
+                    writeScenario(i);
                     this.showOptions();
                 }));
         });
@@ -543,20 +544,34 @@ class MainScene extends withBattleAI(withBattleStats(Phaser.Scene)) {
         };
         add.on('pointerdown', addToTeam);
         this.registerKeyboardControl({ x: 705, y: 442, width: 250, height: 32, callback: addToTeam });
-        this.addText(705, 471, 'TU EQUIPO · pulsa un espacio ocupado para quitarlo', { fontSize: '12px', color: '#c5edc4' });
+        this.addText(705, 471, 'TU EQUIPO · elige un espacio y muévelo. El primero abre el combate.', { fontSize: '12px', color: '#c5edc4' });
+        if (this.teamSlotIndex >= this.team.length) this.teamSlotIndex = Math.max(0, this.team.length - 1);
         for (let index = 0; index < 6; index++) {
             const x = 505 + index * 80;
             const member = this.team[index];
-            const slot = this.addElement(this.add.rectangle(x, 505, 76, 42, 0x35566a)
-                .setStrokeStyle(1, 0x9bb8c4).setInteractive({ useHandCursor: true }));
-            this.addText(x, 505, member ? displayName(member) : (index + 1) + '. Vacío', { fontSize: '11px' });
-            const toggleSlot = () => {
-                this.removePokemon(index);
+            const selectedSlot = member && index === (this.teamSlotIndex ?? 0);
+            const slot = this.addElement(this.add.rectangle(x, 500, 76, 42, 0x35566a)
+                .setStrokeStyle(selectedSlot ? 3 : 1, selectedSlot ? 0xffe99a : 0x9bb8c4)
+                .setInteractive({ useHandCursor: Boolean(member) }));
+            this.addText(x, 500, member ? displayName(member) : (index + 1) + '. Vacío', { fontSize: '11px' });
+            const selectSlot = () => {
+                if (!member) return;
+                this.teamSlotIndex = index;
                 this.showPokemonSelection();
             };
-            slot.on('pointerdown', toggleSlot);
-            this.registerKeyboardControl({ x, y: 505, width: 76, height: 42, callback: toggleSlot });
+            slot.on('pointerdown', selectSlot);
+            if (member) this.registerKeyboardControl({ x, y: 500, width: 76, height: 42, callback: selectSlot });
         }
+        const shiftTeam = delta => {
+            if (this.reorderRoster(delta, false)) this.showPokemonSelection();
+        };
+        this.buildButton(560, 542, 110, 28, '◀', () => shiftTeam(-1));
+        this.buildButton(700, 542, 130, 28, 'QUITAR', () => {
+            if (!this.team.length) return;
+            this.removePokemon(this.teamSlotIndex ?? 0);
+            this.showPokemonSelection();
+        });
+        this.buildButton(840, 542, 110, 28, '▶', () => shiftTeam(1));
         this.createButton(190, 562, 'CAMBIAR REGIÓN', () => this.showRegionSelection());
         this.createButton(810, 562, 'CONFIRMAR EQUIPO', () => {
             if (!this.team.length) this.showMessage('Primero elegí algún Pokémon');
@@ -1130,8 +1145,8 @@ class MainScene extends withBattleAI(withBattleStats(Phaser.Scene)) {
     resolveTurnAction(side, move, continuation) {
         this.pendingPivot = null;
         const attacker = side === 'player' ? this.playerPokemon : this.enemyPokemon;
-        if (side === 'player') this.executePlayerMove(move);
-        else this.executeEnemyMove(move);
+        if (side === 'player') performStatusAwareMove(this, move, this.playerPokemon, this.enemyPokemon);
+        else performStatusAwareMove(this, move, this.enemyPokemon, this.playerPokemon);
         const berries = [this.playerPokemon, this.enemyPokemon].map(consumeBerry).filter(Boolean);
         const result = [this.battleMessage.text, ...berries].join('\n');
         if (berries.length) this.updateHPBars();
@@ -1339,506 +1354,10 @@ class MainScene extends withBattleAI(withBattleStats(Phaser.Scene)) {
         return true;
     }
 
-    performStatusAwareMove(move, attacker, defender, resolve) {
-        if (!move || attacker.hp <= 0) return;
-        if (attacker.flinched) {
-            attacker.flinched = false;
-            this.battleMessage.setText('¡' + attacker.name + ' retrocedió!');
-            return;
-        }
-        if (attacker.disabledTurns > 0 && attacker.disabledMove === move.key) {
-            this.battleMessage.setText('¡' + move.nombre + ' está inutilizado!');
-            return;
-        }
-        const action = beforeAction(attacker);
-        if (!action.canAct) {
-            this.playConditionEffect(attacker, attacker.status);
-            this.battleMessage.setText(action.message);
-            this.updateHPBars();
-            return;
-        }
-        const confusion = checkConfusion(attacker);
-        if (confusion.hurt) {
-            const attack = this.getModifiedStat(attacker, 'atk');
-            const defense = this.getModifiedStat(attacker, 'def');
-            const damage = Math.max(1, Math.floor((Math.floor((2 * attacker.level / 5 + 2) * 40 * attack / defense / 50) + 2) * (85 + Math.floor(Math.random() * 16)) / 100));
-            attacker.hp = Math.max(0, attacker.hp - damage);
-            this.battleMessage.setText(confusion.message + ' ¡Se hirió a sí mismo!');
-            this.updateHPBars();
-            return;
-        }
-        if (!spendPP(attacker, move.key, !move.healFraction && move.key !== 'descanso' && defender.ability === 'Presión' ? 2 : 1)) return;
-        if (ITEMS[attacker.item]?.choice && move.key !== 'esfuerzo') attacker.choiceMove = move.key;
-        this.gameAudio?.effect(moveSound(move.tipo));
-        if (move.poder > 0) {
-            this.animateAttack(attacker, move);
-            this.playAttackEffect(attacker, move);
-        }
-        const side = attacker === this.playerPokemon ? 'player' : 'enemy';
-        if (move.hazard) {
-            const placed = addHazard(this.hazards, otherSide(side), move.hazard);
-            this.battleMessage.setText(placed ? '¡' + HAZARDS[move.hazard].name + ' quedó en el campo rival!' : '¡No se pueden colocar más capas!');
-            this.syncHazardDisplay();
-            return;
-        }
-        if (move.removeHazards === 'both') {
-            if (!this.moveHits(move, attacker, defender)) {
-                this.battleMessage.setText('¡Despejar falló!');
-                return;
-            }
-            const removed = clearHazards(this.hazards);
-            this.changeStatStage(defender, 'evasion', -1, attacker);
-            this.battleMessage.setText(removed ? '¡Despejar eliminó las trampas de ambos lados!' : '¡' + attacker.name + ' usó Despejar!');
-            this.syncHazardDisplay();
-            return;
-        }
-        if (move.parting) {
-            if (!this.moveHits(move, attacker, defender) || !this.hasReserve(side)) {
-                this.battleMessage.setText('¡Última Palabra no tuvo efecto!');
-                return;
-            }
-            this.changeStatStage(defender, 'atk', -1, attacker);
-            this.changeStatStage(defender, 'spa', -1, attacker);
-            this.pendingPivot = side;
-            this.battleMessage.setText('¡' + attacker.name + ' usó Última Palabra!');
-            return;
-        }
-        if (move.fieldEffect) {
-            const message = setField(this.battleField, ...move.fieldEffect);
-            this.battleMessage.setText(message || '¡' + move.nombre + ' no tuvo efecto!');
-            this.syncFieldDisplay();
-            return;
-        }
-        if (fieldBlocksPriority(this.battleField, defender, move)) {
-            this.battleMessage.setText('¡El campo psíquico bloqueó el movimiento!');
-            return;
-        }
-        if (move.efecto === 'confusion') {
-            const applied = this.battleField?.terrain !== 'misty' || !fieldBlocksStatus(this.battleField, defender, 'confusion');
-            const confused = applied && this.moveHits(move, attacker, defender) && confuse(defender);
-            if (confused) this.playConditionEffect(defender, 'confusion');
-            this.updateHPBars();
-            this.battleMessage.setText(confused ? '¡' + defender.name + ' está confuso!' : '¡' + move.nombre + ' no tuvo efecto!');
-            return;
-        }
-        if (['Mutatipo', 'Líbero'].includes(attacker.ability) && !attacker.proteanUsed) {
-            attacker.type = move.tipo;
-            attacker.proteanUsed = true;
-            this.playAbilityEffect(attacker);
-        }
-        const absorbStages = { ...defender.stages };
-        if (absorbMove(defender, move)) {
-            this.playStageDifferences(defender, absorbStages);
-            this.playAbilityEffect(defender);
-            this.battleMessage.setText('¡' + defender.name + ' activó ' + defender.ability + '!');
-            this.updateHPBars();
-            return;
-        }
-        if (move.healFraction) {
-            const healing = Math.min(attacker.maxHP - attacker.hp, Math.max(1, Math.floor(attacker.maxHP * move.healFraction)));
-            attacker.hp += healing;
-            this.battleMessage.setText(healing
-                ? `¡${attacker.name} recuperó ${healing} PS con ${move.nombre}!`
-                : `¡${attacker.name} ya tiene todos sus PS!`);
-            this.updateHPBars();
-            return;
-        }
-        if (move.key === 'transformacion') {
-            const transformed = transformPokemon(attacker, defender);
-            this.battleMessage.setText(transformed
-                ? `¡${attacker.name} se transformó en ${defender.name}!` : '¡Transformación no tuvo efecto!');
-            return;
-        }
-        if (move.key === 'salpicadura') {
-            this.battleMessage.setText(`¡${attacker.name} usó Salpicadura! No ocurrió nada.`);
-            return;
-        }
-        if (move.key === 'descanso') {
-            if (attacker.hp >= attacker.maxHP || attacker.status === 'sueno' || ['Espíritu Vital', 'Insomnio'].includes(attacker.ability) || fieldBlocksStatus(this.battleField, attacker, 'sueno')) {
-                this.battleMessage.setText(`¡${move.nombre} no tuvo efecto!`);
-                return;
-            }
-            attacker.hp = attacker.maxHP;
-            attacker.status = 'sueno';
-            attacker.statusTurns = 2;
-            this.playConditionEffect(attacker, 'sueno');
-            this.battleMessage.setText(`¡${attacker.name} recuperó sus PS y se durmió!`);
-            this.updateHPBars();
-            return;
-        }
-        const effect = STATUS_MOVES[move.key];
-        if (effect && !move.poder) {
-            if (!this.moveHits(move, attacker, defender)) {
-                this.battleMessage.setText(`¡${attacker.name} falló!`);
-                return;
-            }
-            const types = defender.type.split(' / ');
-            const immune = (move.key === 'ondaTrueno' && getTypeEffectiveness(move.tipo, types) === 0) ||
-                (move.key === 'somnifero' && types.includes('Planta'));
-            const previousSourceStatus = attacker.status;
-            const applied = !immune && applyBattleStatus(defender, effect.status, attacker, this.battleField);
-            if (applied && defender.ability === 'Sincronía' && attacker.status !== previousSourceStatus) {
-                this.playAbilityEffect(defender);
-                this.playConditionEffect(attacker, attacker.status);
-            }
-            if (!applied && !immune && defender.ability === 'Inmunidad' && !defender.status &&
-                ['veneno', 'toxico'].includes(effect.status) && !fieldBlocksStatus(this.battleField, defender, effect.status) &&
-                !defender.type.split(' / ').some(t => ['Veneno', 'Acero'].includes(t))) this.playAbilityEffect(defender);
-            if (applied) this.playConditionEffect(defender, effect.status);
-            this.battleMessage.setText(applied
-                ? `¡${defender.name} recibió el estado ${STATUS[effect.status].label.toLowerCase()}!`
-                : `¡${move.nombre} no tuvo efecto!`);
-            this.updateHPBars();
-            return;
-        }
-        const previousHP = defender.hp;
-        resolve.call(this, move);
-        if (defender.itemTriggerMessage) {
-            this.battleMessage.setText(this.battleMessage.text + '\n' + defender.itemTriggerMessage);
-            defender.itemTriggerMessage = '';
-        }
-        if (defender.hp < previousHP) {
-            if (move.key === 'desarme' && defender.hp > 0) {
-                const removed = removeHeldItem(defender);
-                if (removed.ability) this.showDamageAbility(defender, removed, move);
-                if (removed.message) this.battleMessage.setText(this.battleMessage.text + '\n' + removed.message);
-            }
-            if (attacker.hp > 0 && move.cambiosPropios) {
-                for (const [stat, amount] of Object.entries(move.cambiosPropios)) this.changeStatStage(attacker, stat, amount);
-            }
-            if (attacker.hp > 0 && move.subirTodo && Math.random() * 100 < move.subirTodo) {
-                for (const stat of ['atk', 'def', 'spa', 'spd', 'spe']) this.changeStatStage(attacker, stat, 1);
-            }
-            if (defender.ability === 'Capa Tóxica' && move.categoria === 'fisico') {
-                if (addHazard(this.hazards, side, 'toxic')) {
-                    this.playAbilityEffect(defender);
-                    this.battleMessage.setText(this.battleMessage.text + '\n¡Capa Tóxica esparció púas!');
-                    this.syncHazardDisplay();
-                }
-            }
-            if (move.removeHazards === 'own' && attacker.hp > 0 && clearHazards(this.hazards, side)) {
-                this.battleMessage.setText(this.battleMessage.text + '\n¡Se retiraron las trampas del campo propio!');
-                this.syncHazardDisplay();
-            }
-            if (move.drainFraction && attacker.hp > 0) {
-                const healing = Math.min(attacker.maxHP - attacker.hp, Math.max(1, Math.floor((previousHP - defender.hp) * move.drainFraction)));
-                attacker.hp += healing;
-                if (healing) this.battleMessage.setText(this.battleMessage.text + '\n¡' + attacker.name + ' recuperó ' + healing + ' PS!');
-            }
-            if (move.confusionChance && defender.hp > 0 && !fieldBlocksStatus(this.battleField, defender, 'confusion') && Math.random() * 100 < move.confusionChance && confuse(defender)) {
-                this.battleMessage.setText(this.battleMessage.text + '\n¡' + defender.name + ' está confuso!');
-            }
-            if (move.recoilFraction && !['Cabeza Roca', 'Muro Mágico'].includes(attacker.ability)) {
-                const recoil = Math.max(1, Math.floor((previousHP - defender.hp) * move.recoilFraction));
-                attacker.hp = Math.max(0, attacker.hp - recoil);
-                this.battleMessage.setText(this.battleMessage.text + '\n¡El retroceso dañó a ' + attacker.name + '!');
-            }
-            if (this.battleSettings?.showDamage) {
-                this.battleMessage.setText(this.battleMessage.text + `\nDaño: ${previousHP - defender.hp} PS`);
-            }
-            if (attacker.item === 'vidasfera' && attacker.ability !== 'Muro Mágico' && move.key !== 'esfuerzo') {
-                attacker.hp = Math.max(0, attacker.hp - Math.max(1, Math.floor(attacker.maxHP / 10)));
-                this.battleMessage.setText(this.battleMessage.text + '\n¡Vidasfera consumió PS!');
-            }
-            const contactStatus = attacker.status;
-            const contactStages = { ...defender.stages };
-            const contactAbilities = afterContact(attacker, defender, move, this.battleField);
-            this.playStageDifferences(defender, contactStages);
-            if (attacker.status && attacker.status !== contactStatus) this.playConditionEffect(attacker, attacker.status);
-            for (const [pokemon, ability] of contactAbilities) this.playAbilityEffect(pokemon, ability);
-            if (move.atrapa && defender.hp > 0 && !['Fantasma'].some(type => defender.type.split(' / ').includes(type))) {
-                defender.trappedBy = attacker;
-            }
-            if (move.bajaDefensa && defender.hp > 0 && Math.random() * 100 < move.bajaDefensa) {
-                this.changeStatStage(defender, 'def', -1, attacker);
-            }
-            if (move.bajaDefensaEspecial && defender.hp > 0 && Math.random() * 100 < move.bajaDefensaEspecial) {
-                this.changeStatStage(defender, 'spd', -(move.etapasDefensaEspecial ?? 1), attacker);
-            }
-            if (move.subeVelocidad && attacker.hp > 0 && Math.random() * 100 < move.subeVelocidad) {
-                this.changeStatStage(attacker, 'spe', 1);
-            }
-            if (move.bajaVelocidad && defender.hp > 0 && Math.random() * 100 < move.bajaVelocidad) {
-                this.changeStatStage(defender, 'spe', -1, attacker);
-            }
-            if (move.subeDefensa && attacker.hp > 0 && Math.random() * 100 < move.subeDefensa) {
-                this.changeStatStage(attacker, 'def', 1);
-            }
-            if (move.subeAtaque && Math.random() * 100 < move.subeAtaque) {
-                this.changeStatStage(attacker, 'atk', 1);
-            }
-            if (move.retroceso && defender.hp > 0 &&
-                !['Fuerza Mental', 'Foco interno'].includes(defender.ability) &&
-                Math.random() * 100 < move.retroceso) defender.flinched = true;
-            if (move.key === 'esfuerzo') {
-                attacker.hp = Math.max(0, attacker.hp - Math.max(1, Math.floor(attacker.maxHP / 4)));
-            }
-            this.updateHPBars();
-            if (move.pivot && attacker.hp > 0 && this.hasReserve(side)) this.pendingPivot = side;
-        }
-        if (effect && defender.hp > 0 && defender.hp < previousHP && Math.random() * 100 < effect.chance) {
-            const previousSourceStatus = attacker.status;
-            if (applyBattleStatus(defender, effect.status, attacker, this.battleField)) {
-                if (defender.ability === 'Sincronía' && attacker.status !== previousSourceStatus) {
-                    this.playAbilityEffect(defender);
-                    this.playConditionEffect(attacker, attacker.status);
-                }
-                this.playConditionEffect(defender, effect.status);
-                this.battleMessage.setText(this.battleMessage.text + `\n¡${defender.name}: ${STATUS[effect.status].label}!`);
-                this.updateHPBars();
-            }
-        }
-    }
-
-    executePlayerMove(move) {
-        this.performStatusAwareMove(move, this.playerPokemon, this.enemyPokemon, this.resolvePlayerMove);
-    }
-
-    resolvePlayerMove(move) {
-
-            // Movimientos que modifican estadísticas.
-    if (move.efecto === 'estadistica') {
-        if (!this.moveHits(move, this.playerPokemon, this.enemyPokemon)) {
-            this.battleMessage.setText(
-                '¡El ataque de ' + this.playerPokemon.name + ' falló!'
-            );
-            return;
-        }
-
-        const target = move.objetivo === 'usuario'
-            ? this.playerPokemon
-            : this.enemyPokemon;
-
-        const statNames = {
-            atk: 'Ataque',
-            def: 'Defensa',
-            spa: 'Ataque Especial',
-            spd: 'Defensa Especial',
-            spe: 'Velocidad',
-            accuracy: 'Precisión',
-            evasion: 'Evasión'
-        };
-
-        const messages = [];
-
-        for (const [stat, amount] of Object.entries(move.cambios)) {
-            const applied = this.changeStatStage(target, stat, amount, this.playerPokemon);
-            const statName = statNames[stat] || stat;
-
-            if (applied > 0) {
-                messages.push('¡' + statName + ' de ' + target.name + ' subió!');
-            } else if (applied < 0) {
-                messages.push('¡' + statName + ' de ' + target.name + ' bajó!');
-            } else if (amount > 0) {
-                messages.push('¡' + statName + ' de ' + target.name + ' no puede subir más!');
-            } else {
-                messages.push('¡' + statName + ' de ' + target.name + ' no puede bajar más!');
-            }
-        }
-
-        this.battleMessage.setText(
-            this.playerPokemon.name + ' usó ' + move.nombre + '!\n' +
-            messages.join('\n')
-        );
-
-        return;
-    }
-
-        // Comprobación de precisión antes de calcular el daño.
-        if (!this.moveHits(move, this.playerPokemon, this.enemyPokemon)) {
-            this.battleMessage.setText(
-                '¡El ataque de ' + this.playerPokemon.name + ' falló!'
-            );
-            return;
-        }
-
-        const effectiveness = getTypeEffectiveness(
-            move.tipo,
-            this.enemyPokemon.type.split(' / ')
-        );
-
-        if (effectiveness === 0) {
-            this.battleMessage.setText(
-                this.playerPokemon.name + ' usó ' + move.nombre +
-                ', ¡pero no afecta a ' + this.enemyPokemon.name + '!'
-            );
-            return;
-        }
-
-               const result = this.calculateDamage(
-            this.playerPokemon,
-            this.enemyPokemon,
-            move
-        );
-
-        const incoming = applyIncomingDamage(this.enemyPokemon, result.damage);
-        this.showDamageAbility(this.enemyPokemon, incoming, move);
-        const damage = incoming.damage;
-        this.enemyPokemon.itemTriggerMessage = incoming.message;
-
-        this.enemyPokemon.hp = Math.max(0, this.enemyPokemon.hp - damage);
-
-       let effectivenessText = '';
-
-if (effectiveness > 1) {
-    effectivenessText = ' ¡Es supereficaz!';
-} else if (effectiveness < 1) {
-    effectivenessText = ' No es muy eficaz...';
-}
-
-if (result.critical) {
-    effectivenessText += ' ¡Golpe crítico!';
-}
-
-        this.battleMessage.setText(
-            this.playerPokemon.name + ' usó ' + move.nombre + '!' +
-            effectivenessText
-        );
-
-        this.updateHPBars();
-    }
-
-    
-executeEnemyMove(move) {
-    this.performStatusAwareMove(move, this.enemyPokemon, this.playerPokemon, this.resolveEnemyMove);
-}
-
-resolveEnemyMove(move) {
-    // Movimientos que modifican estadísticas.
-    if (move.efecto === 'estadistica') {
-        if (!this.moveHits(move, this.enemyPokemon, this.playerPokemon)) {
-            this.battleMessage.setText(
-                '¡El ataque de ' + this.enemyPokemon.name + ' falló!'
-            );
-            return;
-        }
-
-        const target = move.objetivo === 'usuario'
-            ? this.enemyPokemon
-            : this.playerPokemon;
-
-        const statNames = {
-            atk: 'Ataque',
-            def: 'Defensa',
-            spa: 'Ataque Especial',
-            spd: 'Defensa Especial',
-            spe: 'Velocidad',
-            accuracy: 'Precisión',
-            evasion: 'Evasión'
-        };
-
-        const messages = [];
-
-        for (const [stat, amount] of Object.entries(move.cambios)) {
-            const applied = this.changeStatStage(target, stat, amount, this.enemyPokemon);
-            const statName = statNames[stat] || stat;
-
-            if (applied > 0) {
-                messages.push(
-                    '¡' + statName + ' de ' + target.name + ' subió!'
-                );
-            } else if (applied < 0) {
-                messages.push(
-                    '¡' + statName + ' de ' + target.name + ' bajó!'
-                );
-            } else if (amount > 0) {
-                messages.push(
-                    '¡' + statName + ' de ' + target.name +
-                    ' no puede subir más!'
-                );
-            } else {
-                messages.push(
-                    '¡' + statName + ' de ' + target.name +
-                    ' no puede bajar más!'
-                );
-            }
-        }
-
-        this.battleMessage.setText(
-            this.enemyPokemon.name + ' usó ' + move.nombre + '!\n' +
-            messages.join('\n')
-        );
-
-        return;
-    }
-
-    // Los movimientos que no causan daño todavía no se ejecutan aquí.
-    if (!move.poder || move.poder <= 0) {
-        return;
-    }
-
-    if (!this.moveHits(move, this.enemyPokemon, this.playerPokemon)) {
-        this.battleMessage.setText(
-            '¡El ataque de ' + this.enemyPokemon.name + ' falló!'
-        );
-        return;
-    }
-
-    const result = this.calculateDamage(
-        this.enemyPokemon,
-        this.playerPokemon,
-        move
-    );
-
-    const incoming = applyIncomingDamage(this.playerPokemon, result.damage);
-    this.showDamageAbility(this.playerPokemon, incoming, move);
-    const damage = incoming.damage;
-    this.playerPokemon.itemTriggerMessage = incoming.message;
-
-    this.playerPokemon.hp = Math.max(
-        0,
-        this.playerPokemon.hp - damage
-    );
-
-    let effectivenessText = '';
-
-    if (result.effectiveness === 0) {
-        effectivenessText = ' ¡Pero no afecta!';
-    } else if (result.effectiveness > 1) {
-        effectivenessText = ' ¡Es supereficaz!';
-    } else if (result.effectiveness < 1) {
-        effectivenessText = ' No es muy eficaz...';
-    }
-
-    if (result.critical) {
-        effectivenessText += ' ¡Golpe crítico!';
-    }
-
-    this.battleMessage.setText(
-        this.enemyPokemon.name + ' usó ' +
-        move.nombre + '!' + effectivenessText
-    );
-
-    this.updateHPBars();
-}
-
-
     finishBattleTurn() {
         if (this.battleEnded) return;
 
-        const messages = [];
-        for (const pokemon of [this.playerPokemon, this.enemyPokemon]) {
-            pokemon.flinched = false;
-            if (pokemon.disabledTurns > 0) pokemon.disabledTurns--;
-            const damage = residualDamage(pokemon);
-            if (damage) {
-                this.playConditionEffect(pokemon, pokemon.status);
-                pokemon.hp = Math.max(0, pokemon.hp - damage);
-                messages.push(`${pokemon.name} perdió ${damage} PS por ${STATUS[pokemon.status].label.toLowerCase()}.`);
-            }
-            const abilityMessage = endTurnAbility(pokemon);
-            if (abilityMessage) messages.push(abilityMessage);
-            const healing = itemEndTurn(pokemon);
-            messages.push(...fieldEndTurn(this.battleField, pokemon));
-            if (healing) messages.push(`${pokemon.name} recuperó ${healing} PS con Restos.`);
-            const berry = consumeBerry(pokemon);
-            if (berry) messages.push(berry);
-            if (pokemon.hp > 0 && pokemon.ability === 'Impulso' && this.changeStatStage(pokemon, 'spe', 1)) {
-                this.playAbilityEffect(pokemon);
-                messages.push(`¡Impulso aumentó la velocidad de ${pokemon.name}!`);
-            }
-        }
-        messages.push(...tickField(this.battleField));
+        const messages = applyEndOfTurnEffects(this);
         this.syncFieldDisplay();
         if (messages.length) {
             this.updateHPBars();

@@ -27,6 +27,23 @@ export function snapshotTeam(name, team) {
     };
 }
 
+export function renameSavedTeam(teams, index, name) {
+    const team = teams?.[index];
+    if (!team) return false;
+    const next = String(name ?? '').trim().slice(0, 32);
+    if (!next) return false;
+    const taken = teams.some((item, itemIndex) => itemIndex !== index && item.name.toLowerCase() === next.toLowerCase());
+    if (taken) return false;
+    team.name = next;
+    return true;
+}
+
+export function overwriteSavedTeam(teams, index, team) {
+    if (!teams?.[index] || !team?.length) return false;
+    teams[index] = snapshotTeam(teams[index].name, team);
+    return true;
+}
+
 export function restoreTeam(snapshot, species, moves) {
     const result = [];
     for (const member of (snapshot?.members || []).slice(0, 6)) {

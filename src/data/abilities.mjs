@@ -101,17 +101,17 @@ export function onAbilityEntry(pokemon, opponent, field) {
     return activateFieldAbility(pokemon, field);
 }
 
-export function abilityStatus(pokemon, status, field) {
+export function abilityStatus(pokemon, status, field, random = Math.random) {
     if (fieldBlocksStatus(field, pokemon, status)) return false;
     if (pokemon.ability === 'Flexibilidad' && status === 'paralisis') return false;
     if (['Espíritu Vital', 'Insomnio'].includes(pokemon.ability) && status === 'sueno') return false;
     if (pokemon.ability === 'Inmunidad' && ['veneno', 'toxico'].includes(status)) return false;
-    return applyStatus(pokemon, status);
+    return applyStatus(pokemon, status, random);
 }
 
-export function afterContact(attacker, defender, move, field) {
+export function afterContact(attacker, defender, move, field, random = Math.random) {
     const activated = [];
-    if (defender.ability === 'Cuerpo maldito' && defender.hp > 0 && Math.random() < 0.3) {
+    if (defender.ability === 'Cuerpo maldito' && defender.hp > 0 && random() < 0.3) {
         attacker.disabledMove = move.key;
         attacker.disabledTurns = 5;
         activated.push([defender, defender.ability]);
@@ -129,19 +129,19 @@ export function afterContact(attacker, defender, move, field) {
         attacker.hp = Math.max(0, attacker.hp - Math.max(1, Math.floor(attacker.maxHP / 8)));
         activated.push([defender, defender.ability]);
     }
-    if (defender.ability === 'Electricidad estática' && Math.random() < 0.3) {
-        if (abilityStatus(attacker, 'paralisis', field)) activated.push([defender, defender.ability]);
+    if (defender.ability === 'Electricidad estática' && random() < 0.3) {
+        if (abilityStatus(attacker, 'paralisis', field, random)) activated.push([defender, defender.ability]);
     }
-    if (defender.ability === 'Punto tóxico' && Math.random() < 0.3) {
-        if (abilityStatus(attacker, 'veneno', field)) activated.push([defender, defender.ability]);
+    if (defender.ability === 'Punto tóxico' && random() < 0.3) {
+        if (abilityStatus(attacker, 'veneno', field, random)) activated.push([defender, defender.ability]);
     }
     return activated;
 }
 
-export function applyBattleStatus(target, status, source, field) {
-    if (!abilityStatus(target, status, field)) return false;
+export function applyBattleStatus(target, status, source, field, random = Math.random) {
+    if (!abilityStatus(target, status, field, random)) return false;
     if (target.ability === 'Sincronía' && source && ['quemadura', 'paralisis', 'veneno', 'toxico'].includes(status)) {
-        abilityStatus(source, status, field);
+        abilityStatus(source, status, field, random);
     }
     return true;
 }

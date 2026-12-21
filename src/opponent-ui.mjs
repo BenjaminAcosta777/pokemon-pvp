@@ -45,12 +45,23 @@ export const opponentUI = {
             });
         });
         settings.members.forEach((pokemon, index) => {
-            const y = 175 + index * 53;
-            this.buildButton(155, y, 235, 44, (index + 1) + '. ' + pokemon.name, () => {
+            const y = 168 + index * 48;
+            this.buildButton(155, y, 235, 40, (index + 1) + '. ' + pokemon.name, () => {
                 this.opponentSlot = index;
                 this.showOpponentEditor();
             }, index === this.opponentSlot);
         });
+        const shiftOpponent = delta => {
+            const next = this.opponentSlot + delta;
+            if (next < 0 || next >= settings.members.length) return;
+            const [member] = settings.members.splice(this.opponentSlot, 1);
+            settings.members.splice(next, 0, member);
+            this.opponentSlot = next;
+            settings.mode = 'custom';
+            this.showOpponentEditor();
+        };
+        this.buildButton(100, 468, 110, 30, 'SUBIR', () => shiftOpponent(-1));
+        this.buildButton(220, 468, 110, 30, 'BAJAR', () => shiftOpponent(1));
         this.animatePokemonSprite(this.addElement(this.add.image(465, 215, selected.name).setScale(1.6)));
         this.addText(465, 296, selected.name, { fontSize: '19px', fontStyle: 'bold', color: '#f5d982' });
         this.addText(465, 320, 'Nivel ' + getLevel(selected) + ' · ' + selected.build.ability, { fontSize: '12px', color: '#c5edc4' });

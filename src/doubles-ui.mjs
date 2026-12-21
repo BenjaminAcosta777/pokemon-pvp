@@ -59,7 +59,7 @@ export const doublesUI = {
     },
 
     launchDoubles() {
-        const settings = readBattleSettings();
+        const settings = this.battleSettings = readBattleSettings();
         const level = settings.levelMode === 'fixed' ? settings.fixedLevel : undefined;
         const player = this.doubleSelection.map(index => this.createBattlePokemon(this.team[index], level));
         const opponent = readOpponent(POKEMON, MOVIMIENTOS_INICIALES, MOVIMIENTOS);
@@ -128,15 +128,12 @@ export const doublesUI = {
             const label = this.addText(x, y + 6, '', { fontSize: '11px', fontStyle: 'bold',
                 color: '#ffffff', stroke: '#182731', strokeThickness: 3 });
             const oldHP = previous?.get(p)?.hp;
-            animateHealth(this, bar, label, p, 188, 18, oldHP == null ? null : oldHP / p.maxHP);
+            animateHealth(this, bar, label, p, 188, 18, oldHP == null ? null : oldHP / p.maxHP, { exact: side === 'player' });
         }
         this.addElement(this.add.rectangle(500, 510, 960, 166, 0x172d3b, .97).setStrokeStyle(3, 0xe8d49b));
         this.addText(500, 442, message, { fontSize: '16px', fontStyle: 'bold', color: '#f5d982',
             wordWrap: { width: 900 }, align: 'center' });
-        this.buildButton(77, 18, 140, 27, 'MENÚ PRINCIPAL', () => {
-            this.doubleState = null;
-            this.showMainMenu();
-        });
+        this.buildButton(77, 18, 140, 27, 'MENÚ PRINCIPAL', () => this.confirmLeaveBattle());
         const rendered = { player: [], enemy: [] };
         let entryDelay = 0;
         for (const side of ['player', 'enemy']) for (const slot of [0, 1]) {
@@ -223,7 +220,8 @@ export const doublesUI = {
         this.doubleCursor++;
         if (this.doubleCursor < this.doubleSlots.length) { this.showDoubleMoves(); return; }
         const state = this.doubleState;
-        const enemyActions = livingSlots(state, 'enemy').map(slot => chooseDoubleAI(state, slot, MOVIMIENTOS));
+        const difficulty = this.battleSettings?.difficulty ?? readBattleSettings().difficulty;
+        const enemyActions = livingSlots(state, 'enemy').map(slot => chooseDoubleAI(state, slot, MOVIMIENTOS, Math.random, difficulty));
         this.doubleQueue = orderDoubles(state, [...this.doubleActions, ...enemyActions]);
         this.doublePhase = 'resolve';
         this.runDoubleQueue();

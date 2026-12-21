@@ -1,4 +1,3 @@
-import Phaser from 'phaser';
 import { getBuild, getLevel, calculateStats, displayName } from '../data/customization.mjs';
 import { rollDamage } from './damage.mjs';
 import { MOVIMIENTOS } from '../data/moves.js';

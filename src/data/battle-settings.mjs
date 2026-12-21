@@ -18,3 +18,16 @@ export function readBattleSettings(storage = globalThis.localStorage) {
 export function writeBattleSettings(settings, storage = globalThis.localStorage) {
     try { storage?.setItem(KEY, JSON.stringify(settings)); return Boolean(storage); } catch { return false; }
 }
+
+const SCENARIO_KEY = 'pokemon-pvp-scenario-v1';
+const SCENARIO_COUNT = 4;
+
+export function readScenario(storage = globalThis.localStorage) {
+    const index = Number(storage?.getItem(SCENARIO_KEY));
+    return Number.isInteger(index) && index >= 0 && index < SCENARIO_COUNT ? index : 0;
+}
+
+export function writeScenario(index, storage = globalThis.localStorage) {
+    const value = Number.isInteger(index) && index >= 0 && index < SCENARIO_COUNT ? index : 0;
+    try { storage?.setItem(SCENARIO_KEY, String(value)); return Boolean(storage); } catch { return false; }
+}

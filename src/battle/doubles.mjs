@@ -222,10 +222,17 @@ export function finishDoublesTurn(state) {
     state.turn++;
     return messages;
 }
-export function chooseDoubleAI(state, slot, catalog, random = Math.random) {
+export function chooseDoubleAI(state, slot, catalog, random = Math.random, difficulty = 'hard') {
     const side = 'enemy', p = activeAt(state, side, slot);
     const moves = doubleMoves(p, catalog);
     const foes = livingSlots(state, 'player');
+    if (difficulty === 'easy' || (difficulty === 'normal' && random() < 0.2)) {
+        const move = moves[Math.floor(random() * moves.length)] ?? moves[0];
+        const target = doubleTargetMode(move) === 'foe' && foes.length
+            ? { side: 'player', slot: foes[Math.floor(random() * foes.length)] }
+            : null;
+        return { side, slot, move, target };
+    }
     let best = null, bestScore = -Infinity;
     for (const move of moves) {
         const options = doubleTargetMode(move) === 'foe' ? foes.map(s => ({ side: 'player', slot: s })) : [null];
