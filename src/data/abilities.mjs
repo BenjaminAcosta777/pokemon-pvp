@@ -183,6 +183,12 @@ export function resetOnSwitch(pokemon, opponent) {
     pokemon.yawnTurns = 0;
     pokemon.stock = 0;
     pokemon.lastMoveKey = null;
+    pokemon.usedMoves = new Set();
+    pokemon.embargoTurns = 0;
+    pokemon.healBlockTurns = 0;
+    pokemon.magnetRise = 0;
+    pokemon.critBlockTurns = 0;
+    pokemon.aquaRing = false;
     pokemon.damagedThisTurn = false;
     pokemon.nightmare = false;
     pokemon.cursed = false;

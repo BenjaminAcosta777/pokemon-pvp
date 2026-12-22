@@ -3,6 +3,7 @@ import { KANTO_ABILITIES } from './kanto-species.mjs';
 import { KANTO_COMPLETION_ABILITIES } from './kanto-completion.mjs';
 import { JOHTO_ABILITIES } from './johto-species.mjs';
 import { HOENN_ABILITIES } from './hoenn-species.mjs';
+import { SINNOH_ABILITIES } from './sinnoh-species.mjs';
 
 export const STATS = [
     ['hp', 'PS'], ['atk', 'Ataque'], ['def', 'Defensa'],
@@ -26,6 +27,7 @@ export const ABILITIES = {
     ...KANTO_COMPLETION_ABILITIES,
     ...JOHTO_ABILITIES,
     ...HOENN_ABILITIES,
+    ...SINNOH_ABILITIES,
     Scyther: ['Enjambre', 'Experto'], Electrode: ['Electricidad estática'],
     Marowak: ['Cabeza Roca'], Magneton: ['Robustez'], Sandslash: ['Velo arena'], Slowbro: ['Regeneración'],
     Clefable: ['Ignorante'], Chansey: ['Cura natural'], Golem: ['Robustez'],
@@ -233,7 +235,25 @@ export const ABILITY_DESCRIPTIONS = {
     'Humo Blanco': 'Evita que el rival le baje las estadísticas.',
     Surcavientos: 'Se vuelve inmune a los movimientos de Viento y sube su Ataque.',
     Superguarda: 'Solo recibe daño supereficaz.',
-    'Piel Milagro': 'Aumenta su evasión frente a los movimientos de estado.'
+    'Piel Milagro': 'Aumenta su evasión frente a los movimientos de estado.',
+    Detonación: 'Explota y daña al rival cuando se debilita.',
+    'Mal Sueño': 'Daña al rival dormido al final del turno.',
+    Sacapecho: 'Su Defensa no puede bajar.',
+    Filtro: 'Recibe menos daño de los movimientos supereficaces.',
+    'Ímpetu Ardiente': 'Sube su Ataque Especial si está quemado.',
+    'Don Floral': 'Sube su Ataque y su Defensa Especial bajo el sol.',
+    Compiescolta: 'Reduce el daño que reciben sus aliados en combates dobles.',
+    Ignófugo: 'Reduce a la mitad el daño de los movimientos de Fuego.',
+    Zoquete: 'No puede usar su objeto equipado.',
+    Rompemoldes: 'Ignora las habilidades del rival.',
+    Electromotor: 'Sube su Velocidad cuando le golpea un movimiento Eléctrico.',
+    Multitipo: 'Cambia su tipo según el objeto que lleve.',
+    'Toque Tóxico': 'Puede envenenar al rival que le toca.',
+    Audaz: 'Potencia sus movimientos con retroceso.',
+    Cortante: 'Potencia sus movimientos cortantes.',
+    'Inicio Lento': 'Empieza con el Ataque y la Velocidad reducidos a la mitad.',
+    Impasible: 'Sube su Velocidad si retrocede.',
+    Hedor: 'Puede hacer retroceder al rival con sus movimientos.'
 };
 
 export function getBuild(pokemon) {

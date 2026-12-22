@@ -54,7 +54,11 @@ export const STATUS_MOVES = {
     colaVeneno: { status: 'veneno', chance: 10 },
     placajeElectrico: { status: 'paralisis', chance: 10 },
     bote: { status: 'paralisis', chance: 30 },
-    silbato: { status: 'sueno', chance: 100 }
+    silbato: { status: 'sueno', chance: 100 },
+    palmeo: { status: 'paralisis', chance: 30 },
+    lanzamugre: { status: 'veneno', chance: 30 },
+    humareda: { status: 'quemadura', chance: 30 },
+    brechaNegra: { status: 'sueno', chance: 100 }
 };
 
 export function canApplyStatus(pokemon, status) {

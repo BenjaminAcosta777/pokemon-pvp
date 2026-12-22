@@ -20,6 +20,7 @@ Revisión completa de código, datos, rendimiento, UX y tests antes de empezar c
 - ✅ Animaciones y ambiente: partículas ambientales por escenario (polvo, hojas, chispas, nieve, brasas, estrellas), bocanada al lanzar proyectiles, golpes con más retroceso y aplastado elástico del atacante, balanceo idle también en dobles y online.
 - ✅ Dos escenarios nuevos: **Volcán** (atarecer de magma) y **Galaxia** (arena orbital con nebulosas), seleccionables en Opciones (6 en total, persistentes).
 - ✅ Música de combate seleccionable en Opciones → Sonido: tres temas originales estilo clásico (Clásico, Impulso, Dramático) con capas de arpegio/percusión, persistentes. No se usan temas de los juegos originales por derechos de autor.
+- ✅ Sinnoh completo: 107 especies (387-493), 76 movimientos nuevos de 4.ª generación en `src/data/sinnoh-moves.mjs`, sprites locales y mecánicas nuevas en el motor (Levitán, Embargo, Anticura, Conjuro, Psicocambio, Bilis, intercambios de estadísticas, Copión, Última Baza, Amago rompe-protección, Picoteo come-baya y potencias variables: Giro Bola, Castigo, As Oculto, Estrujón…). Tests: `tests/sinnoh.test.mjs` (112 en verde).
 - ⏳ Pendiente: pulir UX de teclado en batalla; implementar mecánica de las habilidades que hoy solo tienen descripción; dar efecto a los ataques que siguen siendo daño plano (ver auditoría).
 
 ## Estado base

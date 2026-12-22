@@ -85,12 +85,38 @@ export function moveDetails(move, key) {
     if (key === 'estallido' || key === 'salpicar') effects.push('Cuanta más salud tenga el usuario, más daño hace.');
     if (key === 'desquite') effects.push('Duplica su potencia si el usuario recibió daño este turno.');
     if (key === 'meteorobola') effects.push('Duplica su potencia si hay clima alterado.');
+    if (move.embargo) effects.push('El rival no podrá usar su objeto durante 5 turnos.');
+    if (move.anticura) effects.push('El rival no podrá recuperar PS durante 5 turnos.');
+    if (move.psicocambio) effects.push('Transfiere el problema de estado del usuario al rival.');
+    if (move.bilis) effects.push('Suprime la habilidad del rival hasta que cambie.');
+    if (move.abatidoras) effects.push('Cambia la habilidad del rival por Insomnio.');
+    if (move.conjuro) effects.push('El usuario no recibirá golpes críticos durante 5 turnos.');
+    if (move.levitan) effects.push('El usuario levita: es inmune a los movimientos de Tierra durante 5 turnos.');
+    if (move.anilloAqua) effects.push('Recupera 1/16 de sus PS máximos al final de cada turno.');
+    if (move.cambiafuerza) effects.push('Intercambia Ataque y At. especial de ambos Pokémon.');
+    if (move.cambiadefensa) effects.push('Intercambia Defensa y Def. especial de ambos Pokémon.');
+    if (move.cambiaalmas) effects.push('Intercambia todos los cambios de estadísticas con el rival.');
+    if (move.trucoFuerza) effects.push('Intercambia su Ataque/Defensa físicos y especiales.');
+    if (move.deseoMortal) effects.push('El usuario se debilita para curar al Pokémon que lo sustituya.');
+    if (move.ultimaBaza) effects.push('Solo funciona tras haber usado todos los demás movimientos.');
+    if (move.copion) effects.push('Usa el último movimiento usado por el rival.');
+    if (move.comeBaya) effects.push('Si el rival lleva una baya, el usuario se la come y aprovecha su efecto.');
+    if (key === 'espabila') effects.push('Duplica su potencia si el rival está dormido.');
+    if (key === 'salmuera') effects.push('Duplica su potencia si al rival le queda la mitad de PS o menos.');
+    if (key === 'vendetta' || key === 'buenaBaza' || key === 'alud') effects.push('Duplica su potencia si hubo daño este turno.');
+    if (key === 'estrujon' || key === 'agarron') effects.push('Cuantos más PS tenga el rival, más daño hace.');
+    if (key === 'castigo') effects.push('Suma potencia por cada nivel positivo del rival.');
+    if (key === 'giroBola') effects.push('Cuanto más rápido sea el rival que el usuario, más daño hace.');
+    if (key === 'hierbaLazo') effects.push('Cuanto más pesado sea el rival, más daño hace.');
+    if (key === 'asOculto') effects.push('Su potencia sube cuanto más PP le quede.');
+    if (key === 'donNatural') effects.push('Usa el objeto del usuario: con objeto golpea más fuerte.');
+    if (key === 'represionMetal') effects.push('Devuelve el doble del daño recibido este turno (aprox.).');
     if (!effects.length) effects.push(move.poder ? 'Inflige daño al objetivo.' : 'Movimiento de estado.');
     const target = move.objetivo === 'usuario' || move.healFraction || key === 'descanso' ? 'Usuario'
         : move.hazard || move.fieldEffect ? 'Campo'
         : spread.has(key) ? 'Área en dobles' : 'Objetivo';
     return { name: move.nombre, type: move.tipo, category: move.categoria === 'fisico' ? 'Físico' : move.categoria === 'especial' ? 'Especial' : 'Estado',
-        power: key === 'azote' || key === 'inversion' || key === 'escupir' || key === 'estallido' || key === 'salpicar' ? 'Variable' : move.poder || '-', accuracy: move.siempreAcierta || move.precision === 0 ? '-' : move.precision + '%',
+        power: key === 'azote' || key === 'inversion' || key === 'escupir' || key === 'estallido' || key === 'salpicar' || key === 'giroBola' || key === 'castigo' || key === 'estrujon' || key === 'agarron' || key === 'hierbaLazo' ? 'Variable' : move.poder || '-', accuracy: move.siempreAcierta || move.precision === 0 ? '-' : move.precision + '%',
         pp: move.pp, priority: move.prioridad > 0 ? '+' + move.prioridad : String(move.prioridad ?? 0), target,
         description: effects.join(' ') };
 }

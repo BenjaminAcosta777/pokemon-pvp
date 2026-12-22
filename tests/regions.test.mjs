@@ -13,6 +13,7 @@ test('las especies se distribuyen entre las nueve generaciones', () => {
     assert.equal(speciesInRegion(POKEMON, 1).length, 151);
     assert.equal(speciesInRegion(POKEMON, 2).length, 100);
     assert.equal(speciesInRegion(POKEMON, 3).length, 135);
+    assert.equal(speciesInRegion(POKEMON, 4).length, 107);
 });
 
 test('la trampa termina al retirarse o debilitarse quien la aplicó', () => {

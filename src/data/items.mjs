@@ -71,7 +71,7 @@ export function applyIncomingDamage(defender, damage) {
     return { damage: amount, message: '' };
 }
 export function itemEndTurn(pokemon) {
-    if (pokemon.item !== 'restos' || pokemon.hp <= 0) return 0;
+    if (pokemon.item !== 'restos' || pokemon.hp <= 0 || pokemon.embargoTurns > 0) return 0;
     const healing = Math.min(pokemon.maxHP - pokemon.hp, Math.max(1, Math.floor(pokemon.maxHP / 16)));
     pokemon.hp += healing;
     return healing;

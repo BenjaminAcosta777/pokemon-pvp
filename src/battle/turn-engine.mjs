@@ -7,6 +7,7 @@ import { setField, fieldBlocksStatus, fieldBlocksPriority, fieldEndTurn, tickFie
 import { spendPP } from './pp.mjs';
 import { transformPokemon } from './transform.mjs';
 import { moveSound } from '../audio.mjs';
+import { MOVIMIENTOS } from '../data/moves.js';
 
 const STAT_NAMES = {
     atk: 'Ataque',
@@ -157,6 +158,7 @@ export function beginMoveAction(ctx, move, attacker, pressureCount = 1) {
     if (!spendPP(attacker, move.key, pressureCount)) return false;
     if (ITEMS[attacker.item]?.choice && move.key !== 'esfuerzo') attacker.choiceMove = move.key;
     attacker.lastMoveKey = move.key;
+    (attacker.usedMoves ??= new Set()).add(move.key);
     return true;
 }
 
@@ -170,6 +172,7 @@ export function performMoveOnTarget(ctx, move, attacker, defender) {
         Boolean(move.copiarHabilidad) || Boolean(move.constancia) || Boolean(move.frioPolar) || Boolean(move.legado) ||
         Boolean(move.sellar) || Boolean(move.bostezo) ||
         (move.efecto === 'estadistica' && move.objetivo !== 'usuario');
+    if (move.key === 'amago' && defender.protectedThisTurn) defender.protectedThisTurn = false;
     if (defender.protectedThisTurn && targetsFoe) {
         setMessage(ctx, '¡' + defender.name + ' se protegió!');
         return;
@@ -286,6 +289,10 @@ export function performMoveOnTarget(ctx, move, attacker, defender) {
     }
 
     if (move.healFraction) {
+        if (attacker.healBlockTurns > 0) {
+            setMessage(ctx, '¡' + move.nombre + ' no tuvo efecto por la Anticura!');
+            return;
+        }
         const healing = Math.min(attacker.maxHP - attacker.hp, Math.max(1, Math.floor(attacker.maxHP * move.healFraction)));
         attacker.hp += healing;
         setMessage(ctx, healing
@@ -412,8 +419,21 @@ export function performMoveOnTarget(ctx, move, attacker, defender) {
         return;
     }
 
+    if (move.copion) {
+        const lastKey = defender.lastMoveKey;
+        if (!lastKey || lastKey === move.key || !MOVIMIENTOS[lastKey]) {
+            setMessage(ctx, '¡' + move.nombre + ' no tuvo efecto!');
+            return;
+        }
+        performMoveOnTarget(ctx, { ...MOVIMIENTOS[lastKey], key: lastKey }, attacker, defender);
+        return;
+    }
+
     if (move.provoca || move.atormenta || move.truco || move.intercambio || move.copiarHabilidad ||
-        move.sellar || move.constancia || move.frioPolar || move.legado || move.bostezo) {
+        move.sellar || move.constancia || move.frioPolar || move.legado || move.bostezo ||
+        move.psicocambio || move.bilis || move.abatidoras || move.embargo || move.anticura ||
+        move.conjuro || move.levitan || move.anilloAqua || move.cambiafuerza || move.cambiadefensa ||
+        move.cambiaalmas || move.trucoFuerza || move.deseoMortal) {
         if (!ctx.moveHits(move, attacker, defender)) {
             setMessage(ctx, '¡' + move.nombre + ' falló!');
             return;
@@ -471,6 +491,60 @@ export function performMoveOnTarget(ctx, move, attacker, defender) {
         } else if (move.bostezo) {
             defender.yawnTurns = 2;
             setMessage(ctx, '¡' + defender.name + ' empezará a bostezar!');
+        } else if (move.psicocambio) {
+            if (!attacker.status || defender.status) {
+                setMessage(ctx, '¡' + move.nombre + ' no tuvo efecto!');
+            } else {
+                defender.status = attacker.status;
+                defender.statusTurns = attacker.statusTurns;
+                attacker.status = null;
+                attacker.statusTurns = 0;
+                setMessage(ctx, '¡' + defender.name + ' recibió el problema de estado de ' + attacker.name + '!');
+                ctx.playConditionEffect?.(defender, defender.status);
+                ctx.updateHPBars?.();
+            }
+        } else if (move.bilis) {
+            defender.ability = 'Ninguna';
+            setMessage(ctx, '¡La habilidad de ' + defender.name + ' fue suprimida!');
+        } else if (move.abatidoras) {
+            defender.ability = 'Insomnio';
+            setMessage(ctx, '¡La habilidad de ' + defender.name + ' cambió a Insomnio!');
+        } else if (move.embargo) {
+            defender.embargoTurns = 5;
+            setMessage(ctx, '¡' + defender.name + ' no podrá usar su objeto!');
+        } else if (move.anticura) {
+            defender.healBlockTurns = 5;
+            setMessage(ctx, '¡' + defender.name + ' no podrá recuperar PS!');
+        } else if (move.conjuro) {
+            attacker.critBlockTurns = 5;
+            setMessage(ctx, '¡' + attacker.name + ' conjuró un escudo contra los críticos!');
+        } else if (move.levitan) {
+            attacker.magnetRise = 5;
+            setMessage(ctx, '¡' + attacker.name + ' levita por magnetismo!');
+        } else if (move.anilloAqua) {
+            attacker.aquaRing = true;
+            setMessage(ctx, '¡' + attacker.name + ' creó un aro de agua!');
+        } else if (move.cambiafuerza) {
+            [attacker.stages.atk, attacker.stages.spa] = [attacker.stages.spa, attacker.stages.atk];
+            [defender.stages.atk, defender.stages.spa] = [defender.stages.spa, defender.stages.atk];
+            setMessage(ctx, '¡' + attacker.name + ' intercambió el Ataque y el At. especial de ambos!');
+        } else if (move.cambiadefensa) {
+            [attacker.stages.def, attacker.stages.spd] = [attacker.stages.spd, attacker.stages.def];
+            [defender.stages.def, defender.stages.spd] = [defender.stages.spd, defender.stages.def];
+            setMessage(ctx, '¡' + attacker.name + ' intercambió la Defensa de ambos!');
+        } else if (move.cambiaalmas) {
+            const mine = { ...attacker.stages };
+            attacker.stages = { ...defender.stages };
+            defender.stages = mine;
+            setMessage(ctx, '¡' + attacker.name + ' intercambió los cambios de estadísticas con ' + defender.name + '!');
+        } else if (move.trucoFuerza) {
+            [attacker.stages.atk, attacker.stages.def] = [attacker.stages.def, attacker.stages.atk];
+            [attacker.stages.spa, attacker.stages.spd] = [attacker.stages.spd, attacker.stages.spa];
+            setMessage(ctx, '¡' + attacker.name + ' intercambió su Ataque y su Defensa!');
+        } else if (move.deseoMortal) {
+            attacker.hp = 0;
+            setMessage(ctx, '¡' + attacker.name + ' usó ' + move.nombre + ' y se debilitó!');
+            ctx.updateHPBars?.();
         }
         return;
     }
@@ -546,6 +620,11 @@ export function performMoveOnTarget(ctx, move, attacker, defender) {
         return;
     }
 
+    if (move.ultimaBaza && !attacker.moveset.every(k => k === move.key || attacker.usedMoves?.has(k))) {
+        setMessage(ctx, '¡' + move.nombre + ' solo funciona tras usar todos los demás movimientos!');
+        return;
+    }
+
     const effect = STATUS_MOVES[move.key];
     if (effect && !move.poder) {
         if (!ctx.moveHits(move, attacker, defender)) {
@@ -598,6 +677,14 @@ export function performMoveOnTarget(ctx, move, attacker, defender) {
                 appendMessage(ctx, '¡Capa Tóxica esparció púas!');
                 ctx.syncHazardDisplay?.();
             }
+        }
+        if (move.comeBaya && defender.hp > 0) {
+            const eaten = consumeBerry(defender);
+            if (eaten) appendMessage(ctx, eaten);
+        }
+        if (move.key === 'lanzamiento' && attacker.item !== 'ninguno') {
+            const thrown = removeHeldItem(attacker);
+            if (thrown.message) appendMessage(ctx, thrown.message);
         }
         if (move.removeHazards === 'own' && attacker.hp > 0 && clearHazards(ctx.hazards, side)) {
             appendMessage(ctx, '¡Se retiraron las trampas del campo propio!');
@@ -727,6 +814,10 @@ export function applyEndOfTurnToPokemon(ctx, pokemon, messages) {
         }
     }
     if (pokemon.hp > 0 && pokemon.tauntedTurns > 0) pokemon.tauntedTurns--;
+    if (pokemon.hp > 0 && pokemon.embargoTurns > 0) pokemon.embargoTurns--;
+    if (pokemon.hp > 0 && pokemon.healBlockTurns > 0) pokemon.healBlockTurns--;
+    if (pokemon.hp > 0 && pokemon.magnetRise > 0) pokemon.magnetRise--;
+    if (pokemon.hp > 0 && pokemon.critBlockTurns > 0) pokemon.critBlockTurns--;
     if (pokemon.hp > 0 && pokemon.yawnTurns > 0) {
         pokemon.yawnTurns--;
         if (pokemon.yawnTurns === 0 && applyBattleStatus(pokemon, 'sueno', null, ctx.battleField, rng)) {
@@ -741,10 +832,10 @@ export function applyEndOfTurnToPokemon(ctx, pokemon, messages) {
             if (healing) messages.push(`${pokemon.name} hizo realidad su Deseo y recuperó ${healing} PS.`);
         }
     }
-    if (pokemon.hp > 0 && pokemon.ingrained) {
+    if (pokemon.hp > 0 && (pokemon.ingrained || pokemon.aquaRing)) {
         const healing = Math.min(pokemon.maxHP - pokemon.hp, Math.max(1, Math.floor(pokemon.maxHP / 16)));
         pokemon.hp += healing;
-        if (healing) messages.push(`${pokemon.name} recuperó ${healing} PS por el Arraigo.`);
+        if (healing) messages.push(`${pokemon.name} recuperó ${healing} PS${pokemon.aquaRing ? ' con el Acua Aro' : ' por el Arraigo'}.`);
     }
     pokemon.protectedThisTurn = false;
     pokemon.enduringThisTurn = false;

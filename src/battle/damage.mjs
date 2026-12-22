@@ -9,6 +9,12 @@ export function baseDamage(level, power, attack, defense) {
 }
 
 export function movePower(attacker, move) {
+    if (move.key === 'asOculto') {
+        const ppLeft = attacker.pp?.[move.key] ?? 5;
+        return ppLeft >= 5 ? 200 : ppLeft === 4 ? 80 : ppLeft === 3 ? 60 : ppLeft === 2 ? 50 : 40;
+    }
+    if (move.key === 'donNatural') return attacker.item && attacker.item !== 'ninguno' ? 100 : 70;
+    if (move.key === 'represionMetal') return attacker.damagedThisTurn ? 100 : 50;
     if (move.key === 'fachada' && attacker.status) return move.poder * 2;
     if (move.key === 'estallido' || move.key === 'salpicar') {
         return Math.max(1, Math.floor(150 * attacker.hp / attacker.maxHP));
@@ -35,10 +41,20 @@ export function damageValues(attacker, defender, move, getStat, { critical = fal
     const base = baseDamage(attacker.level, movePower(attacker, move), attack, defense);
     const stab = attacker.type.split(' / ').includes(move.tipo)
         ? (attacker.ability === 'Adaptable' ? 2 : 1.5) : 1;
-    const effectiveness = move.tipo === 'Tierra' && defender.ability === 'Levitación'
+    const effectiveness = move.tipo === 'Tierra' && (defender.ability === 'Levitación' || defender.magnetRise > 0)
         ? 0 : getTypeEffectiveness(move.tipo, defender.type.split(' / '));
+    const variableMultiplier =
+        (move.key === 'espabila' && defender.status === 'sueno' ? 2 : 1) *
+        (move.key === 'salmuera' && defender.hp <= defender.maxHP / 2 ? 2 : 1) *
+        (move.key === 'vendetta' && attacker.damagedThisTurn ? 2 : 1) *
+        (move.key === 'buenaBaza' && defender.damagedThisTurn ? 2 : 1) *
+        (move.key === 'alud' && attacker.damagedThisTurn ? 2 : 1) *
+        ((move.key === 'estrujon' || move.key === 'agarron') ? Math.max(.15, defender.hp / defender.maxHP * 2) : 1) *
+        (move.key === 'castigo' ? (50 + 20 * Object.values(defender.stages ?? {}).filter(v => v > 0).reduce((a, b) => a + b, 0)) / 50 : 1) *
+        (move.key === 'hierbaLazo' && defender.maxHP > 260 ? 2 : 1) *
+        (move.key === 'giroBola' ? Math.min(150, Math.max(1, Math.floor(25 * getStat(defender, 'spe', critical, true) / Math.max(1, getStat(attacker, 'spe', critical, false))))) / 60 : 1);
     const multiplier = (attacker.ability === 'Cromolente' && effectiveness > 0 && effectiveness < 1 ? 2 : 1) *
-        abilityDamage(attacker, defender, move) * itemDamage(attacker) * fieldDamage(field, attacker, defender, move) *
+        abilityDamage(attacker, defender, move) * itemDamage(attacker) * fieldDamage(field, attacker, defender, move) * variableMultiplier *
         (move.key === 'desarme' && hasRemovableItem(defender) ? 1.5 : 1) *
         (move.key === 'meteorobola' && ['rain', 'sun', 'sand', 'snow'].includes(field?.weather) ? 2 : 1) *
         (attacker.charged && move.tipo === 'Eléctrico' ? 2 : 1);
@@ -50,7 +66,7 @@ export function damageValues(attacker, defender, move, getStat, { critical = fal
 }
 
 export function rollDamage(attacker, defender, move, getStat, random = Math.random, field) {
-    const critical = !['Caparazón', 'Armadura Batalla'].includes(defender.ability) &&
+    const critical = !(defender.critBlockTurns > 0) && !['Caparazón', 'Armadura Batalla'].includes(defender.ability) &&
         Boolean(move.criticoSeguro || random() < (move.criticoAlto ? 1 / 8 : 1 / 24));
     const randomFactor = (85 + Math.floor(random() * 16)) / 100;
     return damageValues(attacker, defender, move, getStat, { critical, randomFactor, field });

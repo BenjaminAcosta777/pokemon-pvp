@@ -3,7 +3,7 @@
 Juego fan de Pokémon para un jugador en el navegador: arma tu equipo, personaliza estadísticas, naturaleza, habilidades, objeto y movimientos, y combate contra equipos generados o contra un rival configurado a mano. Funciona sin conexión una vez instalado: todos los sprites, escenarios y el audio (sintetizado en tiempo real) son locales.
 
 - **Motor:** [Phaser 4](https://phaser.io/) + [Vite 8](https://vite.dev/).
-- **Contenido actual:** 408 especies (Kanto completo, 151; Johto completo, 100; Hoenn completo, 135; y 22 de otras regiones), 318 movimientos y 816 sprites locales.
+- **Contenido actual:** 509 especies (Kanto completo, 151; Johto completo, 100; Hoenn completo, 135; Sinnoh completo, 107; y 16 de otras regiones), 394 movimientos y 1018 sprites locales.
 - **Idioma:** español.
 
 ## Inicio rápido
@@ -53,6 +53,8 @@ src/
     johto-moves.mjs       Movimientos nuevos de la 2.ª generación
     hoenn-species.mjs     Datos de Hoenn generados con scripts/prepare-region.mjs
     hoenn-moves.mjs       Movimientos nuevos de la 3.ª generación
+    sinnoh-species.mjs    Datos de Sinnoh generados con scripts/prepare-region.mjs
+    sinnoh-moves.mjs      Movimientos nuevos de la 4.ª generación
     moves.js              MOVIMIENTOS: catálogo completo (claves en camelCase ASCII)
     status.mjs            Estados, movimientos de estado y daño residual
     abilities.mjs         Ganchos de habilidades (daño, entrada, contacto, fin de turno…)
@@ -147,7 +149,7 @@ El build avisa de que el chunk principal supera los 500 kB (Phaser va incluido);
 
 ## Estado y próximos pasos
 
-- Kanto está completo (151 especies), Johto también (100 especies, con 65 movimientos nuevos de 2.ª generación) y Hoenn también (135 especies, con 85 movimientos nuevos de 3.ª generación). El resto de regiones tiene presencia testimonial: Sinnoh 6, Teselia 4, Kalos 1, Alola 5, Galar 4 y Paldea 2.
+- Kanto está completo (151 especies), Johto también (100 especies, con 65 movimientos nuevos de 2.ª generación), Hoenn también (135 especies, con 85 movimientos nuevos de 3.ª generación) y Sinnoh también (107 especies, con 76 movimientos nuevos de 4.ª generación). El resto de regiones tiene presencia testimonial: Teselia 4, Kalos 1, Alola 5, Galar 4 y Paldea 2.
 - La revisión técnica inicial y la lista de mejoras pendientes (UX sin `window.prompt`, extracción del motor de turnos fuera de `main.js`, paridad de dobles, etc.) están en [`REVISION.md`](REVISION.md).
 
 ## Créditos y aviso legal

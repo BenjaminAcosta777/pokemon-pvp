@@ -28,7 +28,7 @@ export function activateFieldAbility(pokemon, field) {
 }
 
 export function grounded(pokemon) {
-    return !pokemon?.type?.split(' / ').includes('Volador') && pokemon?.ability !== 'Levitación';
+    return !pokemon?.type?.split(' / ').includes('Volador') && pokemon?.ability !== 'Levitación' && !(pokemon?.magnetRise > 0);
 }
 
 export function fieldDamage(field, attacker, defender, move) {
