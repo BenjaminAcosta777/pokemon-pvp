@@ -683,7 +683,7 @@ export function performMoveOnTarget(ctx, move, attacker, defender) {
         return;
     }
 
-    const effect = STATUS_MOVES[move.key];
+    const effect = STATUS_MOVES[move.key] || move.secondaryEffect;
     if (effect && !move.poder) {
         if (!ctx.moveHits(move, attacker, defender)) {
             setMessage(ctx, `¡${attacker.name} falló!`);
@@ -796,6 +796,12 @@ export function performMoveOnTarget(ctx, move, attacker, defender) {
         if (move.atrapa && defender.hp > 0 && !['Fantasma'].some(type => defender.type.split(' / ').includes(type))) {
             defender.trappedBy = attacker;
         }
+        if (move.selfStatChanges && attacker.hp > 0 && rng() * 100 < (move.selfStatChanges.chance ?? 100)) {
+            for (const [stat, amount] of Object.entries(move.selfStatChanges.changes || {})) changeStat(ctx, attacker, stat, amount);
+        }
+        if (move.targetStatChanges && defender.hp > 0 && rng() * 100 < (move.targetStatChanges.chance ?? 100)) {
+            for (const [stat, amount] of Object.entries(move.targetStatChanges.changes || {})) changeStat(ctx, defender, stat, amount, attacker);
+        }
         if (move.bajaDefensa && defender.hp > 0 && rng() * 100 < move.bajaDefensa) {
             changeStat(ctx, defender, 'def', -1, attacker);
         }
@@ -884,9 +890,15 @@ export function performMoveOnTarget(ctx, move, attacker, defender) {
 
 export function performStatusAwareMove(ctx, move, attacker, defender) {
     if (!move || attacker.hp <= 0) return;
+    if (attacker.mustRecharge) {
+        attacker.mustRecharge = false;
+        setMessage(ctx, attacker.name + ' debe recargar.');
+        return;
+    }
     const pressure = !move.healFraction && move.key !== 'descanso' && defender.ability === 'Presión' ? 2 : 1;
     if (!beginMoveAction(ctx, move, attacker, pressure)) return;
     performMoveOnTarget(ctx, move, attacker, defender);
+    if (attacker.hp > 0 && move.recarga) attacker.mustRecharge = true;
 }
 
 // Aplica los efectos de final de turno a un Pokémon concreto y añade sus mensajes.

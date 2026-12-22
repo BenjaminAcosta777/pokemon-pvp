@@ -85,7 +85,8 @@ export const MOVIMIENTOS = {
     punoTrueno: { nombre: 'Puño trueno', tipo: 'Eléctrico', categoria: 'fisico', poder: 75, precision: 100, prioridad: 0, pp: 15 },
     toxico: {
         nombre: 'Tóxico', tipo: 'Veneno', categoria: 'estado',
-        poder: 0, precision: 90, prioridad: 0, pp: 10
+        poder: 0, precision: 90, prioridad: 0, pp: 10,
+        bajaDefensaEspecial: 10
     },
     fuegoFatuo: {
         nombre: 'Fuego fatuo', tipo: 'Fuego', categoria: 'estado',
@@ -125,7 +126,8 @@ export const MOVIMIENTOS = {
     },
     colaHierro: {
         nombre: 'Cola férrea', tipo: 'Acero', categoria: 'fisico',
-        poder: 100, precision: 75, prioridad: 0, pp: 15
+        poder: 100, precision: 75, prioridad: 0, pp: 15,
+        bajaDefensa: 30
     },
     lanzallamas: {
         nombre: 'Lanzallamas', tipo: 'Fuego', categoria: 'especial',
@@ -141,7 +143,8 @@ export const MOVIMIENTOS = {
     },
     tajoAereo: {
         nombre: 'Tajo aéreo', tipo: 'Volador', categoria: 'especial',
-        poder: 75, precision: 95, prioridad: 0, pp: 15
+        poder: 75, precision: 95, prioridad: 0, pp: 15,
+        retroceso: 30
     },
     hidrobomba: {
         nombre: 'Hidrobomba', tipo: 'Agua', categoria: 'especial',
@@ -157,7 +160,8 @@ export const MOVIMIENTOS = {
     },
     mordisco: {
         nombre: 'Mordisco', tipo: 'Siniestro', categoria: 'fisico',
-        poder: 60, precision: 100, prioridad: 0, pp: 25
+        poder: 60, precision: 100, prioridad: 0, pp: 25,
+        retroceso: 30
     },
     latigoCepa: {
         nombre: 'Látigo cepa', tipo: 'Planta', categoria: 'fisico',
@@ -173,11 +177,13 @@ export const MOVIMIENTOS = {
     },
     bolaSombra: {
         nombre: 'Bola sombra', tipo: 'Fantasma', categoria: 'especial',
-        poder: 80, precision: 100, prioridad: 0, pp: 15
+        poder: 80, precision: 100, prioridad: 0, pp: 15,
+        bajaDefensaEspecial: 20
     },
     lenguetazo: {
         nombre: 'Lengüetazo', tipo: 'Fantasma', categoria: 'fisico',
-        poder: 30, precision: 100, prioridad: 0, pp: 30
+        poder: 30, precision: 100, prioridad: 0, pp: 30,
+        secondaryEffect: { status: 'paralisis', chance: 30 }
     },
     rayoConfuso: {
         nombre: 'Rayo confuso', tipo: 'Fantasma', categoria: 'estado',
@@ -197,11 +203,13 @@ export const MOVIMIENTOS = {
     },
     abocajarro: {
         nombre: 'A bocajarro', tipo: 'Lucha', categoria: 'fisico',
-        poder: 120, precision: 100, prioridad: 0, pp: 5
+        poder: 120, precision: 100, prioridad: 0, pp: 5,
+        cambiosPropios: { def: -1, spd: -1 }
     },
     cabezazoZen: {
         nombre: 'Cabezazo zen', tipo: 'Psíquico', categoria: 'fisico',
-        poder: 80, precision: 90, prioridad: 0, pp: 15
+        poder: 80, precision: 90, prioridad: 0, pp: 15,
+        retroceso: 20
     },
     terremoto: {
         nombre: 'Terremoto', tipo: 'Tierra', categoria: 'fisico',
@@ -222,7 +230,8 @@ export const MOVIMIENTOS = {
     },
     golpeCuerpo: {
         nombre: 'Golpe cuerpo', tipo: 'Normal', categoria: 'fisico',
-        poder: 85, precision: 100, prioridad: 0, pp: 15
+        poder: 85, precision: 100, prioridad: 0, pp: 15,
+        secondaryEffect: { status: 'paralisis', chance: 30 }
     },
     descanso: {
         nombre: 'Descanso', tipo: 'Psíquico', categoria: 'estado',
@@ -234,7 +243,8 @@ export const MOVIMIENTOS = {
     },
     psiquico: {
         nombre: 'Psíquico', tipo: 'Psíquico', categoria: 'especial',
-        poder: 90, precision: 100, prioridad: 0, pp: 10
+        poder: 90, precision: 100, prioridad: 0, pp: 10,
+        bajaDefensaEspecial: 10
     },
     brilloMagico: {
         nombre: 'Brillo mágico', tipo: 'Hada', categoria: 'especial',
@@ -246,11 +256,13 @@ export const MOVIMIENTOS = {
     },
     shurikenAgua: {
         nombre: 'Shuriken de agua', tipo: 'Agua', categoria: 'fisico',
-        poder: 15, precision: 100, prioridad: 1, pp: 20
+        poder: 15, precision: 100, prioridad: 1, pp: 20,
+        golpesRango: [2, 5]
     },
     pulsoUmbrio: {
         nombre: 'Pulso umbrío', tipo: 'Siniestro', categoria: 'especial',
-        poder: 80, precision: 100, prioridad: 0, pp: 15
+        poder: 80, precision: 100, prioridad: 0, pp: 15,
+        retroceso: 20
     },
     velocidadExtrema: {
         nombre: 'Velocidad extrema', tipo: 'Normal', categoria: 'fisico',

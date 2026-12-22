@@ -47,7 +47,7 @@ export const SINNOH_MOVES = {
     joyaDeLuz: move('Joya de Luz', 'Roca', 'especial', 80, 100, 20),
     pajaroOsado: move('Pájaro Osado', 'Volador', 'fisico', 120, 100, 15, { recoilFraction: .33 }),
     trapicheo: move('Trapicheo', 'Siniestro', 'estado', 0, 100, 10, { truco: true }),
-    gigaimpacto: move('Gigaimpacto', 'Normal', 'fisico', 150, 90, 5),
+    gigaimpacto: move('Gigaimpacto', 'Normal', 'fisico', 150, 90, 5, { recarga: true }),
     maquinacion: move('Maquinación', 'Siniestro', 'estado', 0, 100, 20, { efecto: 'estadistica', objetivo: 'usuario', cambios: { spa: 2 } }),
     alud: move('Alud', 'Hielo', 'fisico', 60, 100, 10, { prioridad: -4 }),
     esquirlaHelada: move('Esquirla Helada', 'Hielo', 'fisico', 40, 100, 30, { prioridad: 1 }),
