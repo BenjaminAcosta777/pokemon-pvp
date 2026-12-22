@@ -6,6 +6,7 @@ import { fieldStat } from './field.mjs';
 import { damageAbilityTriggers, changeStage } from '../data/abilities.mjs';
 import { impactDelay } from './attack-effects.mjs';
 import { calculateModifiedStat } from './stat-calc.mjs';
+import { ITEMS } from '../data/items.mjs';
 export const withBattleStats = Base => class extends Base {
 createBattlePokemon(pokemon, levelOverride) {
     if (levelOverride) pokemon = { ...pokemon, build: { ...getBuild(pokemon), level: levelOverride } };
@@ -30,7 +31,9 @@ createBattlePokemon(pokemon, levelOverride) {
         itemUsed: false,
         originalAbility: ability,
         originalType: pokemon.type,
+        type: ITEMS[getBuild(pokemon).item ?? 'ninguno']?.plateType ?? pokemon.type,
         pp: initialPP(pokemon.moveset, MOVIMIENTOS),
+        ppMax: initialPP(pokemon.moveset, MOVIMIENTOS),
         stages: {
             atk: 0,
             def: 0,

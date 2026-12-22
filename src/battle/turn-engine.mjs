@@ -72,7 +72,7 @@ export function resolveMoveEffect(ctx, move, attacker, defender) {
     const hits = move.golpesRango
         ? move.golpesRango[0] + Math.floor((ctx.random ?? Math.random)() * (move.golpesRango[1] - move.golpesRango[0] + 1))
         : Math.max(1, move.golpes ?? 1);
-    const incoming = applyIncomingDamage(defender, result.damage * hits);
+    const incoming = applyIncomingDamage(defender, result.damage * hits, move);
     ctx.showDamageAbility?.(defender, incoming, move);
     defender.itemTriggerMessage = incoming.message;
     defender.hp = Math.max(0, defender.hp - incoming.damage);
@@ -137,6 +137,19 @@ export function beginMoveAction(ctx, move, attacker, pressureCount = 1) {
 
     if (move.soloDormido && attacker.status !== 'sueno') {
         setMessage(ctx, '¡' + move.nombre + ' solo funciona mientras duerme!');
+        return false;
+    }
+
+    if (attacker.item === 'hierbaMental' && !attacker.itemUsed &&
+        (attacker.tauntedTurns > 0 || attacker.tormented || attacker.sealedMoves)) {
+        attacker.itemUsed = true;
+        attacker.tauntedTurns = 0;
+        attacker.tormented = false;
+        attacker.sealedMoves = null;
+    }
+
+    if (attacker.item === 'chalecoAsalto' && move.categoria === 'estado') {
+        setMessage(ctx, '¡' + attacker.name + ' no puede usar movimientos de estado por el Chaleco Asalto!');
         return false;
     }
 
@@ -251,6 +264,8 @@ export function performMoveOnTarget(ctx, move, attacker, defender) {
 
     if (move.fieldEffect) {
         const message = setField(ctx.battleField, ...move.fieldEffect);
+        const rockWeather = { rocaMojada: 'rain', rocaCalor: 'sun', rocaSuave: 'sand', rocaHelada: 'snow' }[attacker.item];
+        if (rockWeather && ctx.battleField.weather === rockWeather) ctx.battleField.weatherTurns = 8;
         setMessage(ctx, message || '¡' + move.nombre + ' no tuvo efecto!');
         ctx.syncFieldDisplay?.();
         return;
@@ -755,6 +770,35 @@ export function performMoveOnTarget(ctx, move, attacker, defender) {
         if (move.retroceso && defender.hp > 0 &&
             !['Fuerza Mental', 'Foco interno'].includes(defender.ability) &&
             rng() * 100 < move.retroceso) defender.flinched = true;
+        if (['rocaRey', 'colmilloAgudo'].includes(attacker.item) && defender.hp > 0 &&
+            !['Fuerza Mental', 'Foco interno'].includes(defender.ability) && rng() * 100 < 10) defender.flinched = true;
+        if (defender.item === 'bayaJaboca' && !defender.itemUsed && move.categoria === 'fisico' && attacker.hp > 0) {
+            defender.itemUsed = true;
+            const jabocaDamage = Math.max(1, Math.floor(defender.maxHP / 8));
+            attacker.hp = Math.max(0, attacker.hp - jabocaDamage);
+            appendMessage(ctx, `¡${defender.name} usó la Baya Jaboca! ¡${attacker.name} perdió ${jabocaDamage} PS!`);
+        }
+        if (defender.item === 'bayaRowap' && !defender.itemUsed && move.categoria === 'especial' && attacker.hp > 0) {
+            defender.itemUsed = true;
+            const rowapDamage = Math.max(1, Math.floor(defender.maxHP / 8));
+            attacker.hp = Math.max(0, attacker.hp - rowapDamage);
+            appendMessage(ctx, `¡${defender.name} usó la Baya Rowap! ¡${attacker.name} perdió ${rowapDamage} PS!`);
+        }
+        if (defender.item === 'bayaKee' && !defender.itemUsed && move.categoria === 'fisico') {
+            defender.itemUsed = true;
+            changeStat(ctx, defender, 'def', 1, defender);
+            appendMessage(ctx, `¡${defender.name} usó la Baya Kee!`);
+        }
+        if (defender.item === 'bayaMaranga' && !defender.itemUsed && move.categoria === 'especial') {
+            defender.itemUsed = true;
+            changeStat(ctx, defender, 'spd', 1, defender);
+            appendMessage(ctx, `¡${defender.name} usó la Baya Maranga!`);
+        }
+        if (defender.item === 'cascoRoca' && move.categoria === 'fisico' && attacker.hp > 0) {
+            const helmetDamage = Math.max(1, Math.floor(defender.maxHP / 6));
+            attacker.hp = Math.max(0, attacker.hp - helmetDamage);
+            appendMessage(ctx, `¡El Casco Roca dañó a ${attacker.name}!`);
+        }
         if (move.key === 'esfuerzo') {
             attacker.hp = Math.max(0, attacker.hp - Math.max(1, Math.floor(attacker.maxHP / 4)));
         }

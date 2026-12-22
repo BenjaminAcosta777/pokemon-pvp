@@ -17,6 +17,13 @@ export function changeStage(pokemon, stat, amount, source = pokemon) {
     if (applied < 0 && source !== pokemon && pokemon.ability === 'Tenacidad') {
         pokemon.stages.spa = Math.min(6, pokemon.stages.spa + 2);
     }
+    if (applied < 0 && pokemon.item === 'hierbaBlanca' && !pokemon.itemUsed) {
+        const lowered = Object.keys(pokemon.stages).filter(key => pokemon.stages[key] < 0);
+        if (lowered.length) {
+            for (const key of lowered) pokemon.stages[key] = 0;
+            pokemon.itemUsed = true;
+        }
+    }
     return applied;
 }
 
@@ -101,6 +108,16 @@ export function onAbilityEntry(pokemon, opponentOrOpponents, field) {
         for (const target of opponents) {
             if (!blocksStatDrop(target, 'atk')) changeStage(target, 'atk', -1, pokemon);
         }
+    }
+    if (pokemon.item === 'hierbaEspejo' && !pokemon.itemUsed && opponent?.stages) {
+        let copied = false;
+        for (const stat of Object.keys(pokemon.stages)) {
+            if (opponent.stages[stat] > 0 && opponent.stages[stat] > pokemon.stages[stat]) {
+                pokemon.stages[stat] = opponent.stages[stat];
+                copied = true;
+            }
+        }
+        if (copied) pokemon.itemUsed = true;
     }
     return activateFieldAbility(pokemon, field);
 }

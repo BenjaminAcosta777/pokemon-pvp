@@ -54,7 +54,7 @@ export function damageValues(attacker, defender, move, getStat, { critical = fal
         (move.key === 'hierbaLazo' && defender.maxHP > 260 ? 2 : 1) *
         (move.key === 'giroBola' ? Math.min(150, Math.max(1, Math.floor(25 * getStat(defender, 'spe', critical, true) / Math.max(1, getStat(attacker, 'spe', critical, false))))) / 60 : 1);
     const multiplier = (attacker.ability === 'Cromolente' && effectiveness > 0 && effectiveness < 1 ? 2 : 1) *
-        abilityDamage(attacker, defender, move) * itemDamage(attacker) * fieldDamage(field, attacker, defender, move) * variableMultiplier *
+        abilityDamage(attacker, defender, move) * itemDamage(attacker, effectiveness, move) * fieldDamage(field, attacker, defender, move) * variableMultiplier *
         (move.key === 'desarme' && hasRemovableItem(defender) ? 1.5 : 1) *
         (move.key === 'meteorobola' && ['rain', 'sun', 'sand', 'snow'].includes(field?.weather) ? 2 : 1) *
         (attacker.charged && move.tipo === 'Eléctrico' ? 2 : 1);
@@ -66,8 +66,12 @@ export function damageValues(attacker, defender, move, getStat, { critical = fal
 }
 
 export function rollDamage(attacker, defender, move, getStat, random = Math.random, field) {
+    let critChance = move.criticoAlto ? 1 / 8 : 1 / 24;
+    const species = attacker.speciesName || attacker.name;
+    if (attacker.item === 'lenteSaturada') critChance *= 1.5;
+    if ((attacker.item === 'punoSuerte' && species === 'Chansey') || (attacker.item === 'palo' && species === "Farfetch'd")) critChance = Math.max(critChance, 1 / 8);
     const critical = !(defender.critBlockTurns > 0) && !['Caparazón', 'Armadura Batalla'].includes(defender.ability) &&
-        Boolean(move.criticoSeguro || random() < (move.criticoAlto ? 1 / 8 : 1 / 24));
+        Boolean(move.criticoSeguro || random() < critChance);
     const randomFactor = (85 + Math.floor(random() * 16)) / 100;
     return damageValues(attacker, defender, move, getStat, { critical, randomFactor, field });
 }
