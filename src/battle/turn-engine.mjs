@@ -19,7 +19,7 @@ const STAT_NAMES = {
 };
 
 const setMessage = (ctx, text) => ctx.battleMessage.setText(text);
-const appendMessage = (ctx, text) => setMessage(ctx, ctx.battleMessage.text + '\n' + text);
+const appendMessage = (ctx, text) => setMessage(ctx, ctx.battleMessage.text ? ctx.battleMessage.text + '\n' + text : text);
 const changeStat = (ctx, pokemon, stat, amount, source = pokemon) =>
     ctx.changeStatStage ? ctx.changeStatStage(pokemon, stat, amount, source)
         : changeStage(pokemon, stat, amount, source);
@@ -62,8 +62,9 @@ export function resolveMoveEffect(ctx, move, attacker, defender) {
     const result = ctx.calculateDamage(attacker, defender, move);
 
     if (result.effectiveness === 0) {
-        setMessage(ctx, attacker.name + ' usó ' + move.nombre +
-            ', ¡pero no afecta a ' + defender.name + '!');
+        setMessage(ctx, ctx.announceMove === false
+            ? '¡No afecta a ' + defender.name + '!'
+            : attacker.name + ' usó ' + move.nombre + ', ¡pero no afecta a ' + defender.name + '!');
         return;
     }
 
@@ -89,23 +90,26 @@ export function resolveMoveEffect(ctx, move, attacker, defender) {
     else if (result.effectiveness < 1) effectivenessText = ' No es muy eficaz...';
     if (result.critical) effectivenessText += ' ¡Golpe crítico!';
 
-    setMessage(ctx, attacker.name + ' usó ' + move.nombre + '!' + effectivenessText + extraText);
+    let message = ctx.announceMove === false ? '' : attacker.name + ' usó ' + move.nombre + '!';
+    message += effectivenessText + extraText;
+    if (message) setMessage(ctx, message);
     ctx.updateHPBars?.();
 }
 
-export function performStatusAwareMove(ctx, move, attacker, defender) {
-    if (!move || attacker.hp <= 0) return;
+// Comprueba si el atacante puede actuar y gasta PP. Devuelve true si el movimiento continúa.
+export function beginMoveAction(ctx, move, attacker, pressureCount = 1) {
+    if (!move || attacker.hp <= 0) return false;
     const rng = ctx.random ?? Math.random;
 
     if (attacker.flinched) {
         attacker.flinched = false;
         setMessage(ctx, '¡' + attacker.name + ' retrocedió!');
-        return;
+        return false;
     }
 
     if (attacker.disabledTurns > 0 && attacker.disabledMove === move.key) {
         setMessage(ctx, '¡' + move.nombre + ' está inutilizado!');
-        return;
+        return false;
     }
 
     const action = beforeAction(attacker, rng);
@@ -113,7 +117,7 @@ export function performStatusAwareMove(ctx, move, attacker, defender) {
         ctx.playConditionEffect?.(attacker, attacker.status);
         setMessage(ctx, action.message);
         ctx.updateHPBars?.();
-        return;
+        return false;
     }
 
     const confusion = checkConfusion(attacker, rng);
@@ -124,19 +128,26 @@ export function performStatusAwareMove(ctx, move, attacker, defender) {
         attacker.hp = Math.max(0, attacker.hp - damage);
         setMessage(ctx, confusion.message + ' ¡Se hirió a sí mismo!');
         ctx.updateHPBars?.();
-        return;
+        return false;
     }
 
     if (move.soloDormido && attacker.status !== 'sueno') {
         setMessage(ctx, '¡' + move.nombre + ' solo funciona mientras duerme!');
-        return;
+        return false;
     }
 
-    if (!spendPP(attacker, move.key, !move.healFraction && move.key !== 'descanso' && defender.ability === 'Presión' ? 2 : 1)) return;
+    if (!spendPP(attacker, move.key, pressureCount)) return false;
     if (ITEMS[attacker.item]?.choice && move.key !== 'esfuerzo') attacker.choiceMove = move.key;
+    return true;
+}
 
-    const targetsFoe = move.poder > 0 || move.efecto === 'confusion' || move.efecto === 'pesadilla' ||
-        Boolean(STATUS_MOVES[move.key]) || Boolean(move.atrapaEstado) || Boolean(move.atrapa);
+// Resuelve un movimiento contra un objetivo concreto (ya comprobado PP y estado del atacante).
+export function performMoveOnTarget(ctx, move, attacker, defender) {
+    const rng = ctx.random ?? Math.random;
+    const targetsFoe = move.poder > 0 || ['confusion', 'pesadilla', 'maldicion'].includes(move.efecto) ||
+        Boolean(STATUS_MOVES[move.key]) || Boolean(move.atrapaEstado) || Boolean(move.atrapa) ||
+        Boolean(move.robaObjeto) || Boolean(move.divideDolor) || Boolean(move.copiarEstadisticas) ||
+        (move.efecto === 'estadistica' && move.objetivo !== 'usuario');
     if (defender.protectedThisTurn && targetsFoe) {
         setMessage(ctx, '¡' + defender.name + ' se protegió!');
         return;
@@ -196,6 +207,20 @@ export function performStatusAwareMove(ctx, move, attacker, defender) {
         changeStat(ctx, defender, 'spa', -1, attacker);
         ctx.pendingPivot = side;
         setMessage(ctx, '¡' + attacker.name + ' usó Última Palabra!');
+        return;
+    }
+
+    if (move.pivot && !move.poder) {
+        if (!ctx.moveHits(move, attacker, defender)) {
+            setMessage(ctx, '¡' + move.nombre + ' falló!');
+            return;
+        }
+        if (!ctx.hasReserve(side)) {
+            setMessage(ctx, '¡' + move.nombre + ' no tuvo efecto!');
+            return;
+        }
+        ctx.pendingPivot = side;
+        setMessage(ctx, '¡' + attacker.name + ' pasó el relevo!');
         return;
     }
 
@@ -496,55 +521,65 @@ export function performStatusAwareMove(ctx, move, attacker, defender) {
     }
 }
 
+export function performStatusAwareMove(ctx, move, attacker, defender) {
+    if (!move || attacker.hp <= 0) return;
+    const pressure = !move.healFraction && move.key !== 'descanso' && defender.ability === 'Presión' ? 2 : 1;
+    if (!beginMoveAction(ctx, move, attacker, pressure)) return;
+    performMoveOnTarget(ctx, move, attacker, defender);
+}
+
+// Aplica los efectos de final de turno a un Pokémon concreto y añade sus mensajes.
+export function applyEndOfTurnToPokemon(ctx, pokemon, messages) {
+    const rng = ctx.random ?? Math.random;
+    pokemon.flinched = false;
+    if (pokemon.disabledTurns > 0) pokemon.disabledTurns--;
+    const damage = residualDamage(pokemon);
+    if (damage) {
+        ctx.playConditionEffect?.(pokemon, pokemon.status);
+        pokemon.hp = Math.max(0, pokemon.hp - damage);
+        messages.push(`${pokemon.name} perdió ${damage} PS por ${STATUS[pokemon.status].label.toLowerCase()}.`);
+    }
+    if (pokemon.hp > 0 && pokemon.nightmare && pokemon.status === 'sueno') {
+        const nightmareDamage = Math.max(1, Math.floor(pokemon.maxHP / 4));
+        pokemon.hp = Math.max(0, pokemon.hp - nightmareDamage);
+        messages.push(`${pokemon.name} perdió ${nightmareDamage} PS por la pesadilla.`);
+    }
+    if (pokemon.hp > 0 && pokemon.cursed) {
+        const curseDamage = Math.max(1, Math.floor(pokemon.maxHP / 4));
+        pokemon.hp = Math.max(0, pokemon.hp - curseDamage);
+        messages.push(`${pokemon.name} perdió ${curseDamage} PS por la maldición.`);
+    }
+    if (pokemon.hp > 0 && pokemon.perishTurns > 0) {
+        pokemon.perishTurns--;
+        if (pokemon.perishTurns === 0) {
+            pokemon.hp = 0;
+            messages.push(`${pokemon.name} sucumbió al Canto Mortal.`);
+        } else {
+            messages.push(`${pokemon.name} caerá en ${pokemon.perishTurns} turno(s) por el Canto Mortal.`);
+        }
+    }
+    pokemon.protectedThisTurn = false;
+    pokemon.enduringThisTurn = false;
+    pokemon.lockOn = false;
+    const abilityMessage = endTurnAbility(pokemon, rng);
+    if (abilityMessage) messages.push(abilityMessage);
+    const healing = itemEndTurn(pokemon);
+    messages.push(...fieldEndTurn(ctx.battleField, pokemon));
+    if (healing) messages.push(`${pokemon.name} recuperó ${healing} PS con Restos.`);
+    const berry = consumeBerry(pokemon);
+    if (berry) messages.push(berry);
+    if (pokemon.hp > 0 && pokemon.ability === 'Impulso' && changeStat(ctx, pokemon, 'spe', 1)) {
+        ctx.playAbilityEffect?.(pokemon);
+        messages.push(`¡Impulso aumentó la velocidad de ${pokemon.name}!`);
+    }
+}
+
 // Aplica los efectos de final de turno y devuelve los mensajes para la UI.
 export function applyEndOfTurnEffects(ctx) {
     const messages = [];
-    const rng = ctx.random ?? Math.random;
-
     for (const pokemon of [ctx.playerPokemon, ctx.enemyPokemon]) {
-        pokemon.flinched = false;
-        if (pokemon.disabledTurns > 0) pokemon.disabledTurns--;
-        const damage = residualDamage(pokemon);
-        if (damage) {
-            ctx.playConditionEffect?.(pokemon, pokemon.status);
-            pokemon.hp = Math.max(0, pokemon.hp - damage);
-            messages.push(`${pokemon.name} perdió ${damage} PS por ${STATUS[pokemon.status].label.toLowerCase()}.`);
-        }
-        if (pokemon.hp > 0 && pokemon.nightmare && pokemon.status === 'sueno') {
-            const nightmareDamage = Math.max(1, Math.floor(pokemon.maxHP / 4));
-            pokemon.hp = Math.max(0, pokemon.hp - nightmareDamage);
-            messages.push(`${pokemon.name} perdió ${nightmareDamage} PS por la pesadilla.`);
-        }
-        if (pokemon.hp > 0 && pokemon.cursed) {
-            const curseDamage = Math.max(1, Math.floor(pokemon.maxHP / 4));
-            pokemon.hp = Math.max(0, pokemon.hp - curseDamage);
-            messages.push(`${pokemon.name} perdió ${curseDamage} PS por la maldición.`);
-        }
-        if (pokemon.hp > 0 && pokemon.perishTurns > 0) {
-            pokemon.perishTurns--;
-            if (pokemon.perishTurns === 0) {
-                pokemon.hp = 0;
-                messages.push(`${pokemon.name} sucumbió al Canto Mortal.`);
-            } else {
-                messages.push(`${pokemon.name} caerá en ${pokemon.perishTurns} turno(s) por el Canto Mortal.`);
-            }
-        }
-        pokemon.protectedThisTurn = false;
-        pokemon.enduringThisTurn = false;
-        pokemon.lockOn = false;
-        const abilityMessage = endTurnAbility(pokemon, rng);
-        if (abilityMessage) messages.push(abilityMessage);
-        const healing = itemEndTurn(pokemon);
-        messages.push(...fieldEndTurn(ctx.battleField, pokemon));
-        if (healing) messages.push(`${pokemon.name} recuperó ${healing} PS con Restos.`);
-        const berry = consumeBerry(pokemon);
-        if (berry) messages.push(berry);
-        if (pokemon.hp > 0 && pokemon.ability === 'Impulso' && changeStat(ctx, pokemon, 'spe', 1)) {
-            ctx.playAbilityEffect?.(pokemon);
-            messages.push(`¡Impulso aumentó la velocidad de ${pokemon.name}!`);
-        }
+        applyEndOfTurnToPokemon(ctx, pokemon, messages);
     }
-
     messages.push(...tickField(ctx.battleField));
     return messages;
 }

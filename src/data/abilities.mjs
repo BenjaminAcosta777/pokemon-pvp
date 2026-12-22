@@ -87,7 +87,9 @@ export function absorbMove(defender, move) {
     return false;
 }
 
-export function onAbilityEntry(pokemon, opponent, field) {
+export function onAbilityEntry(pokemon, opponentOrOpponents, field) {
+    const opponents = (Array.isArray(opponentOrOpponents) ? opponentOrOpponents : [opponentOrOpponents]).filter(Boolean);
+    const opponent = opponents[0];
     pokemon.proteanUsed = false;
     if (pokemon.ability === 'Impostor' && transformPokemon(pokemon, opponent)) {
         return `¡${pokemon.name} se transformó con Impostor!`;
@@ -95,8 +97,10 @@ export function onAbilityEntry(pokemon, opponent, field) {
     if (pokemon.ability === 'Rastro' && opponent?.ability && opponent.ability !== 'Rastro') {
         pokemon.ability = opponent.ability;
     }
-    if (pokemon.ability === 'Intimidación' && opponent && !blocksStatDrop(opponent, 'atk')) {
-        changeStage(opponent, 'atk', -1, pokemon);
+    if (pokemon.ability === 'Intimidación') {
+        for (const target of opponents) {
+            if (!blocksStatDrop(target, 'atk')) changeStage(target, 'atk', -1, pokemon);
+        }
     }
     return activateFieldAbility(pokemon, field);
 }
@@ -167,6 +171,12 @@ export function resetOnSwitch(pokemon, opponent) {
     pokemon.disabledTurns = 0;
     pokemon.confusionTurns = 0;
     pokemon.flinched = false;
+    pokemon.protectedThisTurn = false;
+    pokemon.enduringThisTurn = false;
+    pokemon.lockOn = false;
+    pokemon.nightmare = false;
+    pokemon.cursed = false;
+    pokemon.perishTurns = 0;
     if (pokemon.status === 'toxico') pokemon.statusTurns = 0;
     for (const key of Object.keys(pokemon.stages)) pokemon.stages[key] = 0;
 }

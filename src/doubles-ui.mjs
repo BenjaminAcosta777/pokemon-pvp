@@ -72,6 +72,7 @@ export const doublesUI = {
             return;
         }
         const state = this.doubleState = createDoubles(player, enemy);
+        state.battleSettings = settings;
         this.doubleRenderedActives = null;
         this.battleField = state.field;
         this.gameAudio?.setMode('battle');
@@ -179,7 +180,8 @@ export const doublesUI = {
 
     pickDoubleMove(move) {
         const slot = this.doubleSlots[this.doubleCursor];
-        if (doubleTargetMode(move) !== 'foe') {
+        const active = activeAt(this.doubleState, 'player', slot);
+        if (doubleTargetMode(move, active) !== 'foe') {
             this.addDoubleAction({ side: 'player', slot, move }); return;
         }
         this.doublePhase = 'target';

@@ -5,7 +5,7 @@ import { initialPP } from './pp.mjs';
 import { fieldStat } from './field.mjs';
 import { damageAbilityTriggers, changeStage } from '../data/abilities.mjs';
 import { impactDelay } from './attack-effects.mjs';
-import { itemStat } from '../data/items.mjs';
+import { calculateModifiedStat } from './stat-calc.mjs';
 export const withBattleStats = Base => class extends Base {
 createBattlePokemon(pokemon, levelOverride) {
     if (levelOverride) pokemon = { ...pokemon, build: { ...getBuild(pokemon), level: levelOverride } };
@@ -52,31 +52,7 @@ changeStatStage(pokemon, stat, amount, source = pokemon) {
 
 
 getModifiedStat(pokemon, stat, critical = false, isDefending = false) {
-    const baseStat = pokemon.stats[stat];
-
-    if (baseStat === undefined) return 1;
-
-    let stage = pokemon.stages?.[stat] ?? 0;
-
-    // Los críticos ignoran ciertas modificaciones.
-    if (critical) {
-        if (isDefending && stage > 0) {
-            stage = 0;
-        } else if (!isDefending && stage < 0) {
-            stage = 0;
-        }
-    }
-
-    // Multiplicadores oficiales de las etapas.
-    const numerator = stage >= 0 ? 2 + stage : 2;
-    const denominator = stage >= 0 ? 2 : 2 - stage;
-
-    let value = Math.floor(baseStat * numerator / denominator);
-    if (pokemon.ability === 'Pies rápidos' && pokemon.status && stat === 'spe') value = Math.floor(value * 1.5);
-    else if (pokemon.status === 'paralisis' && stat === 'spe') value = Math.floor(value / 2);
-    if (pokemon.ability === 'Agallas' && pokemon.status && stat === 'atk') value = Math.floor(value * 1.5);
-    else if (pokemon.status === 'quemadura' && stat === 'atk') value = Math.floor(value / 2);
-    return Math.max(1, Math.floor(value * fieldStat(this.battleField, pokemon, stat) * itemStat(pokemon, stat)));
+    return calculateModifiedStat(pokemon, stat, { critical, isDefending, field: this.battleField });
 }
 
 
