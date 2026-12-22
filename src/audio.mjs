@@ -1,21 +1,33 @@
 const KEY = 'pokemon-pvp-audio-v1';
 const clamp = n => Math.max(0, Math.min(1, Number.isFinite(n) ? n : 0));
+export const BATTLE_TRACKS = [
+    { id: 'kanto', label: 'Clásico' },
+    { id: 'hoenn', label: 'Impulso' },
+    { id: 'sinnoh', label: 'Dramático' }
+];
 export function readAudioSettings(storage) {
     let value;
     try { value = JSON.parse(storage?.getItem(KEY) || 'null'); } catch {}
-    return { music: clamp(value?.music ?? 0.3), effects: clamp(value?.effects ?? 0.45), muted: value?.muted === true };
+    return { music: clamp(value?.music ?? 0.3), effects: clamp(value?.effects ?? 0.45), muted: value?.muted === true,
+        track: BATTLE_TRACKS.some(t => t.id === value?.track) ? value.track : 'kanto' };
 }
 export function writeAudioSettings(settings, storage) {
     try { storage?.setItem(KEY, JSON.stringify(settings)); } catch {}
 }
 
 // Original eight-bar themes. Notes use MIDI pitch numbers, with 0 for rests.
+// Temas propios con estilo de combate clásico: no usan música de los juegos originales.
 const THEMES = {
     menu: { bpm: 92, melody: [64,0,67,71,69,0,67,0, 62,0,66,69,67,0,64,0, 60,64,67,0,71,0,69,67, 62,66,69,0,67,0,62,0],
         bass: [48,55,52,55, 50,57,54,57, 48,55,52,55, 50,57,55,50] },
-    battle: { bpm: 146, melody: [64,67,71,74,71,67,69,71, 65,69,72,76,72,69,67,65, 64,67,71,76,74,71,67,64, 66,69,74,72,71,69,67,66],
-        bass: [40,40,47,43, 41,41,48,45, 40,40,47,43, 42,45,47,42] }
+    kanto: { bpm: 146, wave: 'triangle', melody: [64,67,71,74,71,67,69,71, 65,69,72,76,72,69,67,65, 64,67,71,76,74,71,67,64, 66,69,74,72,71,69,67,66],
+        bass: [40,40,47,43, 41,41,48,45, 40,40,47,43, 42,45,47,42] },
+    hoenn: { bpm: 154, wave: 'square', melody: [69,72,76,79,76,72,74,76, 71,74,79,83,79,74,72,71, 69,72,76,81,79,76,74,72, 74,71,69,71,72,0,69,0],
+        bass: [45,45,52,45, 47,47,54,47, 45,45,52,45, 50,52,54,52] },
+    sinnoh: { bpm: 138, wave: 'sawtooth', melody: [64,67,71,74,73,71,69,67, 65,68,72,75,74,72,70,68, 64,67,71,76,74,71,69,67, 66,69,73,71,69,66,64,63],
+        bass: [40,40,40,40, 41,41,41,41, 43,43,43,43, 42,42,43,45] }
 };
+THEMES.battle = THEMES.kanto;
 const hz = note => 440 * 2 ** ((note - 69) / 12);
 const FX = {
     click: [76, 81], fire: [55, 62, 67], water: [74, 69, 64], electric: [83, 76, 88],
@@ -84,18 +96,32 @@ export class GameAudio {
     }
     schedule() {
         if (!this.context || this.context.state !== 'running') return;
-        const theme = THEMES[this.mode], ctx = this.context;
+        const theme = this.mode === 'battle' ? (THEMES[this.settings.track] || THEMES.kanto) : THEMES[this.mode], ctx = this.context;
         if (this.nextTime < ctx.currentTime) this.nextTime = ctx.currentTime + .04;
         const beat = 60 / theme.bpm / 2;
         while (this.nextTime < ctx.currentTime + .18) {
             const i = this.step, t = this.nextTime;
             if (!this.settings.muted && this.settings.music > 0) {
-                this.tone(theme.melody[i % theme.melody.length], t, beat * .82, 'triangle', .32, this.musicBus, true);
+                const note = theme.melody[i % theme.melody.length];
+                this.tone(note, t, beat * .82, theme.wave || 'triangle', .32, this.musicBus, true);
+                if (this.mode === 'battle' && note && i % 2 === 1)
+                    this.tone(note + 12, t, beat * .4, theme.wave || 'triangle', .07, this.musicBus, true);
                 if (i % 2 === 0) this.tone(theme.bass[(i / 2) % theme.bass.length], t, beat * 1.7, 'sine', .38, this.musicBus, true);
                 if (this.mode === 'battle' && i % 4 === 0) this.tone(36, t, .09, 'triangle', .26, this.musicBus, true, 24);
+                if (this.mode === 'battle' && i % 4 === 2) this.tone(48, t, .05, 'square', .08, this.musicBus, true, 36);
             }
             this.step = (i + 1) % theme.melody.length;
             this.nextTime += beat;
+        }
+    }
+    setTrack(track) {
+        if (!BATTLE_TRACKS.some(t => t.id === track)) return;
+        this.update({ track });
+        if (this.context && this.mode === 'battle') {
+            for (const voice of this.voices) { try { voice.stop(); } catch {} }
+            this.voices.clear();
+            this.step = 0;
+            this.nextTime = this.context.currentTime + .04;
         }
     }
     setMode(mode) {

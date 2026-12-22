@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readBattleSettings, writeBattleSettings } from '../src/data/battle-settings.mjs';
+import { existsSync } from 'node:fs';
+import { readBattleSettings, writeBattleSettings, readScenario, writeScenario } from '../src/data/battle-settings.mjs';
 import { applyIncomingDamage, itemDamage, itemEndTurn } from '../src/data/items.mjs';
 import { randomEnemyTeam } from '../src/battle/random-team.mjs';
 
@@ -32,4 +33,18 @@ test('el equipo equilibrado prioriza tipos distintos', () => {
     const team = randomEnemyTeam(species, moves, [{ level: 73 }], () => 0.99, 3, true);
     assert.equal(new Set(team.map(p => p.type)).size, 3);
     assert.ok(team.every(p => p.level === 73));
+});
+
+test('los seis escenarios se guardan y los indices invalidos vuelven al primero', () => {
+    const data = new Map();
+    const storage = { getItem: key => data.get(key), setItem: (key, value) => data.set(key, value) };
+    assert.equal(readScenario(storage), 0);
+    writeScenario(5, storage);
+    assert.equal(readScenario(storage), 5);
+    writeScenario(6, storage);
+    assert.equal(readScenario(storage), 0);
+    writeScenario(-1, storage);
+    assert.equal(readScenario(storage), 0);
+    assert.ok(existsSync('public/escenarios/v2/volcan.svg'));
+    assert.ok(existsSync('public/escenarios/v2/galaxia.svg'));
 });

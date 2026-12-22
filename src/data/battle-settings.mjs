@@ -20,7 +20,7 @@ export function writeBattleSettings(settings, storage = globalThis.localStorage)
 }
 
 const SCENARIO_KEY = 'pokemon-pvp-scenario-v1';
-const SCENARIO_COUNT = 4;
+const SCENARIO_COUNT = 6;
 
 export function readScenario(storage = globalThis.localStorage) {
     const index = Number(storage?.getItem(SCENARIO_KEY));

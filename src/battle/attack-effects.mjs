@@ -130,6 +130,17 @@ export const attackEffects = {
                 }
                 return;
             }
+            if (p < .22) {
+                const flash = 1 - p / .22;
+                g.fillStyle(bright, flash * .9).fillCircle(source[0], source[1], 10 + p * 46);
+                g.lineStyle(3, color, flash).strokeCircle(source[0], source[1], 14 + p * 60);
+                for (let i = 0; i < 6; i++) {
+                    const a = i * Math.PI / 3 + p * 2;
+                    g.lineStyle(2.4, bright, flash)
+                        .lineBetween(source[0] + Math.cos(a) * 8, source[1] + Math.sin(a) * 8,
+                            source[0] + Math.cos(a) * (22 + p * 52), source[1] + Math.sin(a) * (22 + p * 52));
+                }
+            }
             for (let i = 0; i < 9; i++) {
                 const t = Math.max(0, Math.min(1, (p - i*.035) / .68));
                 if (t <= 0 || t >= 1) continue;
@@ -150,8 +161,10 @@ export const attackEffects = {
         const sprite = layout?.sprite ?? (defender === this.playerPokemon ? this.battlePlayerSprite : this.battleEnemySprite);
         if (motion !== 'projectile' && sprite?.active) {
             const startX = sprite.x;
-            this.tweens.add({ targets: sprite, x: startX + ((layout?.side === 'player' || (!layout && defender === this.playerPokemon)) ? -7 : 7),
-                duration: 55, yoyo: true, repeat: critical ? 2 : 1, ease: 'Sine.InOut' });
+            const knock = critical ? 17 : effective ? 12 : 8;
+            this.tweens.add({ targets: sprite, x: startX + ((layout?.side === 'player' || (!layout && defender === this.playerPokemon)) ? -knock : knock),
+                duration: critical ? 75 : 95, yoyo: true, repeat: critical ? 2 : 1, ease: 'Sine.InOut',
+                onComplete: () => { if (sprite.active) sprite.x = startX; } });
         }
         const g = this.addElement(this.add.graphics()).setDepth(901);
         const clock = { progress: 0 };

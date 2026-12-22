@@ -76,7 +76,7 @@ class MainScene extends withBattleAI(withBattleStats(Phaser.Scene)) {
         this.load.image('portada', 'portada/portada.jpeg');
 
         // ESCENARIOS DE COMBATE
-        for (const key of ['yermo', 'bosque', 'estadio', 'helado']) {
+        for (const key of ['yermo', 'bosque', 'estadio', 'helado', 'volcan', 'galaxia']) {
             this.load.svg(key, 'escenarios/v2/' + key + '.svg');
         }
 
@@ -171,7 +171,9 @@ class MainScene extends withBattleAI(withBattleStats(Phaser.Scene)) {
             'yermo',
             'bosque',
             'estadio',
-            'helado'
+            'helado',
+            'volcan',
+            'galaxia'
         ];
 
         const escenario = this.selectedScenario ?? 0;
@@ -187,6 +189,44 @@ class MainScene extends withBattleAI(withBattleStats(Phaser.Scene)) {
         this.backgroundImage
             .setDisplaySize(1000, 600)
             .setDepth(-1);
+        this.startAmbientFx(key);
+    }
+
+    startAmbientFx(key) {
+        if (!this.motionEnabled()) return;
+        const styles = {
+            yermo: { color: 0xe5bc80, count: 22, rise: false, drift: 46, fall: 22, size: 2.4 },
+            bosque: { color: 0xa7ce82, count: 20, rise: false, drift: 34, fall: 52, size: 3 },
+            estadio: { color: 0xfff2c2, count: 18, rise: true, drift: 18, fall: -30, size: 2.2 },
+            helado: { color: 0xe4faff, count: 30, rise: false, drift: 26, fall: 74, size: 2.6 },
+            volcan: { color: 0xff9a4d, count: 30, rise: true, drift: 30, fall: -88, size: 2.8 },
+            galaxia: { color: 0xc4b5fd, count: 34, rise: false, drift: 8, fall: 6, size: 2.2 }
+        };
+        const style = styles[key] || styles.yermo;
+        const seeds = Array.from({ length: style.count }, (_, i) => {
+            const r = Math.sin(i * 127.1 + key.length * 311.7) * 43758.5453;
+            return r - Math.floor(r);
+        });
+        const g = this.addElement(this.add.graphics()).setDepth(0);
+        const clock = { p: 0 };
+        const paint = () => {
+            if (!g.active) return;
+            g.clear();
+            for (let i = 0; i < style.count; i++) {
+                const seed = seeds[i];
+                const cycle = (seed + clock.p) % 1;
+                const x = 30 + ((seed * 997) % 940) + Math.sin(cycle * 9 + i) * 7 + style.drift * cycle;
+                const y = style.rise
+                    ? 560 - cycle * 430 - seed * 40
+                    : 20 + cycle * (style.fall * 6) + (seed * 60) % 30;
+                const twinkle = key === 'galaxia' ? .35 + .65 * Math.abs(Math.sin(clock.p * 12 + i * 1.7)) : 1;
+                g.fillStyle(style.color, .55 * twinkle * (1 - cycle * .35));
+                if (key === 'bosque' && i % 3 === 0) g.fillEllipse(x, y, style.size * 2.4, style.size * 1.1);
+                else g.fillCircle(x, y, style.size * (key === 'galaxia' ? twinkle : 1));
+            }
+        };
+        paint();
+        this.tweens.add({ targets: clock, p: 1, duration: 2800, ease: 'Linear', repeat: -1, onUpdate: paint });
     }
 
 
@@ -268,10 +308,20 @@ class MainScene extends withBattleAI(withBattleStats(Phaser.Scene)) {
         if (!sprite?.active) return;
         const motion = attackMotion(move);
         const distance = motion === 'ground' ? 0 : motion === 'projectile' ? 8 : 55;
-        if (distance) this.tweens.add({
-            targets: sprite, x: sprite.x + (isPlayer ? distance : -distance),
-            duration: motion === 'projectile' ? 100 : 140, yoyo: true, ease: 'Quad.Out'
-        });
+        if (distance) {
+            const startX = sprite.x, startY = sprite.y, startScaleX = sprite.scaleX, startScaleY = sprite.scaleY;
+            const towards = isPlayer ? 1 : -1;
+            if (motion !== 'projectile') {
+                this.tweens.add({ targets: sprite, scaleX: startScaleX * 1.07, scaleY: startScaleY * .94,
+                    duration: 120, yoyo: true, ease: 'Sine.Out' });
+            }
+            this.tweens.add({
+                targets: sprite, x: startX + towards * distance,
+                y: motion === 'projectile' ? startY - 7 : startY,
+                duration: motion === 'projectile' ? 100 : 140, yoyo: true, ease: 'Quad.Out',
+                onComplete: () => { if (sprite.active) sprite.setPosition(startX, startY); }
+            });
+        }
     }
 
     addText(x, y, text, options = {}) {
@@ -378,23 +428,25 @@ class MainScene extends withBattleAI(withBattleStats(Phaser.Scene)) {
             { nombre: 'ZONA YERMO', key: 'yermo', detalle: 'Cañones de piedra' },
             { nombre: 'BOSQUE', key: 'bosque', detalle: 'Claro del bosque' },
             { nombre: 'ESTADIO', key: 'estadio', detalle: 'Arena iluminada' },
-            { nombre: 'ZONA HELADA', key: 'helado', detalle: 'Glaciares y nieve' }
+            { nombre: 'ZONA HELADA', key: 'helado', detalle: 'Glaciares y nieve' },
+            { nombre: 'VOLCÁN', key: 'volcan', detalle: 'Magma y cenizas al atardecer' },
+            { nombre: 'GALAXIA', key: 'galaxia', detalle: 'Arena orbital entre nebulosas' }
         ];
 
         escenarios.forEach((escenario, i) => {
             const x = 240 + (i % 2) * 520;
-            const y = 235 + Math.floor(i / 2) * 155;
+            const y = 198 + Math.floor(i / 2) * 122;
             const selected = (this.selectedScenario ?? 0) === i;
-            this.addElement(this.add.rectangle(x, y, 450, 132, 0x263d4b)
+            this.addElement(this.add.rectangle(x, y, 450, 108, 0x263d4b)
                 .setStrokeStyle(selected ? 3 : 1, selected ? 0xe8d49b : 0x486475));
             const key = this.textures.exists(escenario.key) ? escenario.key : escenario.key + '_legacy';
-            this.addElement(this.add.image(x - 113, y, key).setDisplaySize(210, 126));
-            this.addText(x + 105, y - 22, escenario.nombre, {
+            this.addElement(this.add.image(x - 113, y, key).setDisplaySize(210, 102));
+            this.addText(x + 105, y - 20, escenario.nombre, {
                 fontSize: '18px', fontStyle: 'bold', color: '#f3d48e'
             });
             this.addText(x + 105, y + 5, escenario.detalle, { fontSize: '14px', color: '#c4d9df' });
-            if (selected) this.addText(x + 105, y + 31, 'SELECCIONADO', { fontSize: '11px', color: '#a7ce82', fontStyle: 'bold' });
-            this.addElement(this.add.rectangle(x, y, 450, 132, 0xffffff, 0.001)
+            if (selected) this.addText(x + 105, y + 30, 'SELECCIONADO', { fontSize: '11px', color: '#a7ce82', fontStyle: 'bold' });
+            this.addElement(this.add.rectangle(x, y, 450, 108, 0xffffff, 0.001)
                 .setInteractive({ useHandCursor: true }).on('pointerdown', () => {
                     this.selectedScenario = i;
                     writeScenario(i);

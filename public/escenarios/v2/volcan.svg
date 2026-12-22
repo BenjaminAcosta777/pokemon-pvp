@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="900" viewBox="0 0 1000 600"><defs>
+<linearGradient id="sky" x2="0" y2="1"><stop offset="0" stop-color="#2b0f1e"/><stop offset=".45" stop-color="#7a1f2b"/><stop offset=".78" stop-color="#e05a2a"/><stop offset="1" stop-color="#ffb347"/></linearGradient>
+<radialGradient id="sun"><stop offset="0" stop-color="#fff3c4" stop-opacity=".95"/><stop offset=".4" stop-color="#ffb347" stop-opacity=".55"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
+<linearGradient id="lava" x2="0" y2="1"><stop offset="0" stop-color="#ffd23e"/><stop offset=".5" stop-color="#ff7a26"/><stop offset="1" stop-color="#d92c14"/></linearGradient>
+<linearGradient id="rock" x2="0" y2="1"><stop offset="0" stop-color="#5a3b46"/><stop offset="1" stop-color="#241418"/></linearGradient>
+<linearGradient id="ground" x2="0" y2="1"><stop offset="0" stop-color="#4a2b33"/><stop offset="1" stop-color="#1d1016"/></linearGradient>
+<linearGradient id="field" x2=".15" y2="1"><stop offset="0" stop-color="#6e4350"/><stop offset=".55" stop-color="#4a2c36"/><stop offset="1" stop-color="#2b1820"/></linearGradient>
+</defs>
+<rect width="1000" height="600" fill="url(#sky)"/>
+<ellipse cx="500" cy="235" rx="430" ry="210" fill="url(#sun)"/>
+<circle cx="500" cy="225" r="52" fill="#ffd9a0" opacity=".9"/>
+<path d="M0 250 L120 215 L210 238 L300 205 L410 240 L520 212 L640 242 L760 210 L880 238 L1000 220 L1000 300 L0 300Z" fill="#4a2330" opacity=".75"/>
+<path d="M0 275 L90 238 L190 262 L280 232 L400 268 L520 240 L660 272 L790 242 L920 268 L1000 248 L1000 330 L0 330Z" fill="#33161f" opacity=".9"/>
+<polygon points="120,300 250,120 380,300" fill="url(#rock)"/>
+<polygon points="250,120 380,300 300,300 235,165" fill="#6e4756" opacity=".7"/>
+<ellipse cx="250" cy="122" rx="42" ry="11" fill="url(#lava)"/>
+<path d="M232 128 Q246 180 238 235 Q255 268 248 300 L272 300 Q262 240 272 190 Q266 150 262 128Z" fill="url(#lava)"/>
+<path d="M196 300 Q215 250 210 205 Q228 250 226 300Z" fill="url(#lava)" opacity=".85"/>
+<polygon points="700,300 800,165 900,300" fill="url(#rock)"/>
+<ellipse cx="800" cy="167" rx="30" ry="8" fill="url(#lava)"/>
+<path d="M792 172 Q802 215 796 258 Q808 278 804 300 L822 300 Q814 245 818 205 Q814 185 810 172Z" fill="url(#lava)"/>
+<polygon points="0,300 60,255 150,300" fill="#2e1a22"/>
+<polygon points="880,300 950,258 1000,292 1000,300" fill="#2e1a22"/>
+<path d="M0 298 Q250 282 500 292 T1000 290 L1000 600 L0 600Z" fill="url(#ground)"/>
+<path d="M60 330 Q180 352 300 338" stroke="#ff7a26" stroke-width="5" fill="none" opacity=".8" stroke-linecap="round"/>
+<path d="M700 340 Q820 322 940 346" stroke="#ff7a26" stroke-width="5" fill="none" opacity=".8" stroke-linecap="round"/>
+<path d="M140 420 Q260 440 380 428" stroke="#ff5a1f" stroke-width="4" fill="none" opacity=".55" stroke-linecap="round"/>
+<path d="M640 450 Q790 430 920 452" stroke="#ff5a1f" stroke-width="4" fill="none" opacity=".55" stroke-linecap="round"/>
+<ellipse cx="500" cy="405" rx="465" ry="116" fill="#170b10" opacity=".5"/>
+<ellipse cx="500" cy="395" rx="456" ry="107" fill="url(#field)"/>
+<ellipse cx="500" cy="395" rx="448" ry="101" fill="none" stroke="#ff9a4d" stroke-opacity=".55" stroke-width="2.5"/>
+<ellipse cx="500" cy="395" rx="360" ry="78" fill="none" stroke="#ff7a26" stroke-opacity=".22" stroke-width="2"/>
+<polygon points="120,480 160,430 205,480" fill="#2b1820"/>
+<polygon points="800,470 845,420 890,470" fill="#2b1820"/>
+<polygon points="180,540 215,500 250,540" fill="#241418"/>
+<polygon points="760,545 795,505 830,545" fill="#241418"/>
+<circle cx="90" cy="120" r="3" fill="#ffd9a0" opacity=".8"/><circle cx="180" cy="70" r="2.4" fill="#fff" opacity=".7"/><circle cx="720" cy="90" r="2.6" fill="#fff" opacity=".7"/><circle cx="880" cy="140" r="3" fill="#ffd9a0" opacity=".8"/><circle cx="430" cy="60" r="2.2" fill="#fff" opacity=".6"/><circle cx="600" cy="110" r="2" fill="#fff" opacity=".6"/>
+<path d="M240 150 Q252 128 244 105 Q266 122 258 150Z" fill="#ff8a3d" opacity=".9"/>
+<path d="M790 130 Q800 112 794 94 Q812 108 806 130Z" fill="#ffb347" opacity=".9"/>
+</svg>

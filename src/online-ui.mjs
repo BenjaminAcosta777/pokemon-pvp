@@ -143,8 +143,8 @@ export const onlineUI = {
         this.addElement(this.add.rectangle(500, 300, 960, 570, 0x0e2233, 1).setStrokeStyle(3, 0xe8d49b));
         const foe = state.foe.active, you = state.you.active;
         const foeBack = this.textures.exists(foe.speciesName + '_back');
-        this.addElement(this.add.image(710, 170, foe.speciesName).setScale(1.8));
-        this.addElement(this.add.image(280, 330, you.speciesName + (foeBack ? '_back' : '')).setScale(1.8));
+        this.animatePokemonSprite?.(this.addElement(this.add.image(710, 170, foe.speciesName).setScale(1.8)));
+        this.animatePokemonSprite?.(this.addElement(this.add.image(280, 330, you.speciesName + (foeBack ? '_back' : '')).setScale(1.8)));
 
         const info = (x, y, mon, exact) => {
             this.addElement(this.add.rectangle(x, y, 280, 62, 0x172d3b, .96).setStrokeStyle(2, 0xe8d49b));

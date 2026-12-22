@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="900" viewBox="0 0 1000 600"><defs>
+<linearGradient id="sky" x2="0" y2="1"><stop offset="0" stop-color="#050818"/><stop offset=".5" stop-color="#141b4d"/><stop offset="1" stop-color="#3b2a6e"/></linearGradient>
+<radialGradient id="nebula1"><stop offset="0" stop-color="#b471ff" stop-opacity=".5"/><stop offset="1" stop-color="#b471ff" stop-opacity="0"/></radialGradient>
+<radialGradient id="nebula2"><stop offset="0" stop-color="#4dd8ff" stop-opacity=".4"/><stop offset="1" stop-color="#4dd8ff" stop-opacity="0"/></radialGradient>
+<radialGradient id="planetGlow"><stop offset="0" stop-color="#ffd7ff" stop-opacity=".55"/><stop offset="1" stop-color="#ffd7ff" stop-opacity="0"/></radialGradient>
+<linearGradient id="rock" x2="0" y2="1"><stop offset="0" stop-color="#4b4f7d"/><stop offset="1" stop-color="#23264d"/></linearGradient>
+<linearGradient id="field" x2=".2" y2="1"><stop offset="0" stop-color="#6a70a8"/><stop offset=".55" stop-color="#454a80"/><stop offset="1" stop-color="#2c2f5e"/></linearGradient>
+</defs>
+<rect width="1000" height="600" fill="url(#sky)"/>
+<ellipse cx="240" cy="150" rx="260" ry="110" fill="url(#nebula1)"/>
+<ellipse cx="780" cy="120" rx="280" ry="120" fill="url(#nebula2)"/>
+<ellipse cx="520" cy="250" rx="340" ry="130" fill="url(#nebula1)" opacity=".6"/>
+<g fill="#ffffff">
+<circle cx="60" cy="60" r="2.2"/><circle cx="140" cy="120" r="1.6" opacity=".7"/><circle cx="230" cy="45" r="2.6"/><circle cx="330" cy="95" r="1.7" opacity=".8"/><circle cx="420" cy="55" r="2.1"/><circle cx="510" cy="130" r="1.5" opacity=".7"/><circle cx="610" cy="70" r="2.4"/><circle cx="700" cy="150" r="1.6" opacity=".7"/><circle cx="790" cy="50" r="2.2"/><circle cx="880" cy="110" r="1.8"/><circle cx="950" cy="60" r="2.5"/><circle cx="90" cy="200" r="1.7" opacity=".8"/><circle cx="180" cy="250" r="2" opacity=".6"/><circle cx="300" cy="180" r="1.5" opacity=".7"/><circle cx="460" cy="210" r="1.8" opacity=".6"/><circle cx="560" cy="170" r="2.2" opacity=".8"/><circle cx="660" cy="230" r="1.5" opacity=".7"/><circle cx="840" cy="210" r="2" opacity=".8"/><circle cx="930" cy="230" r="1.6"/><circle cx="40" cy="300" r="1.8" opacity=".7"/><circle cx="960" cy="310" r="1.9" opacity=".7"/>
+</g>
+<g stroke="#ffffff" stroke-opacity=".75" stroke-width="1.6" stroke-linecap="round"><path d="M140 118v10M135 123h10"/><path d="M610 68v10M605 73h10"/><path d="M790 48v10M785 53h10"/><path d="M330 93v8M326 97h8"/></g>
+<circle cx="845" cy="105" r="78" fill="url(#planetGlow)"/>
+<circle cx="845" cy="105" r="46" fill="#c77dff"/>
+<path d="M810 90 Q845 78 880 92 Q845 106 810 90Z" fill="#e0aaff" opacity=".8"/>
+<path d="M812 118 Q845 130 878 116 Q845 128 812 118Z" fill="#9d4edd" opacity=".8"/>
+<ellipse cx="845" cy="108" rx="86" ry="20" fill="none" stroke="#ffd7ff" stroke-opacity=".85" stroke-width="5"/>
+<ellipse cx="845" cy="108" rx="86" ry="20" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="2"/>
+<circle cx="130" cy="285" r="26" fill="#7ee8fa"/>
+<path d="M112 278 Q130 268 148 280 Q130 292 112 278Z" fill="#caf0f8" opacity=".8"/>
+<ellipse cx="130" cy="287" rx="46" ry="10" fill="none" stroke="#caf0f8" stroke-opacity=".7" stroke-width="3"/>
+<path d="M0 330 Q250 300 500 322 T1000 315 L1000 600 L0 600Z" fill="#1b1e45"/>
+<polygon points="330,600 420,470 500,520 585,465 680,600" fill="url(#rock)"/>
+<polygon points="420,470 500,520 470,600 400,600" fill="#34386b" opacity=".8"/>
+<polygon points="585,465 610,600 680,600 620,500" fill="#191b3d" opacity=".9"/>
+<ellipse cx="500" cy="405" rx="465" ry="116" fill="#0b0d2b" opacity=".55"/>
+<ellipse cx="500" cy="395" rx="456" ry="107" fill="url(#field)"/>
+<ellipse cx="500" cy="395" rx="448" ry="101" fill="none" stroke="#a5f3fc" stroke-opacity=".6" stroke-width="2.5"/>
+<ellipse cx="500" cy="395" rx="350" ry="75" fill="none" stroke="#c4b5fd" stroke-opacity=".3" stroke-width="2"/>
+<polygon points="130,470 158,408 188,470" fill="#7dd3fc" opacity=".9"/>
+<polygon points="158,408 132,452 152,470 146,432" fill="#e0f2fe" opacity=".9"/>
+<polygon points="835,455 858,402 882,455" fill="#c4b5fd" opacity=".9"/>
+<polygon points="858,402 838,438 852,455 850,424" fill="#ede9fe" opacity=".9"/>
+<polygon points="210,520 232,472 256,520" fill="#a5f3fc" opacity=".75"/>
+<polygon points="760,525 782,480 804,525" fill="#a5f3fc" opacity=".75"/>
+<circle cx="250" cy="360" r="3" fill="#a5f3fc"/><circle cx="740" cy="350" r="2.6" fill="#c4b5fd"/><circle cx="500" cy="330" r="2.4" fill="#fff"/>
+</svg>

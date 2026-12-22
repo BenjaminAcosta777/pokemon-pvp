@@ -110,7 +110,7 @@ export const doublesUI = {
             if (p.hp <= 0 && !fainting) continue;
             const species = p.speciesName ?? p.name;
             const texture = side === 'player' && this.textures.exists(species + '_back') ? species + '_back' : species;
-            this.doubleSprites[side][slot] = this.addElement(this.add.image(x, y, texture).setScale(1.8));
+            this.doubleSprites[side][slot] = this.animatePokemonSprite?.(this.addElement(this.add.image(x, y, texture).setScale(1.8))) ?? this.addElement(this.add.image(x, y, texture).setScale(1.8));
             if (fainting) this.playFaintReturn(this.doubleSprites[side][slot], [x, y], side, 420);
         }
         for (const side of ['enemy', 'player']) for (const slot of [0, 1]) {
