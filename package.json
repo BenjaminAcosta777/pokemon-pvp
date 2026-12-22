@@ -8,7 +8,8 @@
     "dev": "vite",
     "build": "vite build",
     "sprites": "node scripts/download-sprites.mjs",
-    "region": "node scripts/prepare-region.mjs"
+    "region": "node scripts/prepare-region.mjs",
+    "online": "node server/server.mjs"
   },
   "keywords": [],
   "author": "",

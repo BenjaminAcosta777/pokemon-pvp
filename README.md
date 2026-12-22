@@ -15,7 +15,17 @@ npm install
 npm run dev       # servidor de desarrollo con recarga en caliente
 npm test          # pruebas unitarias (node --test)
 npm run build     # compila a dist/
+npm run online    # servidor de combates online (WebSocket, puerto 8787)
 ```
+
+### Combate online con un amigo
+
+1. En la máquina que hospeda (puede ser tu PC), ejecuta `npm run online` y deja el juego abierto con `npm run dev`. El servidor escucha en el puerto 8787.
+2. En el juego, pulsa **COMBATE ONLINE → CREAR SALA** (con tu equipo ya elegido) y comparte el código de 6 caracteres con tu amigo.
+3. Tu amigo abre el juego en la misma red (o por internet si tu router redirige el puerto 8787) y pulsa **UNIRSE CON UN CÓDIGO** introduciendo el código.
+4. Ambos pulsan **ENVIAR MI EQUIPO Y JUGAR**: el servidor resuelve cada turno (ambos eligen a la vez) y reparte los resultados. Cada jugador ve los PS exactos de su equipo y solo el % del rival.
+
+El servidor es autoritativo y no tiene dependencias nuevas (`server/server.mjs` + `server/battle-session.mjs`, Node ≥ 20). Para otro host/puerto, define `window.__ONLINE_URL__ = 'ws://host:puerto'` antes de cargar el juego.
 
 En Windows también puedes abrir el juego con doble clic en `Abrir juego.cmd`.
 

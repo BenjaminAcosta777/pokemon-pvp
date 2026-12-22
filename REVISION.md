@@ -15,7 +15,8 @@ Revisión completa de código, datos, rendimiento, UX y tests antes de empezar c
 - ✅ Johto completo: 100 especies (152-251), 65 movimientos nuevos de 2.ª generación en `src/data/johto-moves.mjs`, sprites locales y mecánicas nuevas en el motor (protección, aguante, golpes múltiples, maldición, pesadilla, canto mortal, etc.).
 - ✅ Corregido `confirmLeaveBattle` en combates dobles (ahora pide confirmación antes de abandonar).
 - ✅ Reglas de dobles unificadas con el motor individual: `doubles.mjs` reutiliza `beginMoveAction`/`performMoveOnTarget`/`applyEndOfTurnToPokemon` de `turn-engine.mjs` y el cálculo de estadísticas compartido `stat-calc.mjs`. Dobles ahora aplica las mecánicas de Johto (protección, aguante, golpes múltiples, maldición, pesadilla, canto mortal, relevo, etc.), Mutatipo/Líbero, trampas (`atrapa`), Capa Tóxica, Despejar con bajada de evasión, confusión bloqueada por niebla, inmunidad de Somnífero a Planta, Restos con mensaje, retroceso de Esfuerzo y reseteo de flags al cambiar. Tests: `tests/doubles.test.mjs` (92 en verde).
-- ⏳ Pendiente: sistema online por salas con código; pulir UX de teclado en batalla; implementar mecánica de las habilidades que hoy solo tienen descripción; dar efecto a los ataques que siguen siendo daño plano (ver auditoría).
+- ✅ Combate online por salas con código: botón **COMBATE ONLINE** en el menú, servidor WebSocket autoritativo sin dependencias (`server/server.mjs`, `npm run online`, puerto 8787) que resuelve turnos simultáneos con el mismo motor (`server/battle-session.mjs`), pantalla de sala/pantalla de batalla en `src/online-ui.mjs` y tests en `tests/online.test.mjs` (97 en verde). Ver «Combate online con un amigo» en el README.
+- ⏳ Pendiente: pulir UX de teclado en batalla; implementar mecánica de las habilidades que hoy solo tienen descripción; dar efecto a los ataques que siguen siendo daño plano (ver auditoría).
 
 ## Estado base
 

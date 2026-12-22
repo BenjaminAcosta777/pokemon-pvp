@@ -2,6 +2,7 @@ import { POKEMON, APRENDIZAJE, MOVIMIENTOS_INICIALES } from './data/species.mjs'
 import { randomEnemyTeam } from './battle/random-team.mjs';
 import { opponentUI } from './opponent-ui.mjs';
 import { doublesUI } from './doubles-ui.mjs';
+import { onlineUI } from './online-ui.mjs';
 import { visualUI } from './visual-ui.mjs';
 import { fieldUI } from './battle-field-ui.mjs';
 import { GameAudio } from './audio.mjs';
@@ -339,10 +340,10 @@ class MainScene extends withBattleAI(withBattleStats(Phaser.Scene)) {
                 this.showMoveEditor();
             }
         });
-        this.buildButton(687, 371, 480, 42, 'OPCIONES', () => this.showOptions());
-        this.buildButton(562, 430, 230, 40, 'EQUIPOS GUARDADOS', () => this.showSavedTeams());
-        this.buildButton(812, 430, 230, 40, 'EQUIPO RIVAL', () => this.openOpponentEditor());
-        this.addText(687, 495, 'Tu equipo · el primero abre el combate', { fontSize: '14px', color: '#b6d2d9' });
+        this.buildButton(687, 371, 480, 42, 'COMBATE ONLINE', () => this.showOnlineMenu());
+        this.buildButton(687, 424, 480, 42, 'OPCIONES', () => this.showOptions());
+        this.buildButton(562, 477, 230, 40, 'EQUIPOS GUARDADOS', () => this.showSavedTeams());
+        this.buildButton(812, 477, 230, 40, 'EQUIPO RIVAL', () => this.openOpponentEditor());
         for (let i = 0; i < 6; i++) {
             const x = 530 + i * 63;
             const slot = this.addElement(this.add.graphics());
@@ -1480,6 +1481,7 @@ Object.assign(MainScene.prototype, teamUI);
 Object.assign(MainScene.prototype, regionUI);
 Object.assign(MainScene.prototype, opponentUI);
 Object.assign(MainScene.prototype, doublesUI);
+Object.assign(MainScene.prototype, onlineUI);
 Object.assign(MainScene.prototype, visualUI);
 Object.assign(MainScene.prototype, fieldUI);
 Object.assign(MainScene.prototype, hazardUI);
