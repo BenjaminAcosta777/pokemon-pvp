@@ -13,7 +13,7 @@ export const KANTO_MOVES = {
     venenoX: attack('Veneno X', 'Veneno', 'fisico', 70, 100, 20, { criticoAlto: true }),
     hidroariete: attack('Hidroariete', 'Agua', 'fisico', 85, 100, 10, { bajaDefensa: 20 }),
     sofoco: attack('Sofoco', 'Fuego', 'especial', 130, 90, 5, { cambiosPropios: { spa: -2 } }),
-    ondaIgnea: attack('Onda Ígnea', 'Fuego', 'especial', 95, 90, 10),
+    ondaIgnea: attack('Onda Ígnea', 'Fuego', 'especial', 95, 90, 10, { hitsAllFoes: true }),
     fuerzaBruta: attack('Fuerza Bruta', 'Lucha', 'fisico', 120, 100, 5, { cambiosPropios: { atk: -1, def: -1 } }),
     ondaVacio: attack('Onda Vacío', 'Lucha', 'especial', 40, 100, 30, { prioridad: 1 }),
     golpeCabeza: attack('Golpe Cabeza', 'Normal', 'fisico', 70, 100, 15, { retroceso: 30 }),
