@@ -1,6 +1,7 @@
 import { KANTO_SPECIES, KANTO_LEARNSETS, KANTO_INITIAL } from './kanto-species.mjs';
 import { KANTO_COMPLETION_SPECIES, KANTO_COMPLETION_LEARNSETS, KANTO_COMPLETION_INITIAL } from './kanto-completion.mjs';
 import { JOHTO_SPECIES, JOHTO_LEARNSETS, JOHTO_INITIAL } from './johto-species.mjs';
+import { HOENN_SPECIES, HOENN_LEARNSETS, HOENN_INITIAL } from './hoenn-species.mjs';
 
 export const POKEMON = [
     { name: 'Scyther', type: 'Bicho / Volador', level: 50, color: 0x78a866, id: 123, stats: { hp: 70, atk: 110, def: 80, spa: 55, spd: 80, spe: 105 } },
@@ -112,9 +113,9 @@ export const APRENDIZAJE = {
     'Tapu Fini': ['campoNiebla', 'surf', 'hidrobomba', 'brilloMagico', 'rayoHielo'],
     Indeedee: ['campoPsiquico', 'psiquico', 'psicocarga', 'bolaSombra', 'pazMental'],
     Feraligatr: ['acuaCola', 'cascada', 'triturar', 'colmilloHielo', 'danzaDragon', 'terremoto', 'rayoHielo', 'surf', 'torbellino', 'caraSusto', 'rencor', 'bofetonLodo'],
-    Sceptile: ['gigaDrenado', 'hojaAguda', 'rayoSolar', 'garraDragon', 'tierraViva', 'danzaEspada'],
-    Blaziken: ['patadaIgnea', 'nitrocarga', 'enviteIgneo', 'abocajarro', 'danzaEspada', 'lanzallamas', 'terremoto'],
-    Swampert: ['acuaCola', 'cascada', 'terremoto', 'rayoHielo', 'punoHielo', 'surf', 'triturar'],
+    Sceptile: ['gigaDrenado', 'hojaAguda', 'rayoSolar', 'garraDragon', 'tierraViva', 'danzaEspada', 'plantaFeroz'],
+    Blaziken: ['patadaIgnea', 'nitrocarga', 'enviteIgneo', 'abocajarro', 'danzaEspada', 'lanzallamas', 'terremoto', 'anilloIgneo'],
+    Swampert: ['acuaCola', 'cascada', 'terremoto', 'rayoHielo', 'punoHielo', 'surf', 'triturar', 'hidrocannon'],
     Torterra: ['mazazo', 'terremoto', 'hojaAguda', 'tierraViva', 'rocaAfilada', 'danzaEspada'],
     Infernape: ['enviteIgneo', 'nitrocarga', 'abocajarro', 'ondaCertera', 'lanzallamas', 'punoFuego', 'terremoto', 'danzaEspada'],
     Empoleon: ['canonResplandor', 'surf', 'hidrobomba', 'rayoHielo', 'acuaJet', 'psiquico', 'paisajeNevado'],
@@ -135,7 +136,7 @@ export const APRENDIZAJE = {
     Pikachu: [
         'impactrueno', 'rayo', 'colmilloRayo', 'ataqueRapido',
         'placaje', 'golpeCuerpo', 'colaHierro', 'agilidad',
-        'grunido', 'ondaTrueno'
+        'grunido', 'ondaTrueno', 'placajeElectrico'
     ],
     Charizard: [
         'diaSoleado',
@@ -289,10 +290,15 @@ export const ENEMY_TEAM_NAMES = [
 POKEMON.push(...KANTO_SPECIES);
 POKEMON.push(...KANTO_COMPLETION_SPECIES);
 POKEMON.push(...JOHTO_SPECIES);
+POKEMON.push(...HOENN_SPECIES);
 Object.assign(APRENDIZAJE, KANTO_LEARNSETS);
 Object.assign(MOVIMIENTOS_INICIALES, KANTO_INITIAL);
 Object.assign(APRENDIZAJE, KANTO_COMPLETION_LEARNSETS);
 Object.assign(MOVIMIENTOS_INICIALES, KANTO_COMPLETION_INITIAL);
 Object.assign(APRENDIZAJE, JOHTO_LEARNSETS);
 Object.assign(MOVIMIENTOS_INICIALES, JOHTO_INITIAL);
+Object.assign(APRENDIZAJE, HOENN_LEARNSETS);
+Object.assign(MOVIMIENTOS_INICIALES, HOENN_INITIAL);
+// Señuelo (Follow Me) solo lo aprenden especies de generaciones anteriores en este catalogo.
+APRENDIZAJE.Togetic?.push('senal');
 

@@ -174,6 +174,16 @@ export function resetOnSwitch(pokemon, opponent) {
     pokemon.protectedThisTurn = false;
     pokemon.enduringThisTurn = false;
     pokemon.lockOn = false;
+    pokemon.tauntedTurns = 0;
+    pokemon.tormented = false;
+    pokemon.sealedMoves = null;
+    pokemon.charged = false;
+    pokemon.ingrained = false;
+    pokemon.pendingWish = 0;
+    pokemon.yawnTurns = 0;
+    pokemon.stock = 0;
+    pokemon.lastMoveKey = null;
+    pokemon.damagedThisTurn = false;
     pokemon.nightmare = false;
     pokemon.cursed = false;
     pokemon.perishTurns = 0;

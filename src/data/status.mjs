@@ -49,7 +49,12 @@ export const STATUS_MOVES = {
     nievePolvo: { status: 'congelacion', chance: 10 },
     chispa: { status: 'paralisis', chance: 30 },
     fuegoSagrado: { status: 'quemadura', chance: 50 },
-    dragoaliento: { status: 'paralisis', chance: 30 }
+    dragoaliento: { status: 'paralisis', chance: 30 },
+    colmilloVeneno: { status: 'veneno', chance: 50 },
+    colaVeneno: { status: 'veneno', chance: 10 },
+    placajeElectrico: { status: 'paralisis', chance: 10 },
+    bote: { status: 'paralisis', chance: 30 },
+    silbato: { status: 'sueno', chance: 100 }
 };
 
 export function canApplyStatus(pokemon, status) {

@@ -62,12 +62,35 @@ export function moveDetails(move, key) {
     if (move.copiarEstadisticas) effects.push('Copia los cambios de estadísticas del rival.');
     if (move.soloDormido) effects.push('Solo funciona mientras el usuario duerme.');
     if (move.bajaPrecision) effects.push('Tiene un ' + move.bajaPrecision + '% de probabilidad de bajar la Precisión.');
+    if (move.provoca) effects.push('El rival no podrá usar movimientos de estado durante 3 turnos.');
+    if (move.atormenta) effects.push('El rival no podrá repetir el mismo movimiento.');
+    if (move.truco) effects.push('Intercambia el objeto con el rival.');
+    if (move.intercambio) effects.push('Intercambia su habilidad con la del rival.');
+    if (move.copiarHabilidad) effects.push('Copia la habilidad del rival.');
+    if (move.sellar) effects.push('El rival no podrá usar los movimientos que conoce el usuario.');
+    if (move.deseo) effects.push('Al cabo de un turno, recupera la mitad de sus PS máximos.');
+    if (move.carga) effects.push('Sube su Defensa y potencia el doble su siguiente ataque Eléctrico.');
+    if (move.reciclaje) effects.push('Recupera la baya que ya consumió, si tiene una.');
+    if (move.arraigo) effects.push('Echa raíces: no puede retirarse y recupera PS cada turno.');
+    if (move.reservaStock) effects.push('Acumula reservas (máx. 3) y sube Defensa y Defensa Especial.');
+    if (move.escupirStock) effects.push('Lanza las reservas acumuladas con potencia según la cantidad guardada.');
+    if (move.tragarStock) effects.push('Traga las reservas acumuladas para recuperar PS.');
+    if (move.constancia) effects.push('Deja los PS del rival igual a los PS actuales del usuario.');
+    if (move.frioPolar) effects.push('Debilita al rival de un golpe si el usuario tiene igual o mayor nivel.');
+    if (move.legado) effects.push('El usuario se debilita y baja mucho el Ataque y el At. especial del rival.');
+    if (move.bostezo) effects.push('El rival se dormirá al cabo de un turno.');
+    if (move.camuflaje) effects.push('Cambia su tipo por el del rival.');
+    if (move.golpesRango) effects.push('Golpea entre ' + move.golpesRango[0] + ' y ' + move.golpesRango[1] + ' veces.');
+    if (key === 'fachada') effects.push('Duplica su potencia si el usuario tiene un problema de estado.');
+    if (key === 'estallido' || key === 'salpicar') effects.push('Cuanta más salud tenga el usuario, más daño hace.');
+    if (key === 'desquite') effects.push('Duplica su potencia si el usuario recibió daño este turno.');
+    if (key === 'meteorobola') effects.push('Duplica su potencia si hay clima alterado.');
     if (!effects.length) effects.push(move.poder ? 'Inflige daño al objetivo.' : 'Movimiento de estado.');
     const target = move.objetivo === 'usuario' || move.healFraction || key === 'descanso' ? 'Usuario'
         : move.hazard || move.fieldEffect ? 'Campo'
         : spread.has(key) ? 'Área en dobles' : 'Objetivo';
     return { name: move.nombre, type: move.tipo, category: move.categoria === 'fisico' ? 'Físico' : move.categoria === 'especial' ? 'Especial' : 'Estado',
-        power: key === 'azote' || key === 'inversion' ? 'Variable' : move.poder || '-', accuracy: move.siempreAcierta || move.precision === 0 ? '-' : move.precision + '%',
+        power: key === 'azote' || key === 'inversion' || key === 'escupir' || key === 'estallido' || key === 'salpicar' ? 'Variable' : move.poder || '-', accuracy: move.siempreAcierta || move.precision === 0 ? '-' : move.precision + '%',
         pp: move.pp, priority: move.prioridad > 0 ? '+' + move.prioridad : String(move.prioridad ?? 0), target,
         description: effects.join(' ') };
 }

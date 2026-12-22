@@ -9,6 +9,11 @@ export function baseDamage(level, power, attack, defense) {
 }
 
 export function movePower(attacker, move) {
+    if (move.key === 'fachada' && attacker.status) return move.poder * 2;
+    if (move.key === 'estallido' || move.key === 'salpicar') {
+        return Math.max(1, Math.floor(150 * attacker.hp / attacker.maxHP));
+    }
+    if (move.key === 'desquite' && attacker.damagedThisTurn) return move.poder * 2;
     if (move.key === 'inversion') {
         const ratio = attacker.hp / attacker.maxHP;
         return ratio <= 1/48 ? 200 : ratio <= 1/12 ? 150 : ratio <= 1/5 ? 100 :
@@ -34,7 +39,10 @@ export function damageValues(attacker, defender, move, getStat, { critical = fal
         ? 0 : getTypeEffectiveness(move.tipo, defender.type.split(' / '));
     const multiplier = (attacker.ability === 'Cromolente' && effectiveness > 0 && effectiveness < 1 ? 2 : 1) *
         abilityDamage(attacker, defender, move) * itemDamage(attacker) * fieldDamage(field, attacker, defender, move) *
-        (move.key === 'desarme' && hasRemovableItem(defender) ? 1.5 : 1);
+        (move.key === 'desarme' && hasRemovableItem(defender) ? 1.5 : 1) *
+        (move.key === 'meteorobola' && ['rain', 'sun', 'sand', 'snow'].includes(field?.weather) ? 2 : 1) *
+        (attacker.charged && move.tipo === 'Eléctrico' ? 2 : 1);
+    if (attacker.charged && move.tipo === 'Eléctrico') attacker.charged = false;
     const damage = effectiveness === 0 ? 0 : Math.max(1, Math.floor(
         base * stab * randomFactor * effectiveness * (critical ? attacker.ability === 'Francotirador' ? 2.25 : 1.5 : 1) * multiplier
     ));

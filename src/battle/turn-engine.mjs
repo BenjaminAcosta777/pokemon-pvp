@@ -68,11 +68,14 @@ export function resolveMoveEffect(ctx, move, attacker, defender) {
         return;
     }
 
-    const hits = Math.max(1, move.golpes ?? 1);
+    const hits = move.golpesRango
+        ? move.golpesRango[0] + Math.floor((ctx.random ?? Math.random)() * (move.golpesRango[1] - move.golpesRango[0] + 1))
+        : Math.max(1, move.golpes ?? 1);
     const incoming = applyIncomingDamage(defender, result.damage * hits);
     ctx.showDamageAbility?.(defender, incoming, move);
     defender.itemTriggerMessage = incoming.message;
     defender.hp = Math.max(0, defender.hp - incoming.damage);
+    if (incoming.damage > 0) defender.damagedThisTurn = true;
 
     let extraText = '';
     if (move.dejaEnPie && defender.hp <= 0) {
@@ -136,8 +139,24 @@ export function beginMoveAction(ctx, move, attacker, pressureCount = 1) {
         return false;
     }
 
+    if (attacker.tauntedTurns > 0 && move.categoria === 'estado') {
+        setMessage(ctx, '¡' + attacker.name + ' no puede usar movimientos de estado por la Mofa!');
+        return false;
+    }
+
+    if (attacker.tormented && attacker.lastMoveKey === move.key) {
+        setMessage(ctx, '¡' + attacker.name + ' no puede repetir el mismo movimiento por el Tormento!');
+        return false;
+    }
+
+    if (attacker.sealedMoves?.includes(move.key)) {
+        setMessage(ctx, '¡' + move.nombre + ' está sellado por Sellar!');
+        return false;
+    }
+
     if (!spendPP(attacker, move.key, pressureCount)) return false;
     if (ITEMS[attacker.item]?.choice && move.key !== 'esfuerzo') attacker.choiceMove = move.key;
+    attacker.lastMoveKey = move.key;
     return true;
 }
 
@@ -147,6 +166,9 @@ export function performMoveOnTarget(ctx, move, attacker, defender) {
     const targetsFoe = move.poder > 0 || ['confusion', 'pesadilla', 'maldicion'].includes(move.efecto) ||
         Boolean(STATUS_MOVES[move.key]) || Boolean(move.atrapaEstado) || Boolean(move.atrapa) ||
         Boolean(move.robaObjeto) || Boolean(move.divideDolor) || Boolean(move.copiarEstadisticas) ||
+        Boolean(move.provoca) || Boolean(move.atormenta) || Boolean(move.truco) || Boolean(move.intercambio) ||
+        Boolean(move.copiarHabilidad) || Boolean(move.constancia) || Boolean(move.frioPolar) || Boolean(move.legado) ||
+        Boolean(move.sellar) || Boolean(move.bostezo) ||
         (move.efecto === 'estadistica' && move.objetivo !== 'usuario');
     if (defender.protectedThisTurn && targetsFoe) {
         setMessage(ctx, '¡' + defender.name + ' se protegió!');
@@ -390,6 +412,140 @@ export function performMoveOnTarget(ctx, move, attacker, defender) {
         return;
     }
 
+    if (move.provoca || move.atormenta || move.truco || move.intercambio || move.copiarHabilidad ||
+        move.sellar || move.constancia || move.frioPolar || move.legado || move.bostezo) {
+        if (!ctx.moveHits(move, attacker, defender)) {
+            setMessage(ctx, '¡' + move.nombre + ' falló!');
+            return;
+        }
+        if (move.provoca) {
+            defender.tauntedTurns = 3;
+            setMessage(ctx, '¡' + defender.name + ' no podrá usar movimientos de estado!');
+        } else if (move.atormenta) {
+            defender.tormented = true;
+            setMessage(ctx, '¡' + defender.name + ' no podrá repetir el mismo movimiento!');
+        } else if (move.truco) {
+            if (attacker.item === defender.item) {
+                setMessage(ctx, '¡' + move.nombre + ' no tuvo efecto!');
+            } else {
+                [attacker.item, defender.item] = [defender.item, attacker.item];
+                attacker.itemUsed = false; defender.itemUsed = false;
+                attacker.choiceMove = null; defender.choiceMove = null;
+                setMessage(ctx, '¡' + attacker.name + ' intercambió su objeto con ' + defender.name + '!');
+            }
+        } else if (move.intercambio) {
+            [attacker.ability, defender.ability] = [defender.ability, attacker.ability];
+            [attacker.originalAbility, defender.originalAbility] = [defender.originalAbility, attacker.originalAbility];
+            setMessage(ctx, '¡' + attacker.name + ' y ' + defender.name + ' intercambiaron habilidades!');
+        } else if (move.copiarHabilidad) {
+            attacker.ability = defender.ability;
+            setMessage(ctx, '¡' + attacker.name + ' copió la habilidad de ' + defender.name + '!');
+        } else if (move.sellar) {
+            defender.sealedMoves = [...attacker.moveset];
+            setMessage(ctx, '¡' + defender.name + ' no podrá usar los movimientos de ' + attacker.name + '!');
+        } else if (move.constancia) {
+            if (attacker.hp >= defender.hp) {
+                setMessage(ctx, '¡' + move.nombre + ' no tuvo efecto!');
+            } else {
+                const damage = defender.hp - attacker.hp;
+                defender.hp -= damage;
+                defender.damagedThisTurn = true;
+                setMessage(ctx, '¡' + attacker.name + ' usó ' + move.nombre + ' e igualó los PS de ' + defender.name + '!');
+                ctx.updateHPBars?.();
+            }
+        } else if (move.frioPolar) {
+            if (attacker.level < defender.level) {
+                setMessage(ctx, '¡' + move.nombre + ' falló!');
+            } else {
+                defender.hp = 0;
+                defender.damagedThisTurn = true;
+                setMessage(ctx, '¡' + attacker.name + ' usó ' + move.nombre + '! ¡' + defender.name + ' se debilitó de un golpe!');
+                ctx.updateHPBars?.();
+            }
+        } else if (move.legado) {
+            changeStat(ctx, defender, 'atk', -2, attacker);
+            changeStat(ctx, defender, 'spa', -2, attacker);
+            attacker.hp = 0;
+            setMessage(ctx, '¡' + attacker.name + ' usó ' + move.nombre + ' y se debilitó!');
+            ctx.updateHPBars?.();
+        } else if (move.bostezo) {
+            defender.yawnTurns = 2;
+            setMessage(ctx, '¡' + defender.name + ' empezará a bostezar!');
+        }
+        return;
+    }
+
+    if (move.reservaStock) {
+        if ((attacker.stock ?? 0) >= 3) {
+            setMessage(ctx, '¡' + move.nombre + ' no tuvo efecto!');
+            return;
+        }
+        attacker.stock = (attacker.stock ?? 0) + 1;
+        changeStat(ctx, attacker, 'def', 1);
+        changeStat(ctx, attacker, 'spd', 1);
+        setMessage(ctx, '¡' + attacker.name + ' guardó reservas (' + attacker.stock + ')!');
+        return;
+    }
+
+    if (move.tragarStock) {
+        if (!attacker.stock) {
+            setMessage(ctx, '¡' + move.nombre + ' no tuvo efecto!');
+            return;
+        }
+        const healing = Math.min(attacker.maxHP - attacker.hp, Math.max(1, Math.floor(attacker.maxHP * .25 * attacker.stock)));
+        attacker.hp += healing;
+        attacker.stock = 0;
+        setMessage(ctx, '¡' + attacker.name + ' recuperó ' + healing + ' PS!');
+        ctx.updateHPBars?.();
+        return;
+    }
+
+    if (move.escupirStock) {
+        if (!attacker.stock) {
+            setMessage(ctx, '¡' + move.nombre + ' no tuvo efecto!');
+            return;
+        }
+        const stored = attacker.stock;
+        attacker.stock = 0;
+        resolveMoveEffect(ctx, { ...move, poder: stored * 50 }, attacker, defender);
+        return;
+    }
+
+    if (move.deseo) {
+        attacker.pendingWish = 2;
+        setMessage(ctx, '¡' + attacker.name + ' pidió un deseo!');
+        return;
+    }
+
+    if (move.carga) {
+        attacker.charged = true;
+        changeStat(ctx, attacker, 'def', 1);
+        setMessage(ctx, '¡' + attacker.name + ' empezó a cargar electricidad!');
+        return;
+    }
+
+    if (move.reciclaje) {
+        if (attacker.itemUsed && ITEMS[attacker.item]?.category === 'berries') {
+            attacker.itemUsed = false;
+            setMessage(ctx, '¡' + attacker.name + ' recuperó su baya con ' + move.nombre + '!');
+        } else {
+            setMessage(ctx, '¡' + move.nombre + ' no tuvo efecto!');
+        }
+        return;
+    }
+
+    if (move.arraigo) {
+        attacker.ingrained = true;
+        setMessage(ctx, '¡' + attacker.name + ' echó raíces!');
+        return;
+    }
+
+    if (move.camuflaje) {
+        attacker.type = defender.type.split(' / ')[0];
+        setMessage(ctx, '¡' + attacker.name + ' cambió su tipo a ' + attacker.type + '!');
+        return;
+    }
+
     const effect = STATUS_MOVES[move.key];
     if (effect && !move.poder) {
         if (!ctx.moveHits(move, attacker, defender)) {
@@ -494,6 +650,18 @@ export function performMoveOnTarget(ctx, move, attacker, defender) {
         if (move.subeDefensa && attacker.hp > 0 && rng() * 100 < move.subeDefensa) {
             changeStat(ctx, attacker, 'def', 1);
         }
+        if (move.bajaAtaqueEspecial && defender.hp > 0 && rng() * 100 < move.bajaAtaqueEspecial) {
+            changeStat(ctx, defender, 'spa', -1, attacker);
+        }
+        if (move.bajaAtaque && defender.hp > 0 && rng() * 100 < move.bajaAtaque) {
+            changeStat(ctx, defender, 'atk', -1, attacker);
+        }
+        if (move.subeAtaqueEspecial && attacker.hp > 0 && rng() * 100 < move.subeAtaqueEspecial) {
+            changeStat(ctx, attacker, 'spa', 1);
+        }
+        if (move.subeDefensaEspecial && attacker.hp > 0 && rng() * 100 < move.subeDefensaEspecial) {
+            changeStat(ctx, attacker, 'spd', 1);
+        }
         if (move.subeAtaque && rng() * 100 < move.subeAtaque) {
             changeStat(ctx, attacker, 'atk', 1);
         }
@@ -558,9 +726,30 @@ export function applyEndOfTurnToPokemon(ctx, pokemon, messages) {
             messages.push(`${pokemon.name} caerá en ${pokemon.perishTurns} turno(s) por el Canto Mortal.`);
         }
     }
+    if (pokemon.hp > 0 && pokemon.tauntedTurns > 0) pokemon.tauntedTurns--;
+    if (pokemon.hp > 0 && pokemon.yawnTurns > 0) {
+        pokemon.yawnTurns--;
+        if (pokemon.yawnTurns === 0 && applyBattleStatus(pokemon, 'sueno', null, ctx.battleField, rng)) {
+            messages.push(`${pokemon.name} se quedó dormido por el Bostezo.`);
+        }
+    }
+    if (pokemon.hp > 0 && pokemon.pendingWish > 0) {
+        pokemon.pendingWish--;
+        if (pokemon.pendingWish === 0) {
+            const healing = Math.min(pokemon.maxHP - pokemon.hp, Math.max(1, Math.floor(pokemon.maxHP / 2)));
+            pokemon.hp += healing;
+            if (healing) messages.push(`${pokemon.name} hizo realidad su Deseo y recuperó ${healing} PS.`);
+        }
+    }
+    if (pokemon.hp > 0 && pokemon.ingrained) {
+        const healing = Math.min(pokemon.maxHP - pokemon.hp, Math.max(1, Math.floor(pokemon.maxHP / 16)));
+        pokemon.hp += healing;
+        if (healing) messages.push(`${pokemon.name} recuperó ${healing} PS por el Arraigo.`);
+    }
     pokemon.protectedThisTurn = false;
     pokemon.enduringThisTurn = false;
     pokemon.lockOn = false;
+    pokemon.damagedThisTurn = false;
     const abilityMessage = endTurnAbility(pokemon, rng);
     if (abilityMessage) messages.push(abilityMessage);
     const healing = itemEndTurn(pokemon);

@@ -2,6 +2,7 @@ import { canEquipItem } from './items.mjs';
 import { KANTO_ABILITIES } from './kanto-species.mjs';
 import { KANTO_COMPLETION_ABILITIES } from './kanto-completion.mjs';
 import { JOHTO_ABILITIES } from './johto-species.mjs';
+import { HOENN_ABILITIES } from './hoenn-species.mjs';
 
 export const STATS = [
     ['hp', 'PS'], ['atk', 'Ataque'], ['def', 'Defensa'],
@@ -24,6 +25,7 @@ export const ABILITIES = {
     ...KANTO_ABILITIES,
     ...KANTO_COMPLETION_ABILITIES,
     ...JOHTO_ABILITIES,
+    ...HOENN_ABILITIES,
     Scyther: ['Enjambre', 'Experto'], Electrode: ['Electricidad estática'],
     Marowak: ['Cabeza Roca'], Magneton: ['Robustez'], Sandslash: ['Velo arena'], Slowbro: ['Regeneración'],
     Clefable: ['Ignorante'], Chansey: ['Cura natural'], Golem: ['Robustez'],
@@ -191,7 +193,47 @@ export const ABILITY_DESCRIPTIONS = {
     'Superguía': 'Aumenta la probabilidad de golpes críticos.',
     Nerviosismo: 'Evita que el rival coma bayas.',
     'Velo Agua': 'Evita que el rival le queme.',
-    'Armadura Frágil': 'Baja su Defensa pero sube su Velocidad al recibir un ataque físico.'
+    'Armadura Frágil': 'Baja su Defensa pero sube su Velocidad al recibir un ataque físico.',
+    'Bucle Aire': 'Anula los efectos del clima.',
+    Irascible: 'Sube mucho su Ataque cuando recibe un golpe crítico.',
+    'Trampa Arena': 'Impide que el rival escape del combate.',
+    Aclimatación: 'Anula los efectos del clima.',
+    'Cambio Color': 'Cambia su tipo por el del último movimiento que le golpeó.',
+    Respondón: 'Invierte los cambios de estadísticas que le aplica el rival.',
+    'Efecto Espora': 'Puede paralizar, envenenar o dormir al rival que le toca.',
+    Predicción: 'Cambia de forma según el clima.',
+    Cosecha: 'Puede recuperar la baya que consumió.',
+    'Metal Pesado': 'Duplica su peso.',
+    Gélido: 'Recupera PS bajo la nieve.',
+    Allanamiento: 'Ignora las protecciones del rival.',
+    'Lodo Líquido': 'Cura al rival con drenaje y le daña con Absorbe Agua.',
+    'Escudo Magma': 'Evita quedarse congelado.',
+    Imán: 'Atrae los movimientos de tipo Acero del rival.',
+    'Escama Especial': 'Sube su Defensa si tiene un problema de estado.',
+    Menos: 'Sube su Ataque Especial si un aliado tiene la habilidad Plus.',
+    Normalidad: 'Sus movimientos se vuelven de tipo Normal.',
+    Hurto: 'Roba el objeto del atacante si le golpea por contacto.',
+    Antídoto: 'Se cura estando envenenado.',
+    'Energía Pura': 'Duplica su Ataque.',
+    Rivalidad: 'Sube su Ataque si el rival es del mismo sexo.',
+    'Poder Arena': 'Potencia sus movimientos de Tierra, Roca y Acero en la arena.',
+    'Sombra Trampa': 'Impide que el rival escape del combate.',
+    'Polvo Escudo': 'Evita los efectos secundarios de los movimientos rivales.',
+    Simple: 'Duplica los cambios de sus estadísticas.',
+    'Roca Sólida': 'Reduce el daño de los movimientos supereficaces.',
+    Insonorizar: 'Evita los movimientos de sonido.',
+    Rezagado: 'Siempre actúa el último.',
+    Colector: 'Absorbe los movimientos de Agua y sube su Ataque Especial.',
+    Afortunado: 'Aumenta la probabilidad de golpes críticos.',
+    Tumbos: 'Confunde al rival que le intimida y no pierde Precisión si está confuso.',
+    'Ímpetu Tóxico': 'Potencia sus ataques si está envenenado.',
+    Calco: 'Copia la habilidad del rival al entrar.',
+    Ausente: 'Solo actúa un turno de cada dos.',
+    Liviano: 'Sube su Velocidad al perder su objeto.',
+    'Humo Blanco': 'Evita que el rival le baje las estadísticas.',
+    Surcavientos: 'Se vuelve inmune a los movimientos de Viento y sube su Ataque.',
+    Superguarda: 'Solo recibe daño supereficaz.',
+    'Piel Milagro': 'Aumenta su evasión frente a los movimientos de estado.'
 };
 
 export function getBuild(pokemon) {
