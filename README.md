@@ -3,7 +3,7 @@
 Juego fan de Pokémon para un jugador en el navegador: arma tu equipo, personaliza estadísticas, naturaleza, habilidades, objeto y movimientos, y combate contra equipos generados o contra un rival configurado a mano. Funciona sin conexión una vez instalado: todos los sprites, escenarios y el audio (sintetizado en tiempo real) son locales.
 
 - **Motor:** [Phaser 4](https://phaser.io/) + [Vite 8](https://vite.dev/).
-- **Contenido actual:** 661 especies (Kanto completo, 151; Johto completo, 100; Hoenn completo, 135; Sinnoh completo, 107; Teselia completo, 156; y 12 de otras regiones), 476 movimientos y 1322 sprites locales.
+- **Contenido actual:** 689 especies (Kanto completo, 151; Johto completo, 100; Hoenn completo, 135; Sinnoh completo, 107; Teselia completo, 156; 28 formas/variaciones y 12 de otras regiones), 476 movimientos y 1378 sprites locales.
 - **Idioma:** español.
 
 ## Inicio rápido
@@ -57,6 +57,7 @@ src/
     sinnoh-moves.mjs      Movimientos nuevos de la 4.ª generación
     teselia-species.mjs   Datos de Teselia generados con scripts/prepare-region.mjs
     teselia-moves.mjs     Movimientos nuevos de la 5.ª generación
+    forms-species.mjs     Formas/variaciones (Tótem, Rotom, Deoxys, etc.)
     moves.js              MOVIMIENTOS: catálogo completo (claves en camelCase ASCII)
     status.mjs            Estados, movimientos de estado y daño residual
     abilities.mjs         Ganchos de habilidades (daño, entrada, contacto, fin de turno…)

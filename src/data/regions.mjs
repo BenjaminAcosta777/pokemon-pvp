@@ -15,5 +15,5 @@ export function regionForId(id) {
 }
 
 export function speciesInRegion(species, generation) {
-    return species.filter(pokemon => regionForId(pokemon.id)?.generation === generation);
+    return species.filter(pokemon => regionForId(pokemon.regionId ?? pokemon.id)?.generation === generation);
 }

@@ -10,11 +10,16 @@ test('las especies se distribuyen entre las nueve generaciones', () => {
     assert.equal(regionForId(908).name, 'Paldea');
     assert.equal(regionForId(0), undefined);
     assert.ok(REGIONS.every(region => speciesInRegion(POKEMON, region.generation).length > 0));
-    assert.equal(speciesInRegion(POKEMON, 1).length, 151);
-    assert.equal(speciesInRegion(POKEMON, 2).length, 100);
-    assert.equal(speciesInRegion(POKEMON, 3).length, 135);
-    assert.equal(speciesInRegion(POKEMON, 4).length, 107);
-    assert.equal(speciesInRegion(POKEMON, 5).length, 156);
+    const baseSpecies = POKEMON.filter(pokemon => pokemon.id <= 1025);
+    assert.equal(speciesInRegion(baseSpecies, 1).length, 151);
+    assert.equal(speciesInRegion(baseSpecies, 2).length, 100);
+    assert.equal(speciesInRegion(baseSpecies, 3).length, 135);
+    assert.equal(speciesInRegion(baseSpecies, 4).length, 107);
+    assert.equal(speciesInRegion(baseSpecies, 5).length, 156);
+    // Las formas (ids >10000) cuentan en la región de su especie base vía regionId.
+    assert.equal(speciesInRegion(POKEMON, 3).length, 141);
+    assert.equal(speciesInRegion(POKEMON, 4).length, 116);
+    assert.equal(speciesInRegion(POKEMON, 5).length, 168);
 });
 
 test('la trampa termina al retirarse o debilitarse quien la aplicó', () => {

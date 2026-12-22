@@ -60,7 +60,7 @@ function scoreMove(key, types, stats) {
 }
 
 async function prepareRow(row) {
-    const [id, rowName, abilityList = [], preferred = [], extra = []] = row;
+    const [id, rowName, abilityList = [], preferred = [], extra = [], regionId] = row;
     if (!Number.isInteger(id) || !rowName) throw Error('Fila inválida: ' + JSON.stringify(row));
     if (!abilityList.length) throw Error(rowName + ': indica al menos una habilidad [slug, nombre local]');
     for (const [, label] of abilityList) {
@@ -102,7 +102,7 @@ async function prepareRow(row) {
     return {
         species: {
             name: rowName, type: types.join(' / '), level: 50, color: colors[data.types[0].type.name],
-            id, stats, localSprite: true
+            id, stats, localSprite: true, ...(regionId ? { regionId } : {})
         },
         abilities: chosenAbilities,
         moves: choices,

@@ -5,6 +5,7 @@ import { JOHTO_ABILITIES } from './johto-species.mjs';
 import { HOENN_ABILITIES } from './hoenn-species.mjs';
 import { SINNOH_ABILITIES } from './sinnoh-species.mjs';
 import { TESELIA_ABILITIES } from './teselia-species.mjs';
+import { FORMAS_ABILITIES } from './forms-species.mjs';
 
 export const STATS = [
     ['hp', 'PS'], ['atk', 'Ataque'], ['def', 'Defensa'],
@@ -30,6 +31,7 @@ export const ABILITIES = {
     ...HOENN_ABILITIES,
     ...SINNOH_ABILITIES,
     ...TESELIA_ABILITIES,
+    ...FORMAS_ABILITIES,
     Scyther: ['Enjambre', 'Experto'], Electrode: ['Electricidad estática'],
     Marowak: ['Cabeza Roca'], Magneton: ['Robustez'], Sandslash: ['Velo arena'], Slowbro: ['Regeneración'],
     Clefable: ['Ignorante'], Chansey: ['Cura natural'], Golem: ['Robustez'],
@@ -264,7 +266,8 @@ export const ABILITY_DESCRIPTIONS = {
     Terravoltaje: 'Ignora las habilidades del rival.',
     Turbollama: 'Ignora las habilidades del rival.',
     Tinovictoria: 'Aumenta la precisión de todos los movimientos.',
-    'Modo Daruma': 'Cambia de forma y de estadísticas con pocos PS.'
+    'Modo Daruma': 'Cambia de forma y de estadísticas con pocos PS.',
+    'Táctica Gorilla': 'Aumenta mucho su Ataque, pero solo puede usar un movimiento.'
 };
 
 export function getBuild(pokemon) {
