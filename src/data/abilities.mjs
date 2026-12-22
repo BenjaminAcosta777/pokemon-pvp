@@ -206,6 +206,8 @@ export function resetOnSwitch(pokemon, opponent) {
     pokemon.magnetRise = 0;
     pokemon.critBlockTurns = 0;
     pokemon.aquaRing = false;
+    pokemon.smackedDown = false;
+    pokemon.echoCount = 0;
     pokemon.damagedThisTurn = false;
     pokemon.nightmare = false;
     pokemon.cursed = false;

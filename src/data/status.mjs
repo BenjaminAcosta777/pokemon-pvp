@@ -58,7 +58,14 @@ export const STATUS_MOVES = {
     palmeo: { status: 'paralisis', chance: 30 },
     lanzamugre: { status: 'veneno', chance: 30 },
     humareda: { status: 'quemadura', chance: 30 },
-    brechaNegra: { status: 'sueno', chance: 100 }
+    brechaNegra: { status: 'sueno', chance: 100 },
+    infierno: { status: 'quemadura', chance: 100 },
+    bombaIgnea: { status: 'quemadura', chance: 30 },
+    llamaAzul: { status: 'quemadura', chance: 20 },
+    llamaGelida: { status: 'quemadura', chance: 30 },
+    ataqueFulgor: { status: 'paralisis', chance: 20 },
+    rayoGelido: { status: 'paralisis', chance: 30 },
+    cantoArcaico: { status: 'sueno', chance: 10 }
 };
 
 export function canApplyStatus(pokemon, status) {

@@ -111,12 +111,33 @@ export function moveDetails(move, key) {
     if (key === 'asOculto') effects.push('Su potencia sube cuanto más PP le quede.');
     if (key === 'donNatural') effects.push('Usa el objeto del usuario: con objeto golpea más fuerte.');
     if (key === 'represionMetal') effects.push('Devuelve el doble del daño recibido este turno (aprox.).');
+    if (move.empapar) effects.push('El rival se convierte en tipo Agua.');
+    if (move.ondaSimple) effects.push('La habilidad del rival se vuelve Simple.');
+    if (move.danzaAmiga) effects.push('El rival copia la habilidad del usuario.');
+    if (move.clonatipo) effects.push('El usuario adopta el tipo del rival.');
+    if (move.sacrificio) effects.push('El usuario se debilita y daña al rival con tantos PS como le quedaban.');
+    if (move.ofrenda) effects.push('Entrega su objeto al rival si este no lleva ninguno.');
+    if (move.pulsoCura) effects.push('El objetivo recupera la mitad de sus PS máximos.');
+    if (move.isoguardia) effects.push('Iguala la Defensa y la Def. especial de ambos al promedio.');
+    if (move.isofuerza) effects.push('Iguala el Ataque y el At. especial de ambos al promedio.');
+    if (move.antiaereo) effects.push('El rival pierde su inmunidad a Tierra (cae al suelo).');
+    if (key === 'nieblaClara') effects.push('Elimina los cambios de estadísticas del rival.');
+    if (key === 'calcinacion') effects.push('Quema el objeto del rival y lo elimina.');
+    if (key === 'sincronorruido') effects.push('Solo funciona si ambos comparten un tipo.');
+    if (key === 'cargaToxica') effects.push('Duplica su potencia si el rival está envenenado.');
+    if (key === 'infortunio') effects.push('Duplica su potencia si el rival tiene un problema de estado.');
+    if (key === 'bolaVoltio') effects.push('Cuanto más rápido sea el usuario que el rival, más daño hace.');
+    if (key === 'cuerpoPesado' || key === 'golpeCalor') effects.push('Cuanto más pese el usuario que el rival, más daño hace.');
+    if (key === 'poderReserva') effects.push('Suma potencia por cada nivel positivo del usuario.');
+    if (key === 'juegoSucio') effects.push('Usa el Ataque del rival para calcular el daño.');
+    if (key === 'ecoVoz') effects.push('Su potencia crece si se usa en turnos consecutivos.');
+    if (key === 'acrobata') effects.push('Duplica su potencia si el usuario no lleva objeto.');
     if (!effects.length) effects.push(move.poder ? 'Inflige daño al objetivo.' : 'Movimiento de estado.');
     const target = move.objetivo === 'usuario' || move.healFraction || key === 'descanso' ? 'Usuario'
         : move.hazard || move.fieldEffect ? 'Campo'
         : spread.has(key) ? 'Área en dobles' : 'Objetivo';
     return { name: move.nombre, type: move.tipo, category: move.categoria === 'fisico' ? 'Físico' : move.categoria === 'especial' ? 'Especial' : 'Estado',
-        power: key === 'azote' || key === 'inversion' || key === 'escupir' || key === 'estallido' || key === 'salpicar' || key === 'giroBola' || key === 'castigo' || key === 'estrujon' || key === 'agarron' || key === 'hierbaLazo' ? 'Variable' : move.poder || '-', accuracy: move.siempreAcierta || move.precision === 0 ? '-' : move.precision + '%',
+        power: ['azote', 'inversion', 'escupir', 'estallido', 'salpicar', 'giroBola', 'castigo', 'estrujon', 'agarron', 'hierbaLazo', 'cuerpoPesado', 'golpeCalor', 'poderReserva', 'bolaVoltio'].includes(key) ? 'Variable' : move.poder || '-', accuracy: move.siempreAcierta || move.precision === 0 ? '-' : move.precision + '%',
         pp: move.pp, priority: move.prioridad > 0 ? '+' + move.prioridad : String(move.prioridad ?? 0), target,
         description: effects.join(' ') };
 }

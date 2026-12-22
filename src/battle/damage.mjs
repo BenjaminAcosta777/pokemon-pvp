@@ -36,13 +36,17 @@ export function damageValues(attacker, defender, move, getStat, { critical = fal
     const attackStat = special ? 'spa' : 'atk';
     const defenseStat = special && !move.defensaFisica ? 'spd' : 'def';
     const withoutStage = (pokemon, stat) => ({ ...pokemon, stages: { ...pokemon.stages, [stat]: 0 } });
-    const attack = getStat(defender.ability === 'Ignorante' ? withoutStage(attacker, attackStat) : attacker, attackStat, critical, false);
-    const defense = getStat(attacker.ability === 'Ignorante' ? withoutStage(defender, defenseStat) : defender, defenseStat, critical, true);
+    const attack = move.key === 'juegoSucio'
+        ? getStat(defender, 'atk', critical, false)
+        : getStat(defender.ability === 'Ignorante' ? withoutStage(attacker, attackStat) : attacker, attackStat, critical, false);
+    const ignoreBoosts = move.key === 'guardiaBaja' || move.key === 'espadaSanta';
+    const defense = getStat(attacker.ability === 'Ignorante' || ignoreBoosts ? withoutStage(defender, defenseStat) : defender, defenseStat, critical, true);
     const base = baseDamage(attacker.level, movePower(attacker, move), attack, defense);
     const stab = attacker.type.split(' / ').includes(move.tipo)
         ? (attacker.ability === 'Adaptable' ? 2 : 1.5) : 1;
-    const effectiveness = move.tipo === 'Tierra' && (defender.ability === 'Levitación' || defender.magnetRise > 0)
-        ? 0 : getTypeEffectiveness(move.tipo, defender.type.split(' / '));
+    const effTypes = defender.smackedDown ? defender.type.split(' / ').filter(type => type !== 'Volador') : defender.type.split(' / ');
+    const effectiveness = move.tipo === 'Tierra' && ((defender.ability === 'Levitación' && !defender.smackedDown) || defender.magnetRise > 0)
+        ? 0 : getTypeEffectiveness(move.tipo, effTypes);
     const variableMultiplier =
         (move.key === 'espabila' && defender.status === 'sueno' ? 2 : 1) *
         (move.key === 'salmuera' && defender.hp <= defender.maxHP / 2 ? 2 : 1) *
@@ -52,7 +56,14 @@ export function damageValues(attacker, defender, move, getStat, { critical = fal
         ((move.key === 'estrujon' || move.key === 'agarron') ? Math.max(.15, defender.hp / defender.maxHP * 2) : 1) *
         (move.key === 'castigo' ? (50 + 20 * Object.values(defender.stages ?? {}).filter(v => v > 0).reduce((a, b) => a + b, 0)) / 50 : 1) *
         (move.key === 'hierbaLazo' && defender.maxHP > 260 ? 2 : 1) *
-        (move.key === 'giroBola' ? Math.min(150, Math.max(1, Math.floor(25 * getStat(defender, 'spe', critical, true) / Math.max(1, getStat(attacker, 'spe', critical, false))))) / 60 : 1);
+        (move.key === 'giroBola' ? Math.min(150, Math.max(1, Math.floor(25 * getStat(defender, 'spe', critical, true) / Math.max(1, getStat(attacker, 'spe', critical, false))))) / 60 : 1) *
+        (move.key === 'cargaToxica' && ['veneno', 'toxico'].includes(defender.status) ? 2 : 1) *
+        (move.key === 'infortunio' && defender.status ? 2 : 1) *
+        (move.key === 'bolaVoltio' ? Math.min(150, Math.max(1, Math.floor(25 * getStat(attacker, 'spe', critical, false) / Math.max(1, getStat(defender, 'spe', critical, true))))) / 60 : 1) *
+        ((move.key === 'cuerpoPesado' || move.key === 'golpeCalor') ? Math.min(5, Math.max(1, Math.floor(attacker.maxHP / Math.max(1, defender.maxHP)))) : 1) *
+        (move.key === 'poderReserva' ? (20 + 20 * Object.values(attacker.stages ?? {}).filter(v => v > 0).reduce((a, b) => a + b, 0)) / 20 : 1) *
+        (move.key === 'acrobata' && (!attacker.item || attacker.item === 'ninguno') ? 2 : 1) *
+        (move.key === 'ecoVoz' ? 1 + (attacker.echoCount ?? 0) * .8 : 1);
     const multiplier = (attacker.ability === 'Cromolente' && effectiveness > 0 && effectiveness < 1 ? 2 : 1) *
         abilityDamage(attacker, defender, move) * itemDamage(attacker, effectiveness, move) * fieldDamage(field, attacker, defender, move) * variableMultiplier *
         (move.key === 'desarme' && hasRemovableItem(defender) ? 1.5 : 1) *

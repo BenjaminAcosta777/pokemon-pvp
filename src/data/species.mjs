@@ -3,6 +3,7 @@ import { KANTO_COMPLETION_SPECIES, KANTO_COMPLETION_LEARNSETS, KANTO_COMPLETION_
 import { JOHTO_SPECIES, JOHTO_LEARNSETS, JOHTO_INITIAL } from './johto-species.mjs';
 import { HOENN_SPECIES, HOENN_LEARNSETS, HOENN_INITIAL } from './hoenn-species.mjs';
 import { SINNOH_SPECIES, SINNOH_LEARNSETS, SINNOH_INITIAL } from './sinnoh-species.mjs';
+import { TESELIA_SPECIES, TESELIA_LEARNSETS, TESELIA_INITIAL } from './teselia-species.mjs';
 
 export const POKEMON = [
     { name: 'Scyther', type: 'Bicho / Volador', level: 50, color: 0x78a866, id: 123, stats: { hp: 70, atk: 110, def: 80, spa: 55, spd: 80, spe: 105 } },
@@ -293,6 +294,7 @@ POKEMON.push(...KANTO_COMPLETION_SPECIES);
 POKEMON.push(...JOHTO_SPECIES);
 POKEMON.push(...HOENN_SPECIES);
 POKEMON.push(...SINNOH_SPECIES);
+POKEMON.push(...TESELIA_SPECIES);
 Object.assign(APRENDIZAJE, KANTO_LEARNSETS);
 Object.assign(MOVIMIENTOS_INICIALES, KANTO_INITIAL);
 Object.assign(APRENDIZAJE, KANTO_COMPLETION_LEARNSETS);
@@ -303,6 +305,8 @@ Object.assign(APRENDIZAJE, HOENN_LEARNSETS);
 Object.assign(MOVIMIENTOS_INICIALES, HOENN_INITIAL);
 Object.assign(APRENDIZAJE, SINNOH_LEARNSETS);
 Object.assign(MOVIMIENTOS_INICIALES, SINNOH_INITIAL);
+Object.assign(APRENDIZAJE, TESELIA_LEARNSETS);
+Object.assign(MOVIMIENTOS_INICIALES, TESELIA_INITIAL);
 // Señuelo (Follow Me) solo lo aprenden especies de generaciones anteriores en este catalogo.
 APRENDIZAJE.Togetic?.push('senal');
 

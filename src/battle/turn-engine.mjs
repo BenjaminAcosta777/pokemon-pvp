@@ -170,6 +170,7 @@ export function beginMoveAction(ctx, move, attacker, pressureCount = 1) {
 
     if (!spendPP(attacker, move.key, pressureCount)) return false;
     if (ITEMS[attacker.item]?.choice && move.key !== 'esfuerzo') attacker.choiceMove = move.key;
+    attacker.echoCount = move.key === 'ecoVoz' && attacker.lastMoveKey === 'ecoVoz' ? Math.min(4, (attacker.echoCount ?? 0) + 1) : 0;
     attacker.lastMoveKey = move.key;
     (attacker.usedMoves ??= new Set()).add(move.key);
     return true;
@@ -448,7 +449,9 @@ export function performMoveOnTarget(ctx, move, attacker, defender) {
         move.sellar || move.constancia || move.frioPolar || move.legado || move.bostezo ||
         move.psicocambio || move.bilis || move.abatidoras || move.embargo || move.anticura ||
         move.conjuro || move.levitan || move.anilloAqua || move.cambiafuerza || move.cambiadefensa ||
-        move.cambiaalmas || move.trucoFuerza || move.deseoMortal) {
+        move.cambiaalmas || move.trucoFuerza || move.deseoMortal ||
+        move.empapar || move.ondaSimple || move.danzaAmiga || move.clonatipo || move.sacrificio ||
+        move.ofrenda || move.pulsoCura || move.isoguardia || move.isofuerza) {
         if (!ctx.moveHits(move, attacker, defender)) {
             setMessage(ctx, '¡' + move.nombre + ' falló!');
             return;
@@ -560,6 +563,46 @@ export function performMoveOnTarget(ctx, move, attacker, defender) {
             attacker.hp = 0;
             setMessage(ctx, '¡' + attacker.name + ' usó ' + move.nombre + ' y se debilitó!');
             ctx.updateHPBars?.();
+        } else if (move.empapar) {
+            defender.type = 'Agua';
+            setMessage(ctx, '¡' + defender.name + ' se convirtió en tipo Agua!');
+        } else if (move.ondaSimple) {
+            defender.ability = 'Simple';
+            setMessage(ctx, '¡La habilidad de ' + defender.name + ' se volvió Simple!');
+        } else if (move.danzaAmiga) {
+            defender.ability = attacker.ability;
+            setMessage(ctx, '¡' + defender.name + ' copió la habilidad de ' + attacker.name + '!');
+        } else if (move.clonatipo) {
+            attacker.type = defender.type;
+            setMessage(ctx, '¡' + attacker.name + ' adoptó el tipo de ' + defender.name + '!');
+        } else if (move.sacrificio) {
+            const damage = attacker.hp;
+            defender.hp = Math.max(0, defender.hp - damage);
+            defender.damagedThisTurn = true;
+            attacker.hp = 0;
+            setMessage(ctx, '¡' + attacker.name + ' usó ' + move.nombre + ' y se sacrificó!');
+            ctx.updateHPBars?.();
+        } else if (move.ofrenda) {
+            if (attacker.item && attacker.item !== 'ninguno' && defender.item === 'ninguno') {
+                defender.item = attacker.item;
+                attacker.item = 'ninguno';
+                defender.itemUsed = false;
+                setMessage(ctx, '¡' + attacker.name + ' le entregó su objeto a ' + defender.name + '!');
+            } else {
+                setMessage(ctx, '¡' + move.nombre + ' no tuvo efecto!');
+            }
+        } else if (move.pulsoCura) {
+            const healing = Math.min(defender.maxHP - defender.hp, Math.max(1, Math.floor(defender.maxHP / 2)));
+            defender.hp += healing;
+            setMessage(ctx, healing ? '¡' + defender.name + ' recuperó ' + healing + ' PS!' : '¡' + move.nombre + ' no tuvo efecto!');
+            ctx.updateHPBars?.();
+        } else if (move.isoguardia || move.isofuerza) {
+            for (const stat of move.isoguardia ? ['def', 'spd'] : ['atk', 'spa']) {
+                const average = Math.floor((attacker.stages[stat] + defender.stages[stat]) / 2);
+                attacker.stages[stat] = average;
+                defender.stages[stat] = average;
+            }
+            setMessage(ctx, '¡' + attacker.name + ' igualó ' + (move.isoguardia ? 'las defensas' : 'los ataques') + ' de ambos!');
         }
         return;
     }
@@ -666,6 +709,15 @@ export function performMoveOnTarget(ctx, move, attacker, defender) {
         return;
     }
 
+    if (move.key === 'sincronorruido') {
+        const attackerTypes = attacker.type.split(' / ');
+        const defenderTypes = defender.type.split(' / ');
+        if (!attackerTypes.some(type => defenderTypes.includes(type))) {
+            setMessage(ctx, '¡' + move.nombre + ' no tuvo efecto!');
+            return;
+        }
+    }
+
     const previousHP = defender.hp;
     resolveMoveEffect(ctx, move, attacker, defender);
 
@@ -692,6 +744,16 @@ export function performMoveOnTarget(ctx, move, attacker, defender) {
                 appendMessage(ctx, '¡Capa Tóxica esparció púas!');
                 ctx.syncHazardDisplay?.();
             }
+        }
+        if (move.antiaereo && defender.hp > 0) defender.smackedDown = true;
+        if (move.key === 'nieblaClara' && defender.hp > 0) {
+            for (const stat of Object.keys(defender.stages)) defender.stages[stat] = 0;
+            appendMessage(ctx, `¡Los cambios de estadísticas de ${defender.name} desaparecieron!`);
+        }
+        if (move.key === 'calcinacion' && defender.hp > 0) {
+            const burned = removeHeldItem(defender);
+            if (burned.ability) ctx.showDamageAbility?.(defender, burned, move);
+            if (burned.message) appendMessage(ctx, burned.message);
         }
         if (move.comeBaya && defender.hp > 0) {
             const eaten = consumeBerry(defender);

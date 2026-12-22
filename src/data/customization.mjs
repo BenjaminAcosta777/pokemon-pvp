@@ -4,6 +4,7 @@ import { KANTO_COMPLETION_ABILITIES } from './kanto-completion.mjs';
 import { JOHTO_ABILITIES } from './johto-species.mjs';
 import { HOENN_ABILITIES } from './hoenn-species.mjs';
 import { SINNOH_ABILITIES } from './sinnoh-species.mjs';
+import { TESELIA_ABILITIES } from './teselia-species.mjs';
 
 export const STATS = [
     ['hp', 'PS'], ['atk', 'Ataque'], ['def', 'Defensa'],
@@ -28,6 +29,7 @@ export const ABILITIES = {
     ...JOHTO_ABILITIES,
     ...HOENN_ABILITIES,
     ...SINNOH_ABILITIES,
+    ...TESELIA_ABILITIES,
     Scyther: ['Enjambre', 'Experto'], Electrode: ['Electricidad estática'],
     Marowak: ['Cabeza Roca'], Magneton: ['Robustez'], Sandslash: ['Velo arena'], Slowbro: ['Regeneración'],
     Clefable: ['Ignorante'], Chansey: ['Cura natural'], Golem: ['Robustez'],
@@ -253,7 +255,16 @@ export const ABILITY_DESCRIPTIONS = {
     Cortante: 'Potencia sus movimientos cortantes.',
     'Inicio Lento': 'Empieza con el Ataque y la Velocidad reducidos a la mitad.',
     Impasible: 'Sube su Velocidad si retrocede.',
-    Hedor: 'Puede hacer retroceder al rival con sus movimientos.'
+    Hedor: 'Puede hacer retroceder al rival con sus movimientos.',
+    Flaqueza: 'Reduce a la mitad Ataque y At. especial con pocos PS.',
+    Alerta: 'Conoce el mejor movimiento del rival.',
+    'Alma Cura': 'Puede curar el estado de un aliado en combates dobles.',
+    Ilusión: 'Entra disfrazado como el último Pokémon del equipo.',
+    Momia: 'El rival que le toca por contacto adopta la habilidad Momia.',
+    Terravoltaje: 'Ignora las habilidades del rival.',
+    Turbollama: 'Ignora las habilidades del rival.',
+    Tinovictoria: 'Aumenta la precisión de todos los movimientos.',
+    'Modo Daruma': 'Cambia de forma y de estadísticas con pocos PS.'
 };
 
 export function getBuild(pokemon) {
