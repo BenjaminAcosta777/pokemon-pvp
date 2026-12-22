@@ -651,7 +651,7 @@ export function performMoveOnTarget(ctx, move, attacker, defender) {
 
     if (move.carga) {
         attacker.charged = true;
-        changeStat(ctx, attacker, 'def', 1);
+        changeStat(ctx, attacker, 'spd', 1);
         setMessage(ctx, '¡' + attacker.name + ' empezó a cargar electricidad!');
         return;
     }

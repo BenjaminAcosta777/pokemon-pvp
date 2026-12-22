@@ -186,7 +186,7 @@ test('Deseo cura al turno siguiente, Carga potencia el siguiente Eléctrico y Bo
     const chargeCtx = makeContext(charger, target);
     performStatusAwareMove(chargeCtx, move('carga'), charger, target);
     assert.equal(charger.charged, true);
-    assert.equal(charger.stages.def, 1);
+    assert.equal(charger.stages.spd, 1);
     performStatusAwareMove(chargeCtx, move('rayo'), charger, target);
     assert.equal(charger.charged, false);
     const chargedDamage = target.maxHP - target.hp;

@@ -50,7 +50,7 @@ export const STATUS_MOVES = {
     chispa: { status: 'paralisis', chance: 30 },
     fuegoSagrado: { status: 'quemadura', chance: 50 },
     dragoaliento: { status: 'paralisis', chance: 30 },
-    colmilloVeneno: { status: 'veneno', chance: 50 },
+    colmilloVeneno: { status: 'toxico', chance: 50 },
     colaVeneno: { status: 'veneno', chance: 10 },
     placajeElectrico: { status: 'paralisis', chance: 10 },
     bote: { status: 'paralisis', chance: 30 },
