@@ -1978,7 +1978,8 @@ export const KANTO_COMPLETION_LEARNSETS = {
     "excavar",
     "bolaSombra",
     "idaVuelta",
-    "tajoUmbrio"
+    "tajoUmbrio",
+    "pagaExtra"
   ],
   "Psyduck": [
     "hidrobomba",
@@ -2536,7 +2537,8 @@ export const KANTO_COMPLETION_LEARNSETS = {
     "bombaAcida",
     "psicorrayo",
     "ondaVoltio",
-    "placaje"
+    "placaje",
+    "eructo"
   ],
   "Rhyhorn": [
     "terremoto",

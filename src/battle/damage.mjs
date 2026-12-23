@@ -42,11 +42,16 @@ export function damageValues(attacker, defender, move, getStat, { critical = fal
     const ignoreBoosts = move.key === 'guardiaBaja' || move.key === 'espadaSanta';
     const defense = getStat(attacker.ability === 'Ignorante' || ignoreBoosts ? withoutStage(defender, defenseStat) : defender, defenseStat, critical, true);
     const base = baseDamage(attacker.level, movePower(attacker, move), attack, defense);
-    const stab = attacker.type.split(' / ').includes(move.tipo)
+    const attackerTypes = attacker.type.split(' / ');
+    const stab = attackerTypes.includes(move.tipo) || (move.tipoSecundario && attackerTypes.includes(move.tipoSecundario))
         ? (attacker.ability === 'Adaptable' ? 2 : 1.5) : 1;
-    const effTypes = defender.smackedDown ? defender.type.split(' / ').filter(type => type !== 'Volador') : defender.type.split(' / ');
-    const effectiveness = move.tipo === 'Tierra' && ((defender.ability === 'Levitación' && !defender.smackedDown) || defender.magnetRise > 0)
-        ? 0 : getTypeEffectiveness(move.tipo, effTypes);
+    let effTypes = defender.smackedDown ? defender.type.split(' / ').filter(type => type !== 'Volador') : defender.type.split(' / ');
+    if (move.ignoraInmunidadTierra) effTypes = effTypes.filter(type => type !== 'Volador');
+    const groundImmune = move.tipo === 'Tierra' && !move.ignoraInmunidadTierra &&
+        ((defender.ability === 'Levitación' && !defender.smackedDown) || defender.magnetRise > 0);
+    let effectiveness = groundImmune ? 0 : getTypeEffectiveness(move.tipo, effTypes);
+    if (move.tipoSecundario) effectiveness *= getTypeEffectiveness(move.tipoSecundario, effTypes);
+    if (move.key === 'liofilizacion' && effTypes.includes('Agua')) effectiveness *= 4;
     const variableMultiplier =
         (move.key === 'espabila' && defender.status === 'sueno' ? 2 : 1) *
         (move.key === 'salmuera' && defender.hp <= defender.maxHP / 2 ? 2 : 1) *

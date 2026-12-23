@@ -105,6 +105,20 @@ export function beginMoveAction(ctx, move, attacker, pressureCount = 1) {
     if (!move || attacker.hp <= 0) return false;
     const rng = ctx.random ?? Math.random;
 
+    if (attacker.powdered && move.tipo === 'Fuego') {
+        attacker.powdered = false;
+        const damage = Math.max(1, Math.floor(attacker.maxHP / 4));
+        attacker.hp = Math.max(0, attacker.hp - damage);
+        setMessage(ctx, `¡El polvo explosivo hizo estallar el movimiento de ${attacker.name}! ${attacker.name} perdió ${damage} PS.`);
+        ctx.updateHPBars?.();
+        return false;
+    }
+
+    if (move.requiereBaya && !(attacker.itemUsed && ITEMS[attacker.item]?.category === 'berries')) {
+        setMessage(ctx, `¡${attacker.name} no puede usar ${move.nombre} sin haber comido una baya!`);
+        return false;
+    }
+
     if (attacker.flinched) {
         attacker.flinched = false;
         setMessage(ctx, '¡' + attacker.name + ' retrocedió!');
@@ -179,15 +193,30 @@ export function beginMoveAction(ctx, move, attacker, pressureCount = 1) {
 // Resuelve un movimiento contra un objetivo concreto (ya comprobado PP y estado del atacante).
 export function performMoveOnTarget(ctx, move, attacker, defender) {
     const rng = ctx.random ?? Math.random;
+    if (attacker.electrified && move.poder > 0) {
+        move = { ...move, tipo: 'Eléctrico' };
+        attacker.electrified = false;
+    }
+    if (move.cargaTurnos) {
+        if (attacker.chargingMove === move.key) {
+            attacker.chargingMove = null;
+        } else {
+            attacker.chargingMove = move.key;
+            setMessage(ctx, `¡${attacker.name} está acumulando energía!`);
+            return;
+        }
+    }
     const targetsFoe = move.poder > 0 || ['confusion', 'pesadilla', 'maldicion'].includes(move.efecto) ||
         Boolean(STATUS_MOVES[move.key]) || Boolean(move.atrapaEstado) || Boolean(move.atrapa) ||
         Boolean(move.robaObjeto) || Boolean(move.divideDolor) || Boolean(move.copiarEstadisticas) ||
         Boolean(move.provoca) || Boolean(move.atormenta) || Boolean(move.truco) || Boolean(move.intercambio) ||
         Boolean(move.copiarHabilidad) || Boolean(move.constancia) || Boolean(move.frioPolar) || Boolean(move.legado) ||
         Boolean(move.sellar) || Boolean(move.bostezo) ||
+        Boolean(move.invertirEstadisticas) || Boolean(move.anadeTipo) || Boolean(move.trampaVenenosa) ||
+        Boolean(move.polvoExplosivo) || Boolean(move.electrificar) ||
         (move.efecto === 'estadistica' && move.objetivo !== 'usuario');
     if (move.key === 'amago' && defender.protectedThisTurn) defender.protectedThisTurn = false;
-    if (defender.protectedThisTurn && targetsFoe) {
+    if (defender.protectedThisTurn && targetsFoe && !move.ignoraProteccion) {
         setMessage(ctx, '¡' + defender.name + ' se protegió!');
         return;
     }
@@ -207,6 +236,103 @@ export function performMoveOnTarget(ctx, move, attacker, defender) {
     if (move.fijarBlanco) {
         attacker.lockOn = true;
         setMessage(ctx, '¡' + attacker.name + ' fijó su blanco!');
+        return;
+    }
+
+    if (move.fertilizante) {
+        const affected = [attacker, defender].filter(p => p && p.hp > 0 && p.type.split(' / ').includes('Planta') &&
+            !p.type.split(' / ').includes('Volador') && p.ability !== 'Levitación');
+        for (const p of affected) {
+            changeStat(ctx, p, 'atk', 1);
+            changeStat(ctx, p, 'spa', 1);
+        }
+        setMessage(ctx, affected.length ? '¡El fertilizante fortaleció a los Pokémon de tipo Planta!' : `¡${move.nombre} no tuvo efecto!`);
+        return;
+    }
+
+    if (move.defensaFloral) {
+        const affected = [attacker, defender].filter(p => p && p.hp > 0 && p.type.split(' / ').includes('Planta'));
+        for (const p of affected) changeStat(ctx, p, 'def', 1);
+        setMessage(ctx, affected.length ? '¡La defensa floral protegió a los Pokémon de tipo Planta!' : `¡${move.nombre} no tuvo efecto!`);
+        return;
+    }
+
+    if (move.auraMagnetica) {
+        const affected = [attacker, defender].filter(p => p && p.hp > 0 &&
+            (p.type.split(' / ').includes('Eléctrico') || ['Más', 'Menos'].includes(p.ability)));
+        for (const p of affected) {
+            changeStat(ctx, p, 'def', 1);
+            changeStat(ctx, p, 'spd', 1);
+        }
+        setMessage(ctx, affected.length ? '¡El aura magnética fortaleció a los Pokémon eléctricos!' : `¡${move.nombre} no tuvo efecto!`);
+        return;
+    }
+
+    if (move.cerrojoFeerico) {
+        attacker.fairyLockTurns = 2;
+        defender.fairyLockTurns = 2;
+        setMessage(ctx, '¡El cerrojo feérico impide escapar durante un turno!');
+        return;
+    }
+
+    if (move.invertirEstadisticas) {
+        if (!ctx.moveHits(move, attacker, defender)) {
+            setMessage(ctx, '¡' + move.nombre + ' falló!');
+            return;
+        }
+        for (const stat of Object.keys(defender.stages ?? {})) defender.stages[stat] = -(defender.stages[stat] ?? 0);
+        setMessage(ctx, `¡${attacker.name} invirtió los cambios de estadísticas de ${defender.name}!`);
+        return;
+    }
+
+    if (move.anadeTipo) {
+        if (!ctx.moveHits(move, attacker, defender)) {
+            setMessage(ctx, '¡' + move.nombre + ' falló!');
+            return;
+        }
+        const types = defender.type.split(' / ');
+        if (types.includes(move.anadeTipo)) {
+            setMessage(ctx, `¡${move.nombre} no tuvo efecto!`);
+        } else {
+            defender.type = defender.type + ' / ' + move.anadeTipo;
+            setMessage(ctx, `¡${defender.name} adquirió el tipo ${move.anadeTipo}!`);
+        }
+        return;
+    }
+
+    if (move.trampaVenenosa) {
+        if (!ctx.moveHits(move, attacker, defender)) {
+            setMessage(ctx, '¡' + move.nombre + ' falló!');
+            return;
+        }
+        if (['veneno', 'toxico'].includes(defender.status)) {
+            changeStat(ctx, defender, 'atk', -1, attacker);
+            changeStat(ctx, defender, 'spa', -1, attacker);
+            changeStat(ctx, defender, 'spe', -1, attacker);
+            setMessage(ctx, `¡La trampa venenosa debilitó a ${defender.name}!`);
+        } else {
+            setMessage(ctx, `¡${move.nombre} no tuvo efecto!`);
+        }
+        return;
+    }
+
+    if (move.polvoExplosivo) {
+        if (!ctx.moveHits(move, attacker, defender)) {
+            setMessage(ctx, '¡' + move.nombre + ' falló!');
+            return;
+        }
+        defender.powdered = true;
+        setMessage(ctx, `¡${defender.name} quedó cubierto de polvo explosivo!`);
+        return;
+    }
+
+    if (move.electrificar) {
+        if (!ctx.moveHits(move, attacker, defender)) {
+            setMessage(ctx, '¡' + move.nombre + ' falló!');
+            return;
+        }
+        defender.electrified = true;
+        setMessage(ctx, `¡El siguiente movimiento de ${defender.name} será de tipo Eléctrico!`);
         return;
     }
 
@@ -746,6 +872,12 @@ export function performMoveOnTarget(ctx, move, attacker, defender) {
             }
         }
         if (move.antiaereo && defender.hp > 0) defender.smackedDown = true;
+        if (move.subeAlDebilitar && defender.hp <= 0 && attacker.hp > 0) {
+            for (const [stat, amount] of Object.entries(move.subeAlDebilitar)) {
+                changeStat(ctx, attacker, stat, amount);
+                appendMessage(ctx, `¡${attacker.name} subió su ${STAT_NAMES[stat] || stat} al debilitar al rival!`);
+            }
+        }
         if (move.key === 'nieblaClara' && defender.hp > 0) {
             for (const stat of Object.keys(defender.stages)) defender.stages[stat] = 0;
             appendMessage(ctx, `¡Los cambios de estadísticas de ${defender.name} desaparecieron!`);
@@ -795,6 +927,7 @@ export function performMoveOnTarget(ctx, move, attacker, defender) {
         for (const [pokemon, ability] of contactAbilities) ctx.playAbilityEffect?.(pokemon, ability);
         if (move.atrapa && defender.hp > 0 && !['Fantasma'].some(type => defender.type.split(' / ').includes(type))) {
             defender.trappedBy = attacker;
+            if (move.damageTrap) defender.trapTurns = 4 + Math.floor(rng() * 2);
         }
         if (move.selfStatChanges && attacker.hp > 0 && rng() * 100 < (move.selfStatChanges.chance ?? 100)) {
             for (const [stat, amount] of Object.entries(move.selfStatChanges.changes || {})) changeStat(ctx, attacker, stat, amount);
@@ -912,6 +1045,13 @@ export function applyEndOfTurnToPokemon(ctx, pokemon, messages) {
         pokemon.hp = Math.max(0, pokemon.hp - damage);
         messages.push(`${pokemon.name} perdió ${damage} PS por ${STATUS[pokemon.status].label.toLowerCase()}.`);
     }
+    if (pokemon.hp > 0 && pokemon.trapTurns > 0) {
+        const trapDamage = Math.max(1, Math.floor(pokemon.maxHP / 8));
+        pokemon.hp = Math.max(0, pokemon.hp - trapDamage);
+        pokemon.trapTurns--;
+        if (pokemon.trapTurns === 0) pokemon.trappedBy = null;
+        messages.push(`${pokemon.name} perdió ${trapDamage} PS por el ataque persistente.`);
+    }
     if (pokemon.hp > 0 && pokemon.nightmare && pokemon.status === 'sueno') {
         const nightmareDamage = Math.max(1, Math.floor(pokemon.maxHP / 4));
         pokemon.hp = Math.max(0, pokemon.hp - nightmareDamage);
@@ -932,6 +1072,7 @@ export function applyEndOfTurnToPokemon(ctx, pokemon, messages) {
         }
     }
     if (pokemon.hp > 0 && pokemon.tauntedTurns > 0) pokemon.tauntedTurns--;
+    if (pokemon.hp > 0 && pokemon.fairyLockTurns > 0) pokemon.fairyLockTurns--;
     if (pokemon.hp > 0 && pokemon.embargoTurns > 0) pokemon.embargoTurns--;
     if (pokemon.hp > 0 && pokemon.healBlockTurns > 0) pokemon.healBlockTurns--;
     if (pokemon.hp > 0 && pokemon.magnetRise > 0) pokemon.magnetRise--;
@@ -959,6 +1100,7 @@ export function applyEndOfTurnToPokemon(ctx, pokemon, messages) {
     pokemon.enduringThisTurn = false;
     pokemon.lockOn = false;
     pokemon.damagedThisTurn = false;
+    pokemon.powdered = false;
     const abilityMessage = endTurnAbility(pokemon, rng);
     if (abilityMessage) messages.push(abilityMessage);
     const healing = itemEndTurn(pokemon);

@@ -203,6 +203,11 @@ export function resetOnSwitch(pokemon, opponent) {
     pokemon.usedMoves = new Set();
     pokemon.embargoTurns = 0;
     pokemon.healBlockTurns = 0;
+    pokemon.powdered = false;
+    pokemon.electrified = false;
+    pokemon.chargingMove = null;
+    pokemon.fairyLockTurns = 0;
+    pokemon.trapTurns = 0;
     pokemon.magnetRise = 0;
     pokemon.critBlockTurns = 0;
     pokemon.aquaRing = false;

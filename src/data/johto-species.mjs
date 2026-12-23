@@ -2211,7 +2211,8 @@ export const JOHTO_LEARNSETS = {
     "golpeCuerpo",
     "excavar",
     "psiquico",
-    "golpeCabeza"
+    "golpeCabeza",
+    "aguijonLetal"
   ],
   "Crobat": [
     "vendaval",
@@ -2247,7 +2248,8 @@ export const JOHTO_LEARNSETS = {
     "cascada",
     "retribucion",
     "frustracion",
-    "ondaVoltio"
+    "ondaVoltio",
+    "cortinaPlasma"
   ],
   "Lanturn": [
     "electrocanon",
@@ -2265,7 +2267,8 @@ export const JOHTO_LEARNSETS = {
     "voltiocambio",
     "cascada",
     "retribucion",
-    "frustracion"
+    "frustracion",
+    "cortinaPlasma"
   ],
   "Pichu": [
     "electrocanon",
@@ -2445,7 +2448,9 @@ export const JOHTO_LEARNSETS = {
     "frustracion",
     "ondaVoltio",
     "punoDinamico",
-    "colaHierro"
+    "colaHierro",
+    "auraMagnetica",
+    "cortinaPlasma"
   ],
   "Bellossom": [
     "dulceAroma",
@@ -2643,7 +2648,8 @@ export const JOHTO_LEARNSETS = {
     "poderOculto",
     "ronquido",
     "corte",
-    "campoHierba"
+    "campoHierba",
+    "defensaFloral"
   ],
   "Yanma": [
     "zumbido",
@@ -2942,7 +2948,8 @@ export const JOHTO_LEARNSETS = {
     "escaldar",
     "triturar",
     "rayoHielo",
-    "hidropulso"
+    "hidropulso",
+    "aguijonLetal"
   ],
   "Shuckle": [
     "rocaAfilada",

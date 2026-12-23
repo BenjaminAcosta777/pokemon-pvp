@@ -82,7 +82,7 @@ export const MOVIMIENTOS = {
     balonIgneo: { nombre: 'Balón ígneo', tipo: 'Fuego', categoria: 'fisico', poder: 120, precision: 90, prioridad: 0, pp: 5 },
     trucoFloral: { nombre: 'Truco floral', tipo: 'Planta', categoria: 'fisico', poder: 70, precision: 100, prioridad: 0, pp: 10, criticoSeguro: true, siempreAcierta: true },
     desarme: { nombre: 'Desarme', tipo: 'Siniestro', categoria: 'fisico', poder: 65, precision: 100, prioridad: 0, pp: 20 },
-    carantona: { nombre: 'Carantoña', tipo: 'Hada', categoria: 'fisico', poder: 90, precision: 90, prioridad: 0, pp: 10 },
+    carantona: { nombre: 'Carantoña', tipo: 'Hada', categoria: 'fisico', poder: 90, precision: 90, prioridad: 0, pp: 10, targetStatChanges: { changes: { atk: -1 }, chance: 10 } },
     ondaCertera: { nombre: 'Onda certera', tipo: 'Lucha', categoria: 'especial', poder: 120, precision: 70, prioridad: 0, pp: 5 },
     punoTrueno: { nombre: 'Puño trueno', tipo: 'Eléctrico', categoria: 'fisico', poder: 75, precision: 100, prioridad: 0, pp: 15 },
     toxico: {
@@ -250,14 +250,15 @@ export const MOVIMIENTOS = {
     },
     brilloMagico: {
         nombre: 'Brillo mágico', tipo: 'Hada', categoria: 'especial',
-        poder: 80, precision: 100, prioridad: 0, pp: 10
+        poder: 80, precision: 100, prioridad: 0, pp: 10,
+        hitsAllFoes: true
     },
     hidropulso: {
         nombre: 'Hidropulso', tipo: 'Agua', categoria: 'especial',
         poder: 60, precision: 100, prioridad: 0, pp: 20
     },
     shurikenAgua: {
-        nombre: 'Shuriken de agua', tipo: 'Agua', categoria: 'fisico',
+        nombre: 'Shuriken de agua', tipo: 'Agua', categoria: 'especial',
         poder: 15, precision: 100, prioridad: 1, pp: 20,
         golpesRango: [2, 5]
     },

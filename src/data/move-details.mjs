@@ -132,10 +132,37 @@ export function moveDetails(move, key) {
     if (key === 'juegoSucio') effects.push('Usa el Ataque del rival para calcular el daño.');
     if (key === 'ecoVoz') effects.push('Su potencia crece si se usa en turnos consecutivos.');
     if (key === 'acrobata') effects.push('Duplica su potencia si el usuario no lleva objeto.');
+    if (move.secondaryEffect) {
+        const s = move.secondaryEffect;
+        effects.push(`Tiene un ${s.chance}% de probabilidad de ${statuses[s.status]?.[0] ?? s.status} al objetivo.`);
+    }
+    for (const [prop, label] of [['targetStatChanges', 'al objetivo'], ['selfStatChanges', 'al usuario']]) {
+        if (!move[prop]) continue;
+        for (const [stat, amount] of Object.entries(move[prop].changes ?? {})) {
+            effects.push(`Tiene un ${move[prop].chance ?? 100}% de probabilidad de ${amount > 0 ? 'subir' : 'bajar'} ${stats[stat] ?? stat} ${label} ${Math.abs(amount)} nivel(es).`);
+        }
+    }
+    if (move.tipoSecundario) effects.push(`También cuenta como tipo ${move.tipoSecundario} para STAB y eficacia.`);
+    if (move.requiereBaya) effects.push('Solo funciona si el usuario ha consumido una baya.');
+    if (move.ignoraProteccion) effects.push('Ignora Protección y movimientos similares.');
+    if (move.ignoraInmunidadTierra) effects.push('Golpea también a Pokémon de tipo Volador o con Levitación.');
+    if (move.subeAlDebilitar) effects.push('Sube las estadísticas del usuario si debilita al objetivo.');
+    if (move.anadeTipo) effects.push(`Añade el tipo ${move.anadeTipo} al objetivo.`);
+    if (move.invertirEstadisticas) effects.push('Invierte los cambios de estadísticas del objetivo.');
+    if (move.fertilizante) effects.push('Sube Ataque y At. especial de los Pokémon de tipo Planta en el campo.');
+    if (move.defensaFloral) effects.push('Sube la Defensa de los Pokémon de tipo Planta en el campo.');
+    if (move.auraMagnetica) effects.push('Sube Defensa y Def. especial de los Pokémon eléctricos o con Más/Menos.');
+    if (move.cerrojoFeerico) effects.push('Impide escapar durante un turno.');
+    if (move.trampaVenenosa) effects.push('Baja Ataque, At. especial y Velocidad de rivales envenenados.');
+    if (move.polvoExplosivo) effects.push('Si el rival usa un movimiento de Fuego, estalla y pierde PS.');
+    if (move.electrificar) effects.push('El siguiente movimiento del rival se vuelve de tipo Eléctrico.');
+    if (move.damageTrap) effects.push('El objetivo pierde PS cada turno mientras dure el ataque.');
+    if (move.cargaTurnos) effects.push('Requiere dos turnos: el primero carga y el segundo ejecuta el efecto.');
+    if (key === 'liofilizacion') effects.push('Es supereficaz contra el tipo Agua.');
     if (!effects.length) effects.push(move.poder ? 'Inflige daño al objetivo.' : 'Movimiento de estado.');
     const target = move.objetivo === 'usuario' || move.healFraction || key === 'descanso' ? 'Usuario'
         : move.hazard || move.fieldEffect ? 'Campo'
-        : spread.has(key) ? 'Área en dobles' : 'Objetivo';
+        : move.hitsAllFoes || move.hitsAllAdjacent || spread.has(key) ? 'Área en dobles' : 'Objetivo';
     return { name: move.nombre, type: move.tipo, category: move.categoria === 'fisico' ? 'Físico' : move.categoria === 'especial' ? 'Especial' : 'Estado',
         power: ['azote', 'inversion', 'escupir', 'estallido', 'salpicar', 'giroBola', 'castigo', 'estrujon', 'agarron', 'hierbaLazo', 'cuerpoPesado', 'golpeCalor', 'poderReserva', 'bolaVoltio'].includes(key) ? 'Variable' : move.poder || '-', accuracy: move.siempreAcierta || move.precision === 0 ? '-' : move.precision + '%',
         pp: move.pp, priority: move.prioridad > 0 ? '+' + move.prioridad : String(move.prioridad ?? 0), target,

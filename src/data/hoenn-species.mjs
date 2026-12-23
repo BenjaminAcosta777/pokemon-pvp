@@ -3266,7 +3266,8 @@ export const HOENN_LEARNSETS = {
     "vozarron",
     "golpeCabeza",
     "ventisca",
-    "punoDinamico"
+    "punoDinamico",
+    "estruendo"
   ],
   "Makuhita": [
     "imitacion",
@@ -3878,7 +3879,8 @@ export const HOENN_LEARNSETS = {
     "rocaAfilada",
     "colaHierro",
     "llamarada",
-    "vuelo"
+    "vuelo",
+    "estruendo"
   ],
   "Cacnea": [
     "rayoSolar",
@@ -4382,7 +4384,8 @@ export const HOENN_LEARNSETS = {
     "confusion",
     "canonResplandor",
     "bolaSombra",
-    "brilloMagico"
+    "brilloMagico",
+    "trucoDefensa"
   ],
   "Absol": [
     "fuerzaBruta",
@@ -4777,7 +4780,8 @@ export const HOENN_LEARNSETS = {
     "retribucion",
     "frustracion",
     "rayo",
-    "rayoHielo"
+    "rayoHielo",
+    "pulsoPrimigenio"
   ],
   "Groudon": [
     "terremoto",
@@ -4795,7 +4799,8 @@ export const HOENN_LEARNSETS = {
     "rocaAfilada",
     "trueno",
     "punoDinamico",
-    "colaHierro"
+    "colaHierro",
+    "filoDelAbismo"
   ],
   "Rayquaza": [
     "enfado",
@@ -4813,7 +4818,8 @@ export const HOENN_LEARNSETS = {
     "rocaAfilada",
     "trueno",
     "colaHierro",
-    "hidrobomba"
+    "hidrobomba",
+    "ascensoDraco"
   ],
   "Jirachi": [
     "premonicion",

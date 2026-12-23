@@ -3644,7 +3644,8 @@ export const TESELIA_LEARNSETS = {
     "golpeCuerpo",
     "bote",
     "ondaVoltio",
-    "alboroto"
+    "alboroto",
+    "cortinaPlasma"
   ],
   "Roggenrola": [
     "vastaGuardia",
@@ -4022,7 +4023,8 @@ export const TESELIA_LEARNSETS = {
     "venenoX",
     "idaVuelta",
     "colaHierro",
-    "terremoto"
+    "terremoto",
+    "aguijonLetal"
   ],
   "Cottonee": [
     "rizoAlgodon",
@@ -4346,7 +4348,8 @@ export const TESELIA_LEARNSETS = {
     "gigaDrenado",
     "cabezazoZen",
     "ondaVoltio",
-    "poderOculto"
+    "poderOculto",
+    "trucoDefensa"
   ],
   "Tirtouga": [
     "rocaAfilada",
@@ -4454,7 +4457,8 @@ export const TESELIA_LEARNSETS = {
     "cargaToxica",
     "bombaGermen",
     "rayo",
-    "psiquico"
+    "psiquico",
+    "eructo"
   ],
   "Zorua": [
     "pulsoNoche",
@@ -4778,7 +4782,8 @@ export const TESELIA_LEARNSETS = {
     "golpeAereo",
     "ataqueAla",
     "voltiocambio",
-    "acrobata"
+    "acrobata",
+    "cortinaPlasma"
   ],
   "Karrablast": [
     "megacuerno",
@@ -5012,7 +5017,8 @@ export const TESELIA_LEARNSETS = {
     "chispazo",
     "fachada",
     "danoSecreto",
-    "joyaDeLuz"
+    "joyaDeLuz",
+    "auraMagnetica"
   ],
   "Tynamo": [
     "chispa",
@@ -5059,7 +5065,8 @@ export const TESELIA_LEARNSETS = {
     "descarga",
     "chispazo",
     "colaHierro",
-    "colmilloRayo"
+    "colmilloRayo",
+    "cortinaPlasma"
   ],
   "Elgyem": [
     "sincronorruido",

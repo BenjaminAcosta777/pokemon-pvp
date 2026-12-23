@@ -2606,7 +2606,8 @@ export const SINNOH_LEARNSETS = {
     "fotosintesis",
     "poderOculto",
     "fachada",
-    "danoSecreto"
+    "danoSecreto",
+    "defensaFloral"
   ],
   "Shellos": [
     "asOculto",
@@ -3128,7 +3129,9 @@ export const SINNOH_LEARNSETS = {
     "acuaCola",
     "mordisco",
     "ladron",
-    "buenaBaza"
+    "buenaBaza",
+    "eructo",
+    "aguijonLetal"
   ],
   "Croagunk": [
     "abocajarro",
@@ -3290,7 +3293,8 @@ export const SINNOH_LEARNSETS = {
     "frustracion",
     "ondaVoltio",
     "chispa",
-    "bombaIman"
+    "bombaIman",
+    "auraMagnetica"
   ],
   "Lickilicky": [
     "dobleFilo",
@@ -3362,7 +3366,8 @@ export const SINNOH_LEARNSETS = {
     "colaHierro",
     "terremoto",
     "chispa",
-    "voltiocambio"
+    "voltiocambio",
+    "cortinaPlasma"
   ],
   "Magmortar": [
     "humareda",
@@ -3542,7 +3547,8 @@ export const SINNOH_LEARNSETS = {
     "tierraViva",
     "rayo",
     "terremoto",
-    "descarga"
+    "descarga",
+    "auraMagnetica"
   ],
   "Dusknoir": [
     "megapatada",

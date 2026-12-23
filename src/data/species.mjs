@@ -81,7 +81,7 @@ export const POKEMON = [
 // MOVIMIENTOS QUE PUEDE APRENDER CADA POKÉMON
 export const APRENDIZAJE = {
     Scyther: ['tijeraX', 'danzaEspada', 'idaVuelta', 'cuchillada', 'garraDragon', 'ataqueRapido', 'tajoAereo', 'psicocorte', 'redViscosa'],
-    Electrode: ['rayo', 'descarga', 'electrocanon', 'ondaTrueno', 'voltiocambio', 'trueno', 'agilidad'],
+    Electrode: ['rayo', 'descarga', 'electrocanon', 'ondaTrueno', 'voltiocambio', 'trueno', 'agilidad', 'auraMagnetica'],
     Marowak: ['terremoto', 'huesoPalo', 'rocaAfilada', 'avalancha', 'danzaEspada', 'punoFuego', 'trampaRocas', 'ataqueOseo'],
     Magneton: ['rayo', 'canonResplandor', 'bombaIman', 'voltiocambio', 'ondaTrueno', 'trueno', 'descarga'],
     Sandslash: ['terremoto', 'taladradora', 'cuchillada', 'rocaAfilada', 'danzaEspada', 'giroRapido', 'trampaRocas', 'ataqueArena'],
@@ -91,13 +91,13 @@ export const APRENDIZAJE = {
     Golem: ['terremoto', 'rocaAfilada', 'avalancha', 'trampaRocas', 'triturar', 'danzaEspada'],
     Cloyster: ['rayoHielo', 'ventisca', 'surf', 'hidrobomba', 'puas', 'giroRapido', 'cascada'],
     Exeggutor: ['rayoSolar', 'gigaDrenado', 'psiquico', 'psicocarga', 'somnifero', 'bombaLodo', 'diaSoleado'],
-    Mew: ['psiquico', 'psicocarga', 'psicocorte', 'pazMental', 'recuperacion', 'terremoto', 'lanzallamas', 'rayoHielo', 'rayo', 'trampaRocas', 'giroRapido', 'danzaEspada', 'bolaSombra', 'idaVuelta', 'fuegoFatuo'],
+    Mew: ['psiquico', 'psicocarga', 'psicocorte', 'pazMental', 'recuperacion', 'terremoto', 'lanzallamas', 'rayoHielo', 'rayo', 'trampaRocas', 'giroRapido', 'danzaEspada', 'bolaSombra', 'idaVuelta', 'fuegoFatuo', 'clemencia'],
     Nidoking: ['terremoto', 'tierraViva', 'bombaLodo', 'rayoHielo', 'lanzallamas', 'rayo', 'rocaAfilada', 'danzaEspada', 'trampaRocas'],
     Starmie: ['surf', 'hidrobomba', 'psiquico', 'psicocarga', 'rayoHielo', 'rayo', 'recuperacion', 'giroRapido', 'hidropulso'],
     Gyarados: ['cascada', 'acuaCola', 'danzaDragon', 'mordisco', 'terremoto', 'colmilloHielo', 'triturar', 'enviteIgneo'],
     Lapras: ['surf', 'hidrobomba', 'rayoHielo', 'ventisca', 'rayo', 'trueno', 'descanso'],
     Aerodactyl: ['rocaAfilada', 'avalancha', 'tajoAereo', 'vuelo', 'terremoto', 'trampaRocas', 'mordisco', 'colmilloHielo'],
-    Zapdos: ['rayo', 'trueno', 'tajoAereo', 'vuelo', 'ondaTrueno', 'voltiocambio', 'agilidad'],
+    Zapdos: ['rayo', 'trueno', 'tajoAereo', 'vuelo', 'ondaTrueno', 'voltiocambio', 'agilidad', 'auraMagnetica'],
     Ferrothorn: ['trampaRocas', 'puas', 'latigoCepa', 'tijeraX', 'terremoto'],
     Corviknight: ['despejar', 'idaVuelta', 'cabezaHierro', 'vuelo'],
     Toxapex: ['puasToxicas', 'escaldar', 'bombaLodo', 'descanso', 'toxico'],
@@ -139,7 +139,8 @@ export const APRENDIZAJE = {
     Pikachu: [
         'impactrueno', 'rayo', 'colmilloRayo', 'ataqueRapido',
         'placaje', 'golpeCuerpo', 'colaHierro', 'agilidad',
-        'grunido', 'ondaTrueno', 'placajeElectrico'
+        'grunido', 'ondaTrueno', 'placajeElectrico',
+        'manosJuntas'
     ],
     Charizard: [
         'diaSoleado',
@@ -182,7 +183,8 @@ export const APRENDIZAJE = {
         'placaje', 'ataqueRapido', 'mordisco',
         'golpeCuerpo', 'velocidadExtrema',
         'colaHierro', 'recuperacion',
-        'danzaEspada', 'agilidad', 'grunido'
+        'danzaEspada', 'agilidad', 'grunido',
+        'celebracion'
     ],
     Snorlax: [
         'golpeCuerpo', 'golpeFuerte', 'terremoto',
