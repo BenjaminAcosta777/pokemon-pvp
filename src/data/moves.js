@@ -8,6 +8,7 @@ import { HOENN_MOVES } from './hoenn-moves.mjs';
 import { SINNOH_MOVES } from './sinnoh-moves.mjs';
 import { TESELIA_MOVES } from './teselia-moves.mjs';
 import { KALOS_MOVES } from './kalos-moves.mjs';
+import { ALOLA_MOVES } from './alola-moves.mjs';
 
 export const MOVIMIENTOS = {
     ...KANTO_MOVES,
@@ -19,6 +20,7 @@ export const MOVIMIENTOS = {
     ...SINNOH_MOVES,
     ...TESELIA_MOVES,
     ...KALOS_MOVES,
+    ...ALOLA_MOVES,
     cuchillada: { nombre: 'Cuchillada', tipo: 'Normal', categoria: 'fisico', poder: 70, precision: 100, prioridad: 0, pp: 20, criticoAlto: true },
     descarga: { nombre: 'Descarga', tipo: 'Eléctrico', categoria: 'especial', poder: 80, precision: 100, prioridad: 0, pp: 15 },
     electrocanon: { nombre: 'Electrocañón', tipo: 'Eléctrico', categoria: 'especial', poder: 120, precision: 50, prioridad: 0, pp: 5 },

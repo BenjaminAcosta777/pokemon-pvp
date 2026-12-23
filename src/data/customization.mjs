@@ -6,6 +6,7 @@ import { HOENN_ABILITIES } from './hoenn-species.mjs';
 import { SINNOH_ABILITIES } from './sinnoh-species.mjs';
 import { TESELIA_ABILITIES } from './teselia-species.mjs';
 import { KALOS_ABILITIES, KALOS_ABILITY_DESCRIPTIONS } from './kalos-species.mjs';
+import { ALOLA_ABILITIES } from './alola-species.mjs';
 import { FORMAS_ABILITIES } from './forms-species.mjs';
 
 export const STATS = [
@@ -33,6 +34,7 @@ export const ABILITIES = {
     ...SINNOH_ABILITIES,
     ...TESELIA_ABILITIES,
     ...KALOS_ABILITIES,
+    ...ALOLA_ABILITIES,
     ...FORMAS_ABILITIES,
     Scyther: ['Enjambre', 'Experto'], Electrode: ['Electricidad estática'],
     Marowak: ['Cabeza Roca'], Magneton: ['Robustez'], Sandslash: ['Velo arena'], Slowbro: ['Regeneración'],
