@@ -8,6 +8,7 @@ import { TESELIA_ABILITIES } from './teselia-species.mjs';
 import { KALOS_ABILITIES, KALOS_ABILITY_DESCRIPTIONS } from './kalos-species.mjs';
 import { ALOLA_ABILITIES } from './alola-species.mjs';
 import { GALAR_ABILITIES } from './galar-species.mjs';
+import { PALDEA_ABILITIES } from './paldea-species.mjs';
 import { FORMAS_ABILITIES } from './forms-species.mjs';
 
 export const STATS = [
@@ -37,6 +38,7 @@ export const ABILITIES = {
     ...KALOS_ABILITIES,
     ...ALOLA_ABILITIES,
     ...GALAR_ABILITIES,
+    ...PALDEA_ABILITIES,
     ...FORMAS_ABILITIES,
     Scyther: ['Enjambre', 'Experto'], Electrode: ['Electricidad estática'],
     Marowak: ['Cabeza Roca'], Magneton: ['Robustez'], Sandslash: ['Velo arena'], Slowbro: ['Regeneración'],

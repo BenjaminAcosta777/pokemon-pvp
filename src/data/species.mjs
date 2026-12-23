@@ -7,6 +7,7 @@ import { TESELIA_SPECIES, TESELIA_LEARNSETS, TESELIA_INITIAL } from './teselia-s
 import { KALOS_SPECIES, KALOS_LEARNSETS, KALOS_INITIAL } from './kalos-species.mjs';
 import { ALOLA_SPECIES, ALOLA_LEARNSETS, ALOLA_INITIAL } from './alola-species.mjs';
 import { GALAR_SPECIES, GALAR_LEARNSETS, GALAR_INITIAL } from './galar-species.mjs';
+import { PALDEA_SPECIES, PALDEA_LEARNSETS, PALDEA_INITIAL } from './paldea-species.mjs';
 import { FORMAS_SPECIES, FORMAS_LEARNSETS, FORMAS_INITIAL } from './forms-species.mjs';
 
 export const POKEMON = [
@@ -314,6 +315,12 @@ const GALAR_SPECIES_FOR_CATALOG = GALAR_SPECIES.filter(p => !BASE_IDS2.has(p.id)
 const GALAR_LEARNSETS_FOR_CATALOG = Object.fromEntries(Object.entries(GALAR_LEARNSETS).filter(([name]) => !BASE_NAMES2.has(name)));
 const GALAR_INITIAL_FOR_CATALOG = Object.fromEntries(Object.entries(GALAR_INITIAL).filter(([name]) => !BASE_NAMES2.has(name)));
 POKEMON.push(...GALAR_SPECIES_FOR_CATALOG);
+const BASE_IDS3 = new Set(POKEMON.map(p => p.id));
+const BASE_NAMES3 = new Set(POKEMON.map(p => p.name));
+const PALDEA_SPECIES_FOR_CATALOG = PALDEA_SPECIES.filter(p => !BASE_IDS3.has(p.id));
+const PALDEA_LEARNSETS_FOR_CATALOG = Object.fromEntries(Object.entries(PALDEA_LEARNSETS).filter(([name]) => !BASE_NAMES3.has(name)));
+const PALDEA_INITIAL_FOR_CATALOG = Object.fromEntries(Object.entries(PALDEA_INITIAL).filter(([name]) => !BASE_NAMES3.has(name)));
+POKEMON.push(...PALDEA_SPECIES_FOR_CATALOG);
 POKEMON.push(...FORMAS_SPECIES);
 Object.assign(APRENDIZAJE, KANTO_LEARNSETS);
 Object.assign(MOVIMIENTOS_INICIALES, KANTO_INITIAL);
@@ -333,6 +340,8 @@ Object.assign(APRENDIZAJE, ALOLA_LEARNSETS_FOR_CATALOG);
 Object.assign(MOVIMIENTOS_INICIALES, ALOLA_INITIAL_FOR_CATALOG);
 Object.assign(APRENDIZAJE, GALAR_LEARNSETS_FOR_CATALOG);
 Object.assign(MOVIMIENTOS_INICIALES, GALAR_INITIAL_FOR_CATALOG);
+Object.assign(APRENDIZAJE, PALDEA_LEARNSETS_FOR_CATALOG);
+Object.assign(MOVIMIENTOS_INICIALES, PALDEA_INITIAL_FOR_CATALOG);
 Object.assign(APRENDIZAJE, FORMAS_LEARNSETS);
 Object.assign(MOVIMIENTOS_INICIALES, FORMAS_INITIAL);
 // Señuelo (Follow Me) solo lo aprenden especies de generaciones anteriores en este catalogo.

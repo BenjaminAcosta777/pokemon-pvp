@@ -1744,16 +1744,16 @@ export const ALOLA_LEARNSETS = {
     "lluevehojas",
     "hojarascaOscura",
     "gigaDrenado",
+    "patadaAerea",
     "energibola",
     "bombaGermen",
     "retribucion",
     "frustracion",
     "votoPlanta",
+    "fitofuria",
+    "cannonBaya",
     "golpeAereo",
-    "picoteo",
-    "piquete",
-    "aireAfilado",
-    "hojaMagica"
+    "picoteo"
   ],
   "Dartrix": [
     "picotazo",
@@ -1765,15 +1765,15 @@ export const ALOLA_LEARNSETS = {
     "lluevehojas",
     "hojarascaOscura",
     "gigaDrenado",
+    "patadaAerea",
     "energibola",
     "bombaGermen",
     "retribucion",
     "frustracion",
     "votoPlanta",
-    "golpeAereo",
-    "picoteo",
-    "piquete",
-    "aireAfilado"
+    "fitofuria",
+    "cannonBaya",
+    "golpeAereo"
   ],
   "Decidueye": [
     "puntadaSombria",
@@ -1811,9 +1811,9 @@ export const ALOLA_LEARNSETS = {
     "frustracion",
     "chupavidas",
     "votoFuego",
+    "asaltoBarriga",
     "mordiscoFuego",
-    "golpeCuerpo",
-    "triturar"
+    "golpeCuerpo"
   ],
   "Torracat": [
     "mordiscoFuego",
@@ -1831,9 +1831,9 @@ export const ALOLA_LEARNSETS = {
     "frustracion",
     "chupavidas",
     "votoFuego",
+    "asaltoBarriga",
     "golpeCuerpo",
-    "triturar",
-    "idaVuelta"
+    "triturar"
   ],
   "Incineroar": [
     "lariatOscuro",
@@ -1926,14 +1926,14 @@ export const ALOLA_LEARNSETS = {
     "frustracion",
     "vuelo",
     "lanzamugre",
+    "patadaAerea",
     "alboroto",
     "vozarron",
     "fachada",
     "golpeAereo",
     "picoteo",
     "piquete",
-    "ondaIgnea",
-    "acrobata"
+    "ondaIgnea"
   ],
   "Trumbeak": [
     "picoTaladro",
@@ -1944,6 +1944,7 @@ export const ALOLA_LEARNSETS = {
     "frustracion",
     "vuelo",
     "lanzamugre",
+    "patadaAerea",
     "alboroto",
     "fachada",
     "golpeAereo",
@@ -1952,8 +1953,7 @@ export const ALOLA_LEARNSETS = {
     "ondaIgnea",
     "acrobata",
     "aireAfilado",
-    "meteoros",
-    "poderOculto"
+    "meteoros"
   ],
   "Toucannon": [
     "picoTaladro",
@@ -1968,12 +1968,12 @@ export const ALOLA_LEARNSETS = {
     "vendaval",
     "vuelo",
     "lanzamugre",
+    "patadaAerea",
     "sofoco",
     "alboroto",
     "vozarron",
     "fachada",
-    "golpeAereo",
-    "picoteo"
+    "golpeAereo"
   ],
   "Yungoos": [
     "placaje",
@@ -2004,6 +2004,7 @@ export const ALOLA_LEARNSETS = {
     "gigaimpacto",
     "retribucion",
     "frustracion",
+    "asaltoBarriga",
     "punoCertero",
     "golpeCuerpo",
     "alboroto",
@@ -2012,8 +2013,7 @@ export const ALOLA_LEARNSETS = {
     "voltioCruel",
     "psicoColmillo",
     "bombaGermen",
-    "cabezaHierro",
-    "cabezazoZen"
+    "cabezaHierro"
   ],
   "Grubbin": [
     "picadura",
@@ -2028,12 +2028,12 @@ export const ALOLA_LEARNSETS = {
     "puyaNociva",
     "triturar",
     "excavar",
+    "saltoBrinco",
     "descarga",
     "chispazo",
     "fachada",
     "estoicismo",
-    "voltiocambio",
-    "mordisco"
+    "voltiocambio"
   ],
   "Charjabug": [
     "chispa",
@@ -2050,10 +2050,10 @@ export const ALOLA_LEARNSETS = {
     "picadura",
     "laserVeloz",
     "garraNociva",
+    "voltajeVirulento",
     "puyaNociva",
     "ondaVoltio",
-    "triturar",
-    "excavar"
+    "triturar"
   ],
   "Vikavolt": [
     "rayo",
@@ -2071,9 +2071,9 @@ export const ALOLA_LEARNSETS = {
     "gigaimpacto",
     "voltioCruel",
     "rayoSenal",
+    "voltajeVirulento",
     "retribucion",
-    "frustracion",
-    "ondaVoltio"
+    "frustracion"
   ],
   "Crabrawler": [
     "puyaNociva",
@@ -2090,10 +2090,10 @@ export const ALOLA_LEARNSETS = {
     "retribucion",
     "frustracion",
     "terremoto",
+    "asaltoBarriga",
     "inversion",
     "hidroariete",
-    "golpeCuerpo",
-    "cabezaHierro"
+    "golpeCuerpo"
   ],
   "Crabominable": [
     "puyaNociva",
@@ -2108,12 +2108,12 @@ export const ALOLA_LEARNSETS = {
     "gigaimpacto",
     "lanzamugre",
     "rayoHielo",
+    "planchaCorporal",
+    "giroHielo",
     "punoHielo",
     "demolicion",
-    "retribucion",
-    "frustracion",
-    "rocaAfilada",
-    "inversion"
+    "golpeHielo",
+    "retribucion"
   ],
   "Oricorio-Baile": [
     "danzaRevelacion",
@@ -2122,6 +2122,7 @@ export const ALOLA_LEARNSETS = {
     "aireAfilado",
     "vendaval",
     "vuelo",
+    "patadaAerea",
     "retribucion",
     "frustracion",
     "golpeAereo",
@@ -2132,8 +2133,7 @@ export const ALOLA_LEARNSETS = {
     "alaAcero",
     "idaVuelta",
     "poderOculto",
-    "fachada",
-    "canon"
+    "fachada"
   ],
   "Cutiefly": [
     "vientoFeerico",
@@ -2153,7 +2153,7 @@ export const ALOLA_LEARNSETS = {
     "idaVuelta",
     "psiquico",
     "vientoPlata",
-    "estoicismo"
+    "despejeDeslizante"
   ],
   "Ribombee": [
     "zumbido",
@@ -2186,14 +2186,14 @@ export const ALOLA_LEARNSETS = {
     "retribucion",
     "frustracion",
     "colaHierro",
+    "asaltoBarriga",
     "carantona",
     "tumbaRocas",
     "treparrocas",
     "escaramuza",
     "golpeCuerpo",
     "psicoColmillo",
-    "tierraViva",
-    "cabezaHierro"
+    "tierraViva"
   ],
   "Lycanroc-Midday": [
     "rocaAfilada",
@@ -2211,9 +2211,9 @@ export const ALOLA_LEARNSETS = {
     "frustracion",
     "colaHierro",
     "barrenaTelurica",
+    "asaltoBarriga",
     "carantona",
-    "tumbaRocas",
-    "treparrocas"
+    "tumbaRocas"
   ],
   "Wishiwashi-Solo": [
     "acuaJet",
@@ -2252,8 +2252,8 @@ export const ALOLA_LEARNSETS = {
     "frustracion",
     "ventisca",
     "golpeteo",
-    "salmuera",
-    "cargaToxica"
+    "chorroVeneno",
+    "salmuera"
   ],
   "Toxapex": [
     "puyaNociva",
@@ -2288,12 +2288,12 @@ export const ALOLA_LEARNSETS = {
     "retribucion",
     "frustracion",
     "magnitud",
+    "asaltoBarriga",
     "terratemblor",
     "golpeCuerpo",
     "bombaFango",
     "fuerza",
-    "cabezaHierro",
-    "avalancha"
+    "cabezaHierro"
   ],
   "Mudsdale": [
     "fuerzaEquina",
@@ -2309,11 +2309,11 @@ export const ALOLA_LEARNSETS = {
     "ondaCertera",
     "retribucion",
     "frustracion",
+    "asaltoBarriga",
     "terratemblor",
     "golpeCuerpo",
     "fuerza",
-    "cabezaHierro",
-    "avalancha"
+    "cabezaHierro"
   ],
   "Dewpider": [
     "burbuja",
@@ -2353,7 +2353,7 @@ export const ALOLA_LEARNSETS = {
     "frustracion",
     "ventisca",
     "escaldar",
-    "rayoSenal"
+    "asaltoBarriga"
   ],
   "Fomantis": [
     "hojaMagica",
@@ -2369,11 +2369,11 @@ export const ALOLA_LEARNSETS = {
     "retribucion",
     "frustracion",
     "chupavidas",
+    "fitofuria",
+    "cannonBaya",
     "garraNociva",
     "puyaNociva",
-    "tijeraX",
-    "hierbaLazo",
-    "cuchillada"
+    "tijeraX"
   ],
   "Lurantis": [
     "hojaAguda",
@@ -2392,8 +2392,8 @@ export const ALOLA_LEARNSETS = {
     "retribucion",
     "frustracion",
     "chupavidas",
-    "garraNociva",
-    "puyaNociva"
+    "fitofuria",
+    "cannonBaya"
   ],
   "Morelull": [
     "somnifero",
@@ -2449,11 +2449,11 @@ export const ALOLA_LEARNSETS = {
     "cumbreEscarlata",
     "ondaIgnea",
     "garraNociva",
+    "chorroVeneno",
     "pirotecnia",
     "cargaToxica",
     "retribucion",
-    "frustracion",
-    "chupavidas"
+    "frustracion"
   ],
   "Salazzle": [
     "lanzallamas",
@@ -2470,10 +2470,10 @@ export const ALOLA_LEARNSETS = {
     "bombaLodo",
     "gigaimpacto",
     "garraNociva",
+    "chorroVeneno",
     "puyaNociva",
     "pirotecnia",
-    "cargaToxica",
-    "retribucion"
+    "cargaToxica"
   ],
   "Stufful": [
     "golpeCuerpo",
@@ -2509,11 +2509,11 @@ export const ALOLA_LEARNSETS = {
     "retribucion",
     "frustracion",
     "machada",
+    "asaltoBarriga",
     "punoDrenaje",
     "golpeCuerpo",
     "fuerza",
-    "megapuno",
-    "demolicion"
+    "megapuno"
   ],
   "Bounsweet": [
     "hojaMagica",
@@ -2525,15 +2525,15 @@ export const ALOLA_LEARNSETS = {
     "bombaGermen",
     "retribucion",
     "frustracion",
+    "fitofuria",
+    "cannonBaya",
     "carantona",
     "escaramuza",
     "bote",
     "cabezazoZen",
     "hierbaLazo",
-    "brilloMagico",
-    "fachada",
-    "antojo",
-    "besoDrenaje"
+    "abrecaminos",
+    "brilloMagico"
   ],
   "Steenee": [
     "patadaTropical",
@@ -2546,14 +2546,14 @@ export const ALOLA_LEARNSETS = {
     "bombaGermen",
     "retribucion",
     "frustracion",
+    "fitofuria",
+    "cannonBaya",
     "carantona",
     "escaramuza",
     "bote",
     "cabezazoZen",
     "hierbaLazo",
-    "brilloMagico",
-    "fachada",
-    "desarme"
+    "abrecaminos"
   ],
   "Tsareena": [
     "patadaTropical",
@@ -2567,13 +2567,13 @@ export const ALOLA_LEARNSETS = {
     "megapatada",
     "gigaimpacto",
     "tormentaFloral",
+    "latigoPotente",
     "gigaDrenado",
     "energibola",
     "bombaGermen",
     "retribucion",
     "frustracion",
-    "carantona",
-    "escaramuza"
+    "fitofuria"
   ],
   "Comfey": [
     "brilloMagico",
@@ -2586,14 +2586,14 @@ export const ALOLA_LEARNSETS = {
     "frustracion",
     "energibola",
     "tormentaFloral",
+    "cannonBaya",
     "bombaGermen",
     "vozCautivadora",
     "toqueAncestral",
     "ciclonHojas",
     "hojaMagica",
     "meteoros",
-    "idaVuelta",
-    "poderOculto"
+    "idaVuelta"
   ],
   "Oranguru": [
     "psiquico",
@@ -2607,13 +2607,13 @@ export const ALOLA_LEARNSETS = {
     "retribucion",
     "frustracion",
     "ondaCertera",
+    "asaltoBarriga",
     "paranormal",
     "trueno",
     "psicocarga",
     "trituramenta",
-    "golpeCuerpo",
-    "megapuno",
-    "cabezazoZen"
+    "vastenergia",
+    "golpeCuerpo"
   ],
   "Passimian": [
     "abocajarro",
@@ -2633,7 +2633,7 @@ export const ALOLA_LEARNSETS = {
     "frustracion",
     "colaHierro",
     "llaveVital",
-    "puntapie"
+    "asaltoBarriga"
   ],
   "Wimpod": [
     "picadura",
@@ -2649,11 +2649,11 @@ export const ALOLA_LEARNSETS = {
     "fachada",
     "estoicismo",
     "buenaBaza",
+    "expulsarena",
     "garraMetal",
     "meteoros",
     "poderOculto",
-    "canon",
-    "ronquido"
+    "canon"
   ],
   "Golisopod": [
     "golpeteo",
@@ -2680,6 +2680,7 @@ export const ALOLA_LEARNSETS = {
     "tierraViva",
     "rocaAfilada",
     "terremoto",
+    "arenaArdiente",
     "gigaDrenado",
     "infortunio",
     "retribucion",
@@ -2692,8 +2693,7 @@ export const ALOLA_LEARNSETS = {
     "canonResplandor",
     "pulsoUmbrio",
     "joyaDeLuz",
-    "terratemblor",
-    "tinteSombrio"
+    "terratemblor"
   ],
   "Palossand": [
     "bolaSombra",
@@ -2702,6 +2702,7 @@ export const ALOLA_LEARNSETS = {
     "recuperacion",
     "terremoto",
     "gigaimpacto",
+    "arenaArdiente",
     "gigaDrenado",
     "infortunio",
     "retribucion",
@@ -2711,9 +2712,8 @@ export const ALOLA_LEARNSETS = {
     "bombaLodo",
     "psiquico",
     "vientoAciago",
-    "disparoLodo",
-    "canonResplandor",
-    "pulsoUmbrio"
+    "asaltoBarriga",
+    "disparoLodo"
   ],
   "Pyukumuku": [
     "toxico",
@@ -2747,13 +2747,13 @@ export const ALOLA_LEARNSETS = {
     "retribucion",
     "frustracion",
     "fachada",
+    "patadaAerea",
     "meteoros",
     "cabezaHierro",
     "garraDragon",
     "poderOculto",
     "canon",
-    "avalancha",
-    "idaVuelta"
+    "avalancha"
   ],
   "Silvally": [
     "multiataque",
@@ -2768,12 +2768,12 @@ export const ALOLA_LEARNSETS = {
     "retribucion",
     "frustracion",
     "enfado",
+    "arieteMetalico",
     "cometaDraco",
+    "metalaser",
     "fachada",
     "meteorobola",
-    "ondaIgnea",
-    "psicoColmillo",
-    "meteoros"
+    "ondaIgnea"
   ],
   "Minior-Red-Meteor": [
     "poderPasado",
@@ -2804,6 +2804,7 @@ export const ALOLA_LEARNSETS = {
     "gigaimpacto",
     "retribucion",
     "frustracion",
+    "asaltoBarriga",
     "fuerzaBruta",
     "lanzamugre",
     "terremoto",
@@ -2812,8 +2813,7 @@ export const ALOLA_LEARNSETS = {
     "escaramuza",
     "bombaGermen",
     "giroRapido",
-    "cabezaHierro",
-    "cabezazoZen"
+    "cabezaHierro"
   ],
   "Turtonator": [
     "lanzallamas",
@@ -2839,6 +2839,8 @@ export const ALOLA_LEARNSETS = {
     "rayo",
     "colaHierro",
     "voltiocambio",
+    "arieteMetalico",
+    "metalaser",
     "trueno",
     "ultimaBaza",
     "gigaimpacto",
@@ -2851,9 +2853,7 @@ export const ALOLA_LEARNSETS = {
     "chispazo",
     "chispa",
     "giroBola",
-    "laserVeloz",
-    "garraNociva",
-    "bote"
+    "laserVeloz"
   ],
   "Mimikyu-Disguised": [
     "danzaEspada",
@@ -2911,9 +2911,9 @@ export const ALOLA_LEARNSETS = {
     "rayoSolar",
     "alboroto",
     "cargaDragon",
+    "asaltoBarriga",
     "vendaval",
-    "fuerzaBruta",
-    "ventisca"
+    "fuerzaBruta"
   ],
   "Dhelmise": [
     "anclaje",
@@ -2923,6 +2923,7 @@ export const ALOLA_LEARNSETS = {
     "rayoSolar",
     "gigaimpacto",
     "golpeFantasma",
+    "latigoPotente",
     "gigaDrenado",
     "energibola",
     "retribucion",
@@ -2931,9 +2932,8 @@ export const ALOLA_LEARNSETS = {
     "hidrobomba",
     "bolaSombra",
     "terremoto",
-    "hidroariete",
-    "ondaToxica",
-    "infortunio"
+    "fitofuria",
+    "hidroariete"
   ],
   "Jangmo-o": [
     "garraDragon",
@@ -2949,11 +2949,11 @@ export const ALOLA_LEARNSETS = {
     "frustracion",
     "colaHierro",
     "terremoto",
+    "asaltoBarriga",
     "acuaCola",
     "colaDragon",
     "golpeCuerpo",
-    "tijeraX",
-    "cabezaHierro"
+    "patadaAerea"
   ],
   "Hakamo-o": [
     "garraDragon",
@@ -2993,7 +2993,7 @@ export const ALOLA_LEARNSETS = {
     "ganchoAlto",
     "garraDragon",
     "estruendo",
-    "pulsoDragon"
+    "planchaCorporal"
   ],
   "Tapu Koko": [
     "rayo",
@@ -3012,8 +3012,8 @@ export const ALOLA_LEARNSETS = {
     "voltiocambio",
     "vuelo",
     "laserVeloz",
-    "ondaVoltio",
-    "cabezaHierro"
+    "patadaAerea",
+    "ondaVoltio"
   ],
   "Tapu Lele": [
     "psiquico",
@@ -3087,14 +3087,16 @@ export const ALOLA_LEARNSETS = {
     "pazMental",
     "descanso",
     "psicocarga",
-    "hiperrayo"
+    "rayoConfuso"
   ],
   "Solgaleo": [
     "enviteIgneo",
     "terremoto",
     "velocidadExtrema",
     "danzaEspada",
+    "arieteMetalico",
     "premonicion",
+    "metalaser",
     "colaHierro",
     "fuerzaBruta",
     "dobleFilo",
@@ -3105,9 +3107,7 @@ export const ALOLA_LEARNSETS = {
     "cumbreEscarlata",
     "psicoColmillo",
     "cabezaHierro",
-    "ondaCertera",
-    "rayoSolar",
-    "cabezazoZen"
+    "ondaCertera"
   ],
   "Lunala": [
     "psiquico",
@@ -3123,11 +3123,11 @@ export const ALOLA_LEARNSETS = {
     "bolaSombra",
     "gigaimpacto",
     "golpeFantasma",
+    "vastenergia",
     "ondaIgnea",
     "infortunio",
     "retribucion",
-    "frustracion",
-    "psicocorte"
+    "frustracion"
   ],
   "Nihilego": [
     "ondaToxica",
@@ -3139,6 +3139,7 @@ export const ALOLA_LEARNSETS = {
     "bombaLodo",
     "joyaDeLuz",
     "garraNociva",
+    "chorroVeneno",
     "puyaNociva",
     "avalancha",
     "cargaToxica",
@@ -3146,8 +3147,7 @@ export const ALOLA_LEARNSETS = {
     "frustracion",
     "venenoX",
     "rayo",
-    "psiquico",
-    "juegoSucio"
+    "psiquico"
   ],
   "Buzzwole": [
     "puyaNociva",
@@ -3167,7 +3167,7 @@ export const ALOLA_LEARNSETS = {
     "frustracion",
     "rocaAfilada",
     "llaveVital",
-    "puntapie"
+    "asaltoBarriga"
   ],
   "Pheromosa": [
     "patadaSaltoAlta",
@@ -3185,9 +3185,9 @@ export const ALOLA_LEARNSETS = {
     "frustracion",
     "ventisca",
     "barrenaTelurica",
+    "despejeDeslizante",
     "rayoSenal",
-    "puntapie",
-    "juegoSucio"
+    "puntapie"
   ],
   "Xurkitree": [
     "rayo",
@@ -3202,17 +3202,19 @@ export const ALOLA_LEARNSETS = {
     "gigaimpacto",
     "voltiocambio",
     "laserVeloz",
+    "voltajeVirulento",
     "punoTrueno",
     "retribucion",
     "frustracion",
     "ondaVoltio",
-    "bolaVoltio",
-    "chispa"
+    "bolaVoltio"
   ],
   "Celesteela": [
     "llamarada",
     "tierraViva",
     "vuelo",
+    "metalaser",
+    "arieteMetalico",
     "rayoSolar",
     "fuerzaBruta",
     "dobleFilo",
@@ -3225,15 +3227,15 @@ export const ALOLA_LEARNSETS = {
     "garraBrutal",
     "gigaDrenado",
     "retribucion",
-    "frustracion",
-    "energibola",
-    "rocaAfilada"
+    "frustracion"
   ],
   "Kartana": [
     "hojaAguda",
     "tijeraX",
     "golpeAereo",
     "danzaEspada",
+    "arieteMetalico",
+    "metalaser",
     "ultimaBaza",
     "gigaimpacto",
     "golpeAureo",
@@ -3242,12 +3244,10 @@ export const ALOLA_LEARNSETS = {
     "retribucion",
     "frustracion",
     "espadaSanta",
+    "patadaAerea",
     "demolicion",
     "psicocorte",
-    "tajoUmbrio",
-    "desarme",
-    "tajoAereo",
-    "aireAfilado"
+    "tajoUmbrio"
   ],
   "Guzzlord": [
     "triturar",
@@ -3282,12 +3282,12 @@ export const ALOLA_LEARNSETS = {
     "enfado",
     "gigaimpacto",
     "golpeMente",
+    "vastenergia",
     "psicoColmillo",
     "ondaIgnea",
     "retribucion",
     "frustracion",
-    "psicocorte",
-    "tierraViva"
+    "psicocorte"
   ],
   "Magearna": [
     "canonResplandor",
@@ -3296,6 +3296,8 @@ export const ALOLA_LEARNSETS = {
     "bolaSombra",
     "pazMental",
     "florCanon",
+    "metalaser",
+    "arieteMetalico",
     "electrocanon",
     "ondaCertera",
     "rayoSolar",
@@ -3305,9 +3307,7 @@ export const ALOLA_LEARNSETS = {
     "ultimaBaza",
     "gigaimpacto",
     "escaramuza",
-    "cabezaHierro",
-    "besoDrenaje",
-    "disparoEspejo"
+    "cabezaHierro"
   ],
   "Marshadow": [
     "sombraVil",
@@ -3340,14 +3340,14 @@ export const ALOLA_LEARNSETS = {
     "retribucion",
     "frustracion",
     "colaHierro",
+    "chorroVeneno",
     "cargaToxica",
     "alboroto",
     "fachada",
     "rayoSenal",
     "antojo",
     "poderOculto",
-    "canon",
-    "aguijonLetal"
+    "canon"
   ],
   "Naganadel": [
     "puyaNociva",
@@ -3363,17 +3363,19 @@ export const ALOLA_LEARNSETS = {
     "llamarada",
     "gigaimpacto",
     "garraNociva",
+    "chorroVeneno",
     "garraDragon",
     "ondaIgnea",
     "cargaToxica",
-    "retribucion",
-    "frustracion"
+    "retribucion"
   ],
   "Stakataka": [
     "rocaAfilada",
     "terremoto",
     "giroRapido",
     "avalancha",
+    "arieteMetalico",
+    "metalaser",
     "fuerzaBruta",
     "dobleFilo",
     "megapatada",
@@ -3382,12 +3384,10 @@ export const ALOLA_LEARNSETS = {
     "retribucion",
     "frustracion",
     "canonResplandor",
+    "asaltoBarriga",
     "fuerzaEquina",
     "tumbaRocas",
-    "giroBola",
-    "golpeCuerpo",
-    "cabezazoZen",
-    "antiaereo"
+    "giroBola"
   ],
   "Blacephalon": [
     "bolaSombra",
@@ -3432,6 +3432,8 @@ export const ALOLA_LEARNSETS = {
   "Meltan": [
     "rayo",
     "ondaTrueno",
+    "arieteMetalico",
+    "metalaser",
     "gigaimpacto",
     "cabezaHierro",
     "canonResplandor",
@@ -3445,13 +3447,13 @@ export const ALOLA_LEARNSETS = {
     "rayoCarga",
     "descanso",
     "defensaFerrea",
-    "impactrueno",
-    "fortaleza",
-    "toxico"
+    "impactrueno"
   ],
   "Melmetal": [
     "terremoto",
     "rayo",
+    "arieteMetalico",
+    "metalaser",
     "fuerzaBruta",
     "megapatada",
     "gigaimpacto",
@@ -3460,14 +3462,12 @@ export const ALOLA_LEARNSETS = {
     "trueno",
     "punoDinamico",
     "canonResplandor",
+    "asaltoBarriga",
     "fuerzaEquina",
     "bombaIman",
     "giroBola",
     "golpeCuerpo",
-    "lariatOscuro",
-    "megapuno",
-    "rayoHielo",
-    "avalancha"
+    "lariatOscuro"
   ]
 };
 export const ALOLA_INITIAL = {
@@ -3805,7 +3805,7 @@ export const ALOLA_INITIAL = {
     "rayo",
     "colaHierro",
     "voltiocambio",
-    "trueno"
+    "arieteMetalico"
   ],
   "Mimikyu-Disguised": [
     "danzaEspada",
@@ -3883,9 +3883,7 @@ export const ALOLA_INITIAL = {
     "placaje",
     "psiquico",
     "pazMental",
-    "descanso",
-    "psicocarga",
-    "hiperrayo"
+    "descanso"
   ],
   "Solgaleo": [
     "enviteIgneo",
@@ -3927,7 +3925,7 @@ export const ALOLA_INITIAL = {
     "llamarada",
     "tierraViva",
     "vuelo",
-    "rayoSolar"
+    "metalaser"
   ],
   "Kartana": [
     "hojaAguda",
@@ -3992,13 +3990,13 @@ export const ALOLA_INITIAL = {
   "Meltan": [
     "rayo",
     "ondaTrueno",
-    "gigaimpacto",
-    "cabezaHierro"
+    "arieteMetalico",
+    "metalaser"
   ],
   "Melmetal": [
     "terremoto",
     "rayo",
-    "fuerzaBruta",
-    "megapatada"
+    "arieteMetalico",
+    "metalaser"
   ]
 };

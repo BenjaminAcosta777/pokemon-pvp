@@ -14,11 +14,11 @@ test('Alola está completa: 88 especies (722-809) presentes en el catálogo con 
   const inCatalog = POKEMON.filter(p => p.id >= 722 && p.id <= 809);
   assert.deepEqual(inCatalog.map(p => p.id).sort((a, b) => a - b), ALOLA_IDS);
 
-  // las especies nuevas de Alola (sin las que ya estaban en base)
+  // el archivo de datos puede incluir la gen completa; el catálogo filtra duplicados de base
   const expectedNew = ALOLA_IDS.filter(id => !BASE_ALOLA.has(id));
-  assert.deepEqual(ALOLA_SPECIES.map(p => p.id).sort((a, b) => a - b), expectedNew);
+  assert.deepEqual(ALOLA_SPECIES.map(p => p.id).sort((a, b) => a - b), ALOLA_IDS);
 
-  for (const p of ALOLA_SPECIES) {
+  for (const p of ALOLA_SPECIES.filter(x => !BASE_ALOLA.has(x.id))) {
     assert.equal(p.localSprite, true, `${p.name} debe usar sprite local`);
     assert.ok(Array.isArray(ALOLA_LEARNSETS[p.name]) && ALOLA_LEARNSETS[p.name].length >= 4, `learnset inválido para ${p.name}`);
     assert.ok(Array.isArray(ALOLA_INITIAL[p.name]) && ALOLA_INITIAL[p.name].length >= 1, `iniciales inválidas para ${p.name}`);

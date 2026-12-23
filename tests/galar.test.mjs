@@ -15,9 +15,9 @@ test('Galar está completa: 96 especies (810-905) presentes en el catálogo con 
   assert.deepEqual(inCatalog.map(p => p.id).sort((a, b) => a - b), GALAR_IDS);
 
   const expectedNew = GALAR_IDS.filter(id => !BASE_GALAR.has(id));
-  assert.deepEqual(GALAR_SPECIES.map(p => p.id).sort((a, b) => a - b), expectedNew);
+  assert.deepEqual(GALAR_SPECIES.map(p => p.id).sort((a, b) => a - b), GALAR_IDS);
 
-  for (const p of GALAR_SPECIES) {
+  for (const p of GALAR_SPECIES.filter(x => !BASE_GALAR.has(x.id))) {
     assert.equal(p.localSprite, true, `${p.name} debe usar sprite local`);
     assert.ok(Array.isArray(GALAR_LEARNSETS[p.name]) && GALAR_LEARNSETS[p.name].length >= 4, `learnset inválido para ${p.name}`);
     assert.ok(Array.isArray(GALAR_INITIAL[p.name]) && GALAR_INITIAL[p.name].length >= 1, `iniciales inválidas para ${p.name}`);
