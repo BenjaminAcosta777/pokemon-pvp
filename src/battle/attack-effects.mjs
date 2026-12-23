@@ -158,21 +158,25 @@ export const attackEffects = {
         if (critical) this.playCriticalEffect(x, y);
         const [color, bright] = attackStyle(type);
         const motion = attackMotion(move);
+        const power = move?.poder || 0;
+        const strong = power >= 95;
+        const signature = (this.isSignatureAttackMove?.(move)) || strong;
+        if (strong && !critical) this.cameras.main.shake(90, .0015);
         const sprite = layout?.sprite ?? (defender === this.playerPokemon ? this.battlePlayerSprite : this.battleEnemySprite);
-        if (motion !== 'projectile' && sprite?.active) {
+        if ((motion !== 'projectile' || strong) && sprite?.active) {
             const startX = sprite.x;
-            const knock = critical ? 17 : effective ? 12 : 8;
+            const knock = critical ? 17 : strong ? 14 : effective ? 12 : 8;
             this.tweens.add({ targets: sprite, x: startX + ((layout?.side === 'player' || (!layout && defender === this.playerPokemon)) ? -knock : knock),
-                duration: critical ? 75 : 95, yoyo: true, repeat: critical ? 2 : 1, ease: 'Sine.InOut',
+                duration: critical ? 75 : 95, yoyo: true, repeat: critical || strong ? 2 : 1, ease: 'Sine.InOut',
                 onComplete: () => { if (sprite.active) sprite.x = startX; } });
         }
         const g = this.addElement(this.add.graphics()).setDepth(901);
         const clock = { progress: 0 };
-        this.tweens.add({ targets: clock, progress: 1, duration: 420, ease: 'Cubic.Out',
+        this.tweens.add({ targets: clock, progress: 1, duration: strong ? 520 : 420, ease: 'Cubic.Out',
             onUpdate: () => {
                 if (!g.active) return;
                 g.clear();
-                const p = clock.progress, alpha = 1-p, radius = 10 + p*(critical ? 70 : 45);
+                const p = clock.progress, alpha = 1-p, radius = 10 + p*(critical ? 78 : strong ? 62 : 45);
                 if (motion === 'slash') {
                     slashArc(g, x, y, radius, -.7, bright, alpha);
                     slashArc(g, x, y, radius*.8, 2.4, color, alpha);
@@ -186,10 +190,11 @@ export const attackEffects = {
                     g.lineStyle(3, bright, alpha).lineBetween(x-radius, y, x+radius, y);
                     g.lineBetween(x, y-radius, x, y+radius);
                 } else g.lineStyle(3, bright, alpha).strokeCircle(x, y, radius);
-                const count = effective || critical ? 12 : 7;
+                if (strong) g.lineStyle(2, bright, alpha * .7).strokeCircle(x, y, radius * 0.55);
+                const count = effective || critical || strong ? 14 : 7;
                 for (let i = 0; i < count; i++) {
                     const a = i*Math.PI*2/count;
-                    diamond(g, x+Math.cos(a)*radius, y+Math.sin(a)*radius, 5*(1-p)+1, i%2 ? color : bright, alpha);
+                    diamond(g, x+Math.cos(a)*radius, y+Math.sin(a)*radius, (strong ? 6 : 5)*(1-p)+1, i%2 ? color : bright, alpha);
                 }
             }, onComplete: () => { if (g.active) g.destroy(); } });
     }

@@ -899,10 +899,25 @@ export function performMoveOnTarget(ctx, move, attacker, defender) {
             appendMessage(ctx, '¡Se retiraron las trampas del campo propio!');
             ctx.syncHazardDisplay?.();
         }
-        if (move.drainFraction && attacker.hp > 0) {
-            const healing = Math.min(attacker.maxHP - attacker.hp, Math.max(1, Math.floor((previousHP - defender.hp) * move.drainFraction)));
+        const drainFraction = move.drainFraction || move.drenaHp || 0;
+        if (drainFraction && attacker.hp > 0) {
+            const healing = Math.min(attacker.maxHP - attacker.hp, Math.max(1, Math.floor((previousHP - defender.hp) * drainFraction)));
             attacker.hp += healing;
             if (healing) appendMessage(ctx, '¡' + attacker.name + ' recuperó ' + healing + ' PS!');
+        }
+        if (move.rompePantalla && defender.hp > 0) {
+            const side = defender === ctx.enemyPokemon ? 'enemy' : 'player';
+            if (ctx.screens?.[side]) { ctx.screens[side].reflectTurns = 0; ctx.screens[side].lightScreenTurns = 0; ctx.screens[side].auroraVeilTurns = 0; }
+        }
+        if (defender.hp > 0 && !defender.status) {
+            const statusChance = (key, status) => (move[key] && rng() * 100 < move[key] && canInflictStatus(ctx.battleField, defender, status, attacker)) ? status : null;
+            const inflicted = statusChance('quemadura', 'quemadura') || statusChance('paraliza', 'paralisis') || statusChance('envenena', 'envenenado');
+            if (inflicted) {
+                defender.status = inflicted;
+                defender.statusTurns = 0;
+                appendMessage(ctx, '¡' + defender.name + ' sufrió un estado!');
+                ctx.playConditionEffect?.(defender, inflicted);
+            }
         }
         if (move.confusionChance && defender.hp > 0 && !fieldBlocksStatus(ctx.battleField, defender, 'confusion') && rng() * 100 < move.confusionChance && confuse(defender, rng)) {
             appendMessage(ctx, '¡' + defender.name + ' está confuso!');
