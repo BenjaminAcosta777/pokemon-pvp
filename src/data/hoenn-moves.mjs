@@ -33,7 +33,7 @@ export const HOENN_MOVES = {
     demolicion: move('Demolición', 'Lucha', 'fisico', 75, 100, 15),
     bostezo: move('Bostezo', 'Normal', 'estado', 0, 100, 10, { bostezo: true }),
     constancia: move('Constancia', 'Normal', 'fisico', 0, 100, 5, { constancia: true }),
-    estallido: move('Estallido', 'Fuego', 'especial', 150, 100, 5, { hitsAllFoes: true }),
+    estallido: move('Estallido', 'Fuego', 'especial', 150, 100, 5, { hitsAllAdjacent: true }),
     intercambio: move('Intercambio', 'Psíquico', 'estado', 0, 100, 10, { intercambio: true }),
     sellar: move('Sellar', 'Psíquico', 'estado', 0, 100, 10, { sellar: true }),
     alivio: move('Alivio', 'Normal', 'estado', 0, 100, 20, { curaEstado: true }),

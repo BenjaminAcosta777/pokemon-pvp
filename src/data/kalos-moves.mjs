@@ -11,12 +11,12 @@ export const KALOS_MOVES = {
     campoDeNiebla: move('Campo de Niebla', 'Hada', 'estado', 0, 100, 10),
     nieblaAromatica: move('Niebla Aromática', 'Hada', 'estado', 0, 100, 20, { curaEstado: true }),
     escudoReal: move('Escudo Real', 'Acero', 'estado', 0, 100, 10, { prioridad: 4, proteccion: true }),
-    cargaParabola: move('Carga Parábola', 'Eléctrico', 'especial', 65, 100, 20, { drena: true, hitsAllFoes: true }),
+    cargaParabola: move('Carga Parábola', 'Eléctrico', 'especial', 65, 100, 20, { drena: true, hitsAllAdjacent: true }),
     mofleteEstatico: move('Moflete Estático', 'Eléctrico', 'fisico', 20, 100, 20, { paraliza: 100 }),
     liofilizacion: move('Liofilización', 'Hielo', 'especial', 70, 100, 20, { efecto: 'congelacion', chance: 10 }),
     chorroDeVapor: move('Chorro de Vapor', 'Agua', 'especial', 110, 95, 5, { quema: 30 }),
     fuerzaTelurica: move('Fuerza Telúrica', 'Tierra', 'fisico', 90, 100, 10, { hitsAllFoes: true }),
     hojaMagica: move('Hoja Mágica', 'Planta', 'especial', 60, 0, 20, { siempreAcierta: true }),
-    tormentaFloral: move('Tormenta Floral', 'Planta', 'fisico', 90, 100, 15, { hitsAllFoes: true }),
+    tormentaFloral: move('Tormenta Floral', 'Planta', 'fisico', 90, 100, 15, { hitsAllAdjacent: true }),
     campoDeHierba: move('Campo de Hierba', 'Planta', 'estado', 0, 100, 10)
 };

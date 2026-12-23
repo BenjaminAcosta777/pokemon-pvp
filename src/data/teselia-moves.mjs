@@ -42,7 +42,8 @@ export const TESELIA_MOVES = {
     caidaLibre: move('Caída Libre', 'Volador', 'fisico', 60, 100, 10),
     cambioMarcha: move('Cambio de Marcha', 'Acero', 'estado', 0, 100, 10, { efecto: 'estadistica', objetivo: 'usuario', cambios: { atk: 1, def: 1, spe: 2 } }),
     llaveGiro: move('Llave Giro', 'Lucha', 'fisico', 60, 90, 10, { prioridad: -6 }),
-    calcinacion: move('Calcinación', 'Fuego', 'especial', 60, 100, 15),
+    calcinacion: move('Calcinación', 'Fuego', 'especial', 60, 100, 15, { hitsAllFoes: true }),
+
     ultimoLugar: move('Último Lugar', 'Siniestro', 'estado', 0, 100, 15, { efecto: 'estadistica', objetivo: 'rival', cambios: { spe: -1 } }),
     acrobata: move('Acróbata', 'Volador', 'fisico', 55, 100, 15),
     clonatipo: move('Clonatipo', 'Normal', 'estado', 0, 100, 15, { clonatipo: true }),
@@ -53,12 +54,15 @@ export const TESELIA_MOVES = {
     votoAgua: move('Voto Agua', 'Agua', 'especial', 80, 100, 10),
     votoFuego: move('Voto Fuego', 'Fuego', 'especial', 80, 100, 10),
     votoPlanta: move('Voto Planta', 'Planta', 'especial', 80, 100, 10),
-    estoicismo: move('Estoicismo', 'Bicho', 'especial', 50, 100, 20, { bajaAtaqueEspecial: 100 }),
-    terratemblor: move('Terratemblor', 'Tierra', 'fisico', 60, 100, 20, { bajaVelocidad: 100 }),
+    estoicismo: move('Estoicismo', 'Bicho', 'especial', 50, 100, 20, { bajaAtaqueEspecial: 100, hitsAllFoes: true }),
+
+    terratemblor: move('Terratemblor', 'Tierra', 'fisico', 60, 100, 20, { bajaVelocidad: 100, hitsAllAdjacent: true }),
+
     vahoGelido: move('Vaho Gélido', 'Hielo', 'especial', 60, 90, 10, { criticoSeguro: true }),
     colaDragon: move('Cola Dragón', 'Dragón', 'fisico', 60, 90, 10, { prioridad: -6 }),
     avivar: move('Avivar', 'Normal', 'estado', 0, 100, 30, { efecto: 'estadistica', objetivo: 'usuario', cambios: { atk: 1, spa: 1 } }),
-    electrotela: move('Electrotela', 'Eléctrico', 'especial', 55, 95, 15, { bajaVelocidad: 100 }),
+    electrotela: move('Electrotela', 'Eléctrico', 'especial', 55, 95, 15, { bajaVelocidad: 100, hitsAllFoes: true }),
+
     voltioCruel: move('Voltio Cruel', 'Eléctrico', 'fisico', 90, 100, 15, { recoilFraction: .25 }),
     golpeBis: move('Golpe Bis', 'Dragón', 'fisico', 40, 90, 15, { golpes: 2 }),
     arrumaco: move('Arrumaco', 'Psíquico', 'fisico', 60, 100, 25, { retroceso: 30 }),
@@ -74,15 +78,18 @@ export const TESELIA_MOVES = {
     ruedaDoble: move('Rueda Doble', 'Acero', 'fisico', 50, 85, 15, { golpes: 2 }),
     bombaIgnea: move('Bomba Ígnea', 'Fuego', 'especial', 100, 100, 5),
     tecnoShock: move('Tecno Shock', 'Normal', 'especial', 120, 100, 5),
-    cantoArcaico: move('Canto Arcaico', 'Normal', 'especial', 75, 100, 10),
+    cantoArcaico: move('Canto Arcaico', 'Normal', 'especial', 75, 100, 10, { hitsAllFoes: true }),
+
     sableMistco: move('Sable Místico', 'Lucha', 'especial', 85, 100, 10, { defensaFisica: true }),
-    mundoGelido: move('Mundo Gélido', 'Hielo', 'especial', 65, 95, 10, { bajaVelocidad: 100 }),
+    mundoGelido: move('Mundo Gélido', 'Hielo', 'especial', 65, 95, 10, { bajaVelocidad: 100, hitsAllFoes: true }),
+
             ataqueFulgor: move('Ataque Fulgor', 'Eléctrico', 'fisico', 130, 85, 5),
             llamaAzul: move('Llama Azul', 'Fuego', 'especial', 130, 85, 5),
     danzaLlama: move('Danza Llama', 'Fuego', 'especial', 80, 100, 10, { subeAtaqueEspecial: 50 }),
             rayoGelido: move('Rayo Gélido', 'Hielo', 'fisico', 140, 90, 5),
             llamaGelida: move('Llama Gélida', 'Hielo', 'especial', 140, 90, 5),
-    alarido: move('Alarido', 'Siniestro', 'especial', 55, 95, 15, { bajaAtaqueEspecial: 100 }),
+    alarido: move('Alarido', 'Siniestro', 'especial', 55, 95, 15, { bajaAtaqueEspecial: 100, hitsAllFoes: true }),
+
     chuzos: move('Chuzos', 'Hielo', 'fisico', 85, 90, 10, { retroceso: 30 }),
     vFuego: move('V de Fuego', 'Fuego', 'fisico', 180, 95, 5, { cambiosPropios: { def: -1, spd: -1, spe: -1 } }),
     llamaFusion: move('Llama Fusión', 'Fuego', 'especial', 100, 100, 5),

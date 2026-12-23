@@ -57,7 +57,7 @@ export const SINNOH_MOVES = {
     treparrocas: move('Treparrocas', 'Normal', 'fisico', 90, 85, 20, { confusionChance: 20 }),
     espacioRaro: move('Espacio Raro', 'Psíquico', 'estado', 0, 100, 5, { prioridad: -7 }),
     cometaDraco: move('Cometa Draco', 'Dragón', 'especial', 130, 90, 5, { cambiosPropios: { spa: -2 } }),
-    humareda: move('Humareda', 'Fuego', 'especial', 80, 100, 15, { hitsAllFoes: true, secondaryEffect: { status: 'quemadura', chance: 30 } }),
+    humareda: move('Humareda', 'Fuego', 'especial', 80, 100, 15, { hitsAllAdjacent: true, secondaryEffect: { status: 'quemadura', chance: 30 } }),
     lluevehojas: move('Lluevehojas', 'Planta', 'especial', 130, 90, 5, { cambiosPropios: { spa: -2 } }),
     romperrocas: move('Romperrocas', 'Roca', 'fisico', 150, 90, 5, { recarga: true }),
     lanzamugre: move('Lanzamugre', 'Veneno', 'fisico', 120, 80, 5, { secondaryEffect: { status: 'veneno', chance: 30 } }),

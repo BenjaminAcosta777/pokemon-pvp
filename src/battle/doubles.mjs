@@ -10,7 +10,7 @@ import { calculateModifiedStat } from './stat-calc.mjs';
 import { beginMoveAction, performMoveOnTarget, applyEndOfTurnToPokemon } from './turn-engine.mjs';
 
 const SPREAD = new Set(['terremoto', 'surf', 'avalancha', 'ventisca', 'chispazo', 'aireAfilado', 'ondaIgnea', 'ondaToxica', 'meteoros', 'vientoHielo', 'disparoDemora', 'burbuja']);
-const ALL_ADJACENT = new Set(['terremoto', 'surf', 'ondaToxica']);
+const ALL_ADJACENT = new Set(['terremoto', 'surf', 'ondaToxica', 'chispazo', 'estallido']);
 const SELF_MOVES = new Set(['proteccion', 'aguante', 'fijarBlanco', 'curaEstado', 'descanso', 'recuperacion']);
 
 export function doubleTargetMode(move, attacker = null) {
@@ -19,7 +19,8 @@ export function doubleTargetMode(move, attacker = null) {
     if (move.pivot && !move.poder) return 'self';
     if (move.efecto === 'maldicion' && !attacker?.type?.split(' / ').includes('Fantasma')) return 'self';
     if (move.fieldEffect || move.hazard || move.removeHazards === 'both') return 'field';
-    if (SPREAD.has(move.key)) return ALL_ADJACENT.has(move.key) ? 'adjacent' : 'spread';
+    if (move.hitsAllAdjacent || ALL_ADJACENT.has(move.key)) return 'adjacent';
+    if (move.hitsAllFoes || SPREAD.has(move.key)) return 'spread';
     return 'foe';
 }
 export const otherTeam = side => side === 'player' ? 'enemy' : 'player';

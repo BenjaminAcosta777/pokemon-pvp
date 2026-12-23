@@ -218,3 +218,35 @@ test('dobles aplica trampas, objetos, confusión bloqueada y estados de fin de t
     assert.ok(messages.some(m => m.includes('maldición')));
     assert.ok(messages.some(m => m.includes('Canto Mortal')));
 });
+
+test('dobles respeta si un área golpea solo a los rivales o también al aliado', () => {
+    assert.equal(doubleTargetMode(move('mundoGelido')), 'spread');
+    assert.equal(doubleTargetMode(move('terratemblor')), 'adjacent');
+    assert.equal(doubleTargetMode(move('humareda')), 'adjacent');
+    assert.equal(doubleTargetMode(move('cargaParabola')), 'adjacent');
+    assert.equal(doubleTargetMode(move('tormentaFloral')), 'adjacent');
+    assert.equal(doubleTargetMode(move('estallido')), 'adjacent');
+    assert.equal(doubleTargetMode(move('chispazo')), 'adjacent');
+    assert.equal(doubleTargetMode(move('alarido')), 'spread');
+    assert.equal(doubleTargetMode(move('calcinacion')), 'spread');
+
+    const s = createDoubles([
+        customMon('Kyurem', { pp: { mundoGelido: 10, terratemblor: 20 }, ability: 'Presión' }),
+        customMon('Aliado')
+    ], [customMon('X'), customMon('Y')]);
+    resolveDoubleAction(s, { side: 'player', slot: 0, actorIndex: 0, move: move('mundoGelido') }, fixed);
+    assert.equal(activeAt(s, 'player', 1).hp, 200);
+    assert.ok(activeAt(s, 'enemy', 0).hp < 200);
+    assert.ok(activeAt(s, 'enemy', 1).hp < 200);
+    assert.equal(activeAt(s, 'enemy', 0).stages.spe, -1);
+    assert.equal(activeAt(s, 'enemy', 1).stages.spe, -1);
+
+    const s2 = createDoubles([
+        customMon('Topo', { pp: { terratemblor: 20 } }),
+        customMon('Aliado')
+    ], [customMon('X'), customMon('Y')]);
+    resolveDoubleAction(s2, { side: 'player', slot: 0, actorIndex: 0, move: move('terratemblor') }, fixed);
+    assert.ok(activeAt(s2, 'player', 1).hp < 200);
+    assert.ok(activeAt(s2, 'enemy', 0).hp < 200);
+    assert.ok(activeAt(s2, 'enemy', 1).hp < 200);
+});
