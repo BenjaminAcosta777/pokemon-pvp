@@ -27,6 +27,7 @@ import { performStatusAwareMove, applyEndOfTurnEffects } from './battle/turn-eng
 import { animateHealth } from './battle/health-display.mjs';
 import { isTrapped } from './battle/trap.mjs';
 import { canPlayerMegaEvolve, canMegaEvolve, megaEvolve } from './battle/mega.mjs';
+import { MEGA_EVOLUTIONS } from './data/mega.mjs';
 
 import Phaser from 'phaser';
 import './style.css';
@@ -71,6 +72,10 @@ class MainScene extends withBattleAI(withBattleStats(Phaser.Scene)) {
         POKEMON.forEach(pokemon => {
             this.load.image(pokemon.name, 'sprites/pokemon/' + pokemon.id + '.png');
             this.load.image(pokemon.name + '_back', 'sprites/pokemon/' + pokemon.id + '_back.png');
+        });
+        Object.values(MEGA_EVOLUTIONS).forEach(mega => {
+            this.load.image(`mega-${mega.spriteId}`, `sprites/pokemon/mega-${mega.spriteId}.png`);
+            this.load.image(`mega-${mega.spriteId}_back`, `sprites/pokemon/mega-${mega.spriteId}_back.png`);
         });
 
         // PORTADA
@@ -1206,11 +1211,13 @@ class MainScene extends withBattleAI(withBattleStats(Phaser.Scene)) {
         if (!megaEvolve(pokemon)) return false;
         pokemon.name = pokemon.displayName || pokemon.megaName || pokemon.name;
         const sprite = side === 'player' ? this.battlePlayerSprite : this.battleEnemySprite;
-        const key = pokemon.spriteKey || pokemon.name;
+        const baseKey = pokemon.spriteKey || pokemon.name;
+        const key = side === 'player' ? `${baseKey}_back` : baseKey;
         if (sprite?.active && this.textures.exists(key)) {
             sprite.setTexture(key);
+        } else if (sprite?.active && this.textures.exists(baseKey)) {
+            sprite.setTexture(baseKey);
         }
-        // update HUD labels if present
         if (side === 'player' && this.playerNameText?.active) this.playerNameText.setText(displayName(pokemon));
         if (side === 'enemy' && this.enemyNameText?.active) this.enemyNameText.setText(pokemon.name);
         this.updateHPBars?.();
