@@ -6,6 +6,7 @@ import { SINNOH_SPECIES, SINNOH_LEARNSETS, SINNOH_INITIAL } from './sinnoh-speci
 import { TESELIA_SPECIES, TESELIA_LEARNSETS, TESELIA_INITIAL } from './teselia-species.mjs';
 import { KALOS_SPECIES, KALOS_LEARNSETS, KALOS_INITIAL } from './kalos-species.mjs';
 import { ALOLA_SPECIES, ALOLA_LEARNSETS, ALOLA_INITIAL } from './alola-species.mjs';
+import { GALAR_SPECIES, GALAR_LEARNSETS, GALAR_INITIAL } from './galar-species.mjs';
 import { FORMAS_SPECIES, FORMAS_LEARNSETS, FORMAS_INITIAL } from './forms-species.mjs';
 
 export const POKEMON = [
@@ -307,6 +308,12 @@ POKEMON.push(...SINNOH_SPECIES);
 POKEMON.push(...TESELIA_SPECIES);
 POKEMON.push(...KALOS_SPECIES);
 POKEMON.push(...ALOLA_SPECIES_FOR_CATALOG);
+const BASE_IDS2 = new Set(POKEMON.map(p => p.id));
+const BASE_NAMES2 = new Set(POKEMON.map(p => p.name));
+const GALAR_SPECIES_FOR_CATALOG = GALAR_SPECIES.filter(p => !BASE_IDS2.has(p.id));
+const GALAR_LEARNSETS_FOR_CATALOG = Object.fromEntries(Object.entries(GALAR_LEARNSETS).filter(([name]) => !BASE_NAMES2.has(name)));
+const GALAR_INITIAL_FOR_CATALOG = Object.fromEntries(Object.entries(GALAR_INITIAL).filter(([name]) => !BASE_NAMES2.has(name)));
+POKEMON.push(...GALAR_SPECIES_FOR_CATALOG);
 POKEMON.push(...FORMAS_SPECIES);
 Object.assign(APRENDIZAJE, KANTO_LEARNSETS);
 Object.assign(MOVIMIENTOS_INICIALES, KANTO_INITIAL);
@@ -324,6 +331,8 @@ Object.assign(MOVIMIENTOS_INICIALES, TESELIA_INITIAL);
 Object.assign(MOVIMIENTOS_INICIALES, KALOS_INITIAL);
 Object.assign(APRENDIZAJE, ALOLA_LEARNSETS_FOR_CATALOG);
 Object.assign(MOVIMIENTOS_INICIALES, ALOLA_INITIAL_FOR_CATALOG);
+Object.assign(APRENDIZAJE, GALAR_LEARNSETS_FOR_CATALOG);
+Object.assign(MOVIMIENTOS_INICIALES, GALAR_INITIAL_FOR_CATALOG);
 Object.assign(APRENDIZAJE, FORMAS_LEARNSETS);
 Object.assign(MOVIMIENTOS_INICIALES, FORMAS_INITIAL);
 // Señuelo (Follow Me) solo lo aprenden especies de generaciones anteriores en este catalogo.
