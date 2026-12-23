@@ -1058,7 +1058,7 @@ export const GALAR_SPECIES = [
   },
   {
     "id": 876,
-    "name": "Indeedee-Male",
+    "name": "Indeedee Macho",
     "type": "Psíquico / Normal",
     "level": 50,
     "color": 13806163,
@@ -1251,7 +1251,7 @@ export const GALAR_SPECIES = [
   {
     "id": 888,
     "name": "Zacian",
-    "type": "Hada",
+    "type": "Hada / Acero",
     "level": 50,
     "color": 15115708,
     "stats": {
@@ -1267,7 +1267,7 @@ export const GALAR_SPECIES = [
   {
     "id": 889,
     "name": "Zamazenta",
-    "type": "Lucha",
+    "type": "Lucha / Acero",
     "level": 50,
     "color": 8560302,
     "stats": {
@@ -1783,7 +1783,7 @@ export const GALAR_ABILITIES = {
   "Eiscue-Ice": [
     "Fuerza Mental"
   ],
-  "Indeedee-Male": [
+  "Indeedee Macho": [
     "Fuerza Mental",
     "Sincronía"
   ],
@@ -3188,7 +3188,7 @@ export const GALAR_LEARNSETS = {
     "surf",
     "cabezazoZen"
   ],
-  "Indeedee-Male": [
+  "Indeedee Macho": [
     "psiquico",
     "fuerzaLunar",
     "ondaCertera",
@@ -4186,7 +4186,7 @@ export const GALAR_INITIAL = {
     "dobleFilo",
     "gigaimpacto"
   ],
-  "Indeedee-Male": [
+  "Indeedee Macho": [
     "psiquico",
     "fuerzaLunar",
     "ondaCertera",

@@ -171,8 +171,8 @@ export const customizationUI = {
         const build = getBuild(pokemon);
         this.buildPanel('OBJETO · ' + pokemon.name.toUpperCase());
         const category = this.itemCategory ?? 'all';
-        for (const [key, label, x] of [['all', 'TODOS', 210], ['berries', 'BAYAS', 500], ['objects', 'OBJETOS', 790]]) {
-            this.buildButton(x, 96, 250, 36, label, () => {
+        for (const [key, label, x] of [['all', 'TODOS', 140], ['berries', 'BAYAS', 380], ['objects', 'OBJETOS', 620], ['mega', 'MEGAPIEDRAS', 860]]) {
+            this.buildButton(x, 96, 200, 36, label, () => {
                 this.itemCategory = key;
                 this.itemPage = 0;
                 this.showItemEditor();

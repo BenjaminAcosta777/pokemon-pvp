@@ -1213,10 +1213,15 @@ class MainScene extends withBattleAI(withBattleStats(Phaser.Scene)) {
         const sprite = side === 'player' ? this.battlePlayerSprite : this.battleEnemySprite;
         const baseKey = pokemon.spriteKey || pokemon.name;
         const key = side === 'player' ? `${baseKey}_back` : baseKey;
-        if (sprite?.active && this.textures.exists(key)) {
-            sprite.setTexture(key);
-        } else if (sprite?.active && this.textures.exists(baseKey)) {
-            sprite.setTexture(baseKey);
+        if (sprite?.active) {
+            this.tweens.add({ targets: sprite, alpha: 0.2, duration: 120, yoyo: true, repeat: 2, onComplete: () => {
+                if (!sprite.active) return;
+                sprite.setAlpha(1);
+                if (this.textures.exists(key)) sprite.setTexture(key);
+                else if (this.textures.exists(baseKey)) sprite.setTexture(baseKey);
+                sprite.setScale(sprite.scaleX * 1.08, sprite.scaleY * 1.08);
+                this.tweens.add({ targets: sprite, scaleX: sprite.scaleX / 1.08, scaleY: sprite.scaleY / 1.08, duration: 220, ease: 'Back.Out' });
+            } });
         }
         if (side === 'player' && this.playerNameText?.active) this.playerNameText.setText(displayName(pokemon));
         if (side === 'enemy' && this.enemyNameText?.active) this.enemyNameText.setText(pokemon.name);
