@@ -26,6 +26,7 @@ import { moveHits } from './battle/accuracy.mjs';
 import { performStatusAwareMove, applyEndOfTurnEffects } from './battle/turn-engine.mjs';
 import { animateHealth } from './battle/health-display.mjs';
 import { isTrapped } from './battle/trap.mjs';
+import { canPlayerMegaEvolve, canMegaEvolve, megaEvolve } from './battle/mega.mjs';
 
 import Phaser from 'phaser';
 import './style.css';
@@ -716,6 +717,9 @@ class MainScene extends withBattleAI(withBattleStats(Phaser.Scene)) {
         }).filter(Boolean);
         this.battleBusy = false;
         this.battleEnded = false;
+        this.playerMegaUsed = false;
+        this.enemyMegaUsed = false;
+        this.playerWantsMega = false;
 
         this.drawBackground();
         this.showBattle(['¡' + this.playerPokemon.name + ', adelante!', ...entryMessages].join('\n'));
@@ -826,11 +830,23 @@ class MainScene extends withBattleAI(withBattleStats(Phaser.Scene)) {
             }, remaining > 0);
         });
 
-        this.createSmallBattleButton(380, 590, 'CAMBIAR POKÉMON', () => {
+        if (canPlayerMegaEvolve(this)) {
+            const megaLabel = this.playerWantsMega ? 'MEGA: ACTIVADA' : 'MEGAEVOLUCIÓN';
+            const megaBtn = this.addElement(this.add.rectangle(500, 590, 170, 30, this.playerWantsMega ? 0x9b4fd6 : 0x5a3f7a)
+                .setStrokeStyle(2, 0xf0d8ff).setInteractive({ useHandCursor: true }));
+            this.addText(500, 590, megaLabel, { fontSize: '12px', fontStyle: 'bold', color: '#ffffff' });
+            megaBtn.on('pointerdown', () => {
+                if (this.battleBusy || this.battleEnded) return;
+                this.playerWantsMega = !this.playerWantsMega;
+                this.showBattle(this.battleMessage?.text || ('¿Qué hará ' + this.playerPokemon.name + '?'));
+            });
+        }
+
+        this.createSmallBattleButton(canPlayerMegaEvolve(this) ? 260 : 380, 590, 'CAMBIAR POKÉMON', () => {
             this.openPartySelection(false);
         });
 
-        this.createSmallBattleButton(650, 590, 'VOLVER AL MENÚ', () => {
+        this.createSmallBattleButton(canPlayerMegaEvolve(this) ? 740 : 650, 590, 'VOLVER AL MENÚ', () => {
             this.showMainMenu();
         });
         if (pendingBanners.length) {
@@ -1185,9 +1201,31 @@ class MainScene extends withBattleAI(withBattleStats(Phaser.Scene)) {
         show(0);
     }
 
+    applyMegaEvolution(pokemon, side) {
+        const beforeName = pokemon.name;
+        if (!megaEvolve(pokemon)) return false;
+        pokemon.name = pokemon.displayName || pokemon.megaName || pokemon.name;
+        const sprite = side === 'player' ? this.battlePlayerSprite : this.battleEnemySprite;
+        const key = pokemon.spriteKey || pokemon.name;
+        if (sprite?.active && this.textures.exists(key)) {
+            sprite.setTexture(key);
+        }
+        // update HUD labels if present
+        if (side === 'player' && this.playerNameText?.active) this.playerNameText.setText(displayName(pokemon));
+        if (side === 'enemy' && this.enemyNameText?.active) this.enemyNameText.setText(pokemon.name);
+        this.updateHPBars?.();
+        this.battleMessage?.setText(`¡${beforeName} megaevolucionó en ${pokemon.name}!`);
+        this.gameAudio?.effect('ability');
+        return true;
+    }
+
     performTurnAction(side, move, continuation) {
         if (!move) return continuation();
         const attacker = side === 'player' ? this.playerPokemon : this.enemyPokemon;
+        if (side === 'enemy' && !this.enemyMegaUsed && canMegaEvolve(attacker)) {
+            this.enemyMegaUsed = true;
+            this.applyMegaEvolution(attacker, 'enemy');
+        }
         this.presentBattleMessage(`¡${attacker.name} se prepara para usar ${move.nombre}!`);
         this.time.delayedCall(BATTLE_PACING.preparation, () => {
             if (this.battleEnded) return;
@@ -1374,6 +1412,12 @@ class MainScene extends withBattleAI(withBattleStats(Phaser.Scene)) {
         const playerMove = this.getPlayerMoves()[moveIndex];
         if (!playerMove || availablePP(this.playerPokemon, playerMove.key) <= 0) return;
         this.battleBusy = true;
+        const doMega = this.playerWantsMega && canPlayerMegaEvolve(this);
+        if (doMega) {
+            this.applyMegaEvolution(this.playerPokemon, 'player');
+            this.playerMegaUsed = true;
+            this.playerWantsMega = false;
+        }
         const finish = () => this.finishBattleTurn();
         const playerAction = () => this.performTurnAction('player', playerMove, finish);
         const switchIndex = this.chooseEnemySwitch();
