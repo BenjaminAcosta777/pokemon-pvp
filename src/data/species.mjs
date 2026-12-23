@@ -4,6 +4,7 @@ import { JOHTO_SPECIES, JOHTO_LEARNSETS, JOHTO_INITIAL } from './johto-species.m
 import { HOENN_SPECIES, HOENN_LEARNSETS, HOENN_INITIAL } from './hoenn-species.mjs';
 import { SINNOH_SPECIES, SINNOH_LEARNSETS, SINNOH_INITIAL } from './sinnoh-species.mjs';
 import { TESELIA_SPECIES, TESELIA_LEARNSETS, TESELIA_INITIAL } from './teselia-species.mjs';
+import { KALOS_SPECIES, KALOS_LEARNSETS, KALOS_INITIAL } from './kalos-species.mjs';
 import { FORMAS_SPECIES, FORMAS_LEARNSETS, FORMAS_INITIAL } from './forms-species.mjs';
 
 export const POKEMON = [
@@ -68,7 +69,6 @@ export const POKEMON = [
     { name: 'Eevee', type: 'Normal', level: 50, color: 0xb78c60, id: 133, stats: { hp: 55, atk: 55, def: 50, spa: 45, spd: 65, spe: 55 } },
     { name: 'Snorlax', type: 'Normal', level: 50, color: 0x688b9c, id: 143, stats: { hp: 160, atk: 110, def: 65, spa: 65, spd: 110, spe: 30 } },
     { name: 'Gardevoir', type: 'Psíquico / Hada', level: 50, color: 0x75b9a0, id: 282, stats: { hp: 68, atk: 65, def: 65, spa: 125, spd: 115, spe: 80 } },
-    { name: 'Greninja', type: 'Agua / Siniestro', level: 50, color: 0x5488bd, id: 658, stats: { hp: 72, atk: 95, def: 67, spa: 103, spd: 71, spe: 122 } },
     { name: 'Arcanine', type: 'Fuego', level: 50, color: 0xe49b53, id: 59, stats: { hp: 90, atk: 110, def: 80, spa: 100, spd: 80, spe: 95 } },
     { name: 'Typhlosion', type: 'Fuego', level: 50, color: 0xe58a45, id: 157, stats: { hp: 78, atk: 84, def: 78, spa: 109, spd: 85, spe: 100 } },
     { name: 'Samurott', type: 'Agua', level: 50, color: 0x609bd2, id: 503, stats: { hp: 95, atk: 100, def: 85, spa: 108, spd: 70, spe: 70 } },
@@ -296,6 +296,7 @@ POKEMON.push(...JOHTO_SPECIES);
 POKEMON.push(...HOENN_SPECIES);
 POKEMON.push(...SINNOH_SPECIES);
 POKEMON.push(...TESELIA_SPECIES);
+POKEMON.push(...KALOS_SPECIES);
 POKEMON.push(...FORMAS_SPECIES);
 Object.assign(APRENDIZAJE, KANTO_LEARNSETS);
 Object.assign(MOVIMIENTOS_INICIALES, KANTO_INITIAL);
@@ -308,7 +309,9 @@ Object.assign(MOVIMIENTOS_INICIALES, HOENN_INITIAL);
 Object.assign(APRENDIZAJE, SINNOH_LEARNSETS);
 Object.assign(MOVIMIENTOS_INICIALES, SINNOH_INITIAL);
 Object.assign(APRENDIZAJE, TESELIA_LEARNSETS);
+Object.assign(APRENDIZAJE, KALOS_LEARNSETS);
 Object.assign(MOVIMIENTOS_INICIALES, TESELIA_INITIAL);
+Object.assign(MOVIMIENTOS_INICIALES, KALOS_INITIAL);
 Object.assign(APRENDIZAJE, FORMAS_LEARNSETS);
 Object.assign(MOVIMIENTOS_INICIALES, FORMAS_INITIAL);
 // Señuelo (Follow Me) solo lo aprenden especies de generaciones anteriores en este catalogo.

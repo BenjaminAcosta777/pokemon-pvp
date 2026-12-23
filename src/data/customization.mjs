@@ -5,6 +5,7 @@ import { JOHTO_ABILITIES } from './johto-species.mjs';
 import { HOENN_ABILITIES } from './hoenn-species.mjs';
 import { SINNOH_ABILITIES } from './sinnoh-species.mjs';
 import { TESELIA_ABILITIES } from './teselia-species.mjs';
+import { KALOS_ABILITIES, KALOS_ABILITY_DESCRIPTIONS } from './kalos-species.mjs';
 import { FORMAS_ABILITIES } from './forms-species.mjs';
 
 export const STATS = [
@@ -31,6 +32,7 @@ export const ABILITIES = {
     ...HOENN_ABILITIES,
     ...SINNOH_ABILITIES,
     ...TESELIA_ABILITIES,
+    ...KALOS_ABILITIES,
     ...FORMAS_ABILITIES,
     Scyther: ['Enjambre', 'Experto'], Electrode: ['Electricidad estática'],
     Marowak: ['Cabeza Roca'], Magneton: ['Robustez'], Sandslash: ['Velo arena'], Slowbro: ['Regeneración'],
@@ -269,6 +271,8 @@ export const ABILITY_DESCRIPTIONS = {
     'Modo Daruma': 'Cambia de forma y de estadísticas con pocos PS.',
     'Táctica Gorilla': 'Aumenta mucho su Ataque, pero solo puede usar un movimiento.'
 };
+
+Object.assign(ABILITY_DESCRIPTIONS, KALOS_ABILITY_DESCRIPTIONS);
 
 export function getBuild(pokemon) {
     if (pokemon.build) return pokemon.build;
