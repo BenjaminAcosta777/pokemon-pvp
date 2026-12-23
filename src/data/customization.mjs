@@ -10,6 +10,7 @@ import { ALOLA_ABILITIES } from './alola-species.mjs';
 import { GALAR_ABILITIES } from './galar-species.mjs';
 import { PALDEA_ABILITIES } from './paldea-species.mjs';
 import { FORMAS_ABILITIES } from './forms-species.mjs';
+import { ALL_ABILITY_DESCRIPTIONS, ALL_ABILITY_NAMES } from './abilities-catalog.mjs';
 
 export const STATS = [
     ['hp', 'PS'], ['atk', 'Ataque'], ['def', 'Defensa'],
@@ -278,7 +279,14 @@ export const ABILITY_DESCRIPTIONS = {
     'Táctica Gorilla': 'Aumenta mucho su Ataque, pero solo puede usar un movimiento.'
 };
 
-Object.assign(ABILITY_DESCRIPTIONS, KALOS_ABILITY_DESCRIPTIONS);
+Object.assign(ABILITY_DESCRIPTIONS, KALOS_ABILITY_DESCRIPTIONS, ALL_ABILITY_DESCRIPTIONS);
+
+export { ALL_ABILITY_NAMES };
+
+export function getAbilityOptions(name) {
+    const base = ABILITIES[name] || [];
+    return base.length ? base : ['Sin habilidad'];
+}
 
 export function getBuild(pokemon) {
     if (pokemon.build) return pokemon.build;

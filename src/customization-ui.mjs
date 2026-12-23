@@ -1,4 +1,4 @@
-import { STATS, NATURES, ABILITIES, ABILITY_DESCRIPTIONS, getBuild, getLevel, setLevel, saveBuild, calculateStats, natureMultiplier, setBuildValue, setNickname, displayName } from './data/customization.mjs';
+import { STATS, NATURES, ABILITIES, ABILITY_DESCRIPTIONS, getAbilityOptions, getBuild, getLevel, setLevel, saveBuild, calculateStats, natureMultiplier, setBuildValue, setNickname, displayName } from './data/customization.mjs';
 import { ITEMS, canEquipItem } from './data/items.mjs';
 
 export const customizationUI = {
