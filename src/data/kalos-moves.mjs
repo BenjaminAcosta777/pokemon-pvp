@@ -18,8 +18,5 @@ export const KALOS_MOVES = {
     fuerzaTelurica: move('Fuerza Telúrica', 'Tierra', 'fisico', 90, 100, 10, { hitsAllFoes: true }),
     hojaMagica: move('Hoja Mágica', 'Planta', 'especial', 60, 0, 20, { siempreAcierta: true }),
     tormentaFloral: move('Tormenta Floral', 'Planta', 'fisico', 90, 100, 15, { hitsAllFoes: true }),
-    campoDeHierba: move('Campo de Hierba', 'Planta', 'estado', 0, 100, 10),
-    celebracion: move('Celebración', 'Normal', 'estado', 0, 100, 40),
-    luzAniquiladora: move('Luz Aniquiladora', 'Hada', 'especial', 140, 90, 5, { cambiosPropios: { spa: -2 } }),
-    aguijonLetal: move('Aguijón Letal', 'Bicho', 'fisico', 50, 100, 25, { veneno: 20 })
+    campoDeHierba: move('Campo de Hierba', 'Planta', 'estado', 0, 100, 10)
 };

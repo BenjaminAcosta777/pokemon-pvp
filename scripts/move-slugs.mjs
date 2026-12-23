@@ -476,7 +476,7 @@ export const MOVE_SLUGS = {
     "chuzos": "icicle-crash",
     "vFuego": "v-create",
     "llamaFusion": "fusion-flare",
-    "rayoFusion": "fusion-bolt"
+    "rayoFusion": "fusion-bolt",
   fuerzaLunar: 'moonblast',
   vozCautivadora: 'disarming-voice',
   besoDrenaje: 'draining-kiss',
