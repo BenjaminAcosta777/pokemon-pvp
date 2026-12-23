@@ -773,14 +773,16 @@ class MainScene extends withBattleAI(withBattleStats(Phaser.Scene)) {
             platforms.fillStyle(0x101e2b, 0.38).fillEllipse(x, y + 4, width, 24);
             platforms.lineStyle(2, 0xf0d69c, 0.55).strokeEllipse(x, y, width - 8, 18);
         }
+        const enemyBase = this.enemyPokemon.spriteKey || this.enemyPokemon.speciesName || this.enemyPokemon.name;
+        const enemyTexture = this.textures.exists(enemyBase) ? enemyBase : (this.enemyPokemon.speciesName ?? this.enemyPokemon.name);
         this.battleEnemySprite = this.animatePokemonSprite(
-            this.addElement(this.add.image(720, 205, this.enemyPokemon.speciesName ?? this.enemyPokemon.name).setScale(2.5))
+            this.addElement(this.add.image(720, 205, enemyTexture).setScale(2.5))
         );
 
-        const playerKey = this.playerPokemon.speciesName ?? this.playerPokemon.name;
-        const playerTexture = this.textures.exists(playerKey + '_back')
-            && this.textures.get(playerKey + '_back').key !== '__MISSING'
-            ? playerKey + '_back' : playerKey;
+        const playerBase = this.playerPokemon.spriteKey || this.playerPokemon.speciesName || this.playerPokemon.name;
+        const playerTexture = this.textures.exists(playerBase + '_back') && this.textures.get(playerBase + '_back').key !== '__MISSING'
+            ? playerBase + '_back'
+            : (this.textures.exists(playerBase) ? playerBase : (this.playerPokemon.speciesName ?? this.playerPokemon.name));
 
         this.battlePlayerSprite = this.animatePokemonSprite(
             this.addElement(this.add.image(290, 340, playerTexture).setScale(2.7))
@@ -1213,15 +1215,64 @@ class MainScene extends withBattleAI(withBattleStats(Phaser.Scene)) {
         const sprite = side === 'player' ? this.battlePlayerSprite : this.battleEnemySprite;
         const baseKey = pokemon.spriteKey || pokemon.name;
         const key = side === 'player' ? `${baseKey}_back` : baseKey;
-        if (sprite?.active) {
-            this.tweens.add({ targets: sprite, alpha: 0.2, duration: 120, yoyo: true, repeat: 2, onComplete: () => {
-                if (!sprite.active) return;
-                sprite.setAlpha(1);
-                if (this.textures.exists(key)) sprite.setTexture(key);
-                else if (this.textures.exists(baseKey)) sprite.setTexture(baseKey);
-                sprite.setScale(sprite.scaleX * 1.08, sprite.scaleY * 1.08);
-                this.tweens.add({ targets: sprite, scaleX: sprite.scaleX / 1.08, scaleY: sprite.scaleY / 1.08, duration: 220, ease: 'Back.Out' });
-            } });
+        const applyTexture = () => {
+            if (!sprite?.active) return;
+            if (this.textures.exists(key)) sprite.setTexture(key);
+            else if (this.textures.exists(baseKey)) sprite.setTexture(baseKey);
+        };
+
+        if (sprite?.active && this.motionEnabled?.() !== false) {
+            const x = sprite.x, y = sprite.y;
+            const shell = this.add.graphics().setDepth((sprite.depth || 10) + 5);
+            const shards = [];
+            const drawShell = (p, alpha = 1) => {
+                shell.clear();
+                const r = 58 + p * 10;
+                // white gem shell
+                shell.fillStyle(0xffffff, 0.18 * alpha).fillCircle(x, y, r + 10);
+                shell.fillStyle(0xf4fbff, 0.35 * alpha).fillCircle(x, y, r);
+                shell.lineStyle(3, 0xffffff, 0.95 * alpha).strokeCircle(x, y, r);
+                shell.lineStyle(2, 0xd7f0ff, 0.9 * alpha).strokeCircle(x, y, r * 0.72);
+                // gem facets
+                const pts = [[x, y-r],[x+r*0.55,y-r*0.35],[x+r*0.75,y+r*0.25],[x,y+r*0.8],[x-r*0.75,y+r*0.25],[x-r*0.55,y-r*0.35]];
+                shell.lineStyle(2, 0xffffff, 0.8 * alpha);
+                shell.beginPath(); pts.forEach(([px,py],i)=> i?shell.lineTo(px,py):shell.moveTo(px,py)); shell.closePath(); shell.strokePath();
+                shell.lineBetween(x, y-r, x, y+r*0.8);
+                shell.lineBetween(x-r*0.55,y-r*0.35, x+r*0.55,y-r*0.35);
+                shell.lineBetween(x-r*0.75,y+r*0.25, x+r*0.75,y+r*0.25);
+                shell.lineBetween(x-r*0.55,y-r*0.35, x, y+r*0.8);
+                shell.lineBetween(x+r*0.55,y-r*0.35, x, y+r*0.8);
+            };
+            drawShell(0, 1);
+            sprite.setTint(0xeaf7ff);
+            this.tweens.addCounter({ from: 0, to: 1, duration: 420, onUpdate: (tw) => drawShell(tw.getValue(), 1) });
+            this.time.delayedCall(430, () => {
+                applyTexture();
+                sprite.clearTint();
+                // shatter shards
+                for (let i = 0; i < 14; i++) {
+                    const a = (Math.PI * 2 * i) / 14;
+                    const shard = this.add.graphics().setDepth((sprite.depth || 10) + 6);
+                    shard.fillStyle(0xffffff, 0.95);
+                    shard.fillTriangle(x, y, x + Math.cos(a) * 14, y + Math.sin(a) * 14, x + Math.cos(a + 0.35) * 12, y + Math.sin(a + 0.35) * 12);
+                    this.tweens.add({
+                        targets: shard,
+                        x: Math.cos(a) * 90,
+                        y: Math.sin(a) * 90,
+                        alpha: 0,
+                        duration: 420,
+                        ease: 'Cubic.Out',
+                        onComplete: () => shard.destroy()
+                    });
+                    shards.push(shard);
+                }
+                this.tweens.addCounter({ from: 1, to: 0, duration: 260, onUpdate: (tw) => drawShell(1, tw.getValue()), onComplete: () => shell.destroy() });
+                const sx = sprite.scaleX, sy = sprite.scaleY;
+                sprite.setScale(sx * 1.12, sy * 1.12);
+                this.tweens.add({ targets: sprite, scaleX: sx, scaleY: sy, duration: 260, ease: 'Back.Out' });
+            });
+        } else {
+            applyTexture();
         }
         if (side === 'player' && this.playerNameText?.active) this.playerNameText.setText(displayName(pokemon));
         if (side === 'enemy' && this.enemyNameText?.active) this.enemyNameText.setText(pokemon.name);
