@@ -1,11 +1,27 @@
 import { createServer } from 'node:http';
 import { createHash, randomBytes } from 'node:crypto';
+import { readFileSync, existsSync, statSync } from 'node:fs';
+import { extname, join, normalize } from 'node:path';
 import { OnlineBattle, validateTeamData } from './battle-session.mjs';
 
-// Servidor online sin dependencias: WebSocket (RFC 6455) + HTTP /health.
-// Uso: npm.cmd run online   (escucha en ONLINE_PORT, por defecto 8787)
+// Servidor online sin dependencias: WebSocket (RFC 6455) + HTTP /health + static (dist).
+// Uso: npm.cmd run online   (escucha en PORT/ONLINE_PORT, por defecto 8787)
 
-const PORT = Number(process.env.ONLINE_PORT || 8787);
+const PORT = Number(process.env.PORT || process.env.ONLINE_PORT || 8787);
+const DIST = join(process.cwd(), 'dist');
+const MIME = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.css':'text/css; charset=utf-8', '.json':'application/json; charset=utf-8', '.png':'image/png', '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.svg':'image/svg+xml', '.mp3':'audio/mpeg', '.ogg':'audio/ogg', '.wav':'audio/wav', '.ico':'image/x-icon' };
+function serveStatic(req, res) {
+  const url = new URL(req.url || '/', 'http://localhost');
+  let p = decodeURIComponent(url.pathname);
+  if (p === '/') p = '/index.html';
+  const file = normalize(join(DIST, p));
+  if (!file.startsWith(normalize(DIST))) { res.writeHead(403); res.end('Forbidden'); return; }
+  let target = file;
+  if (!existsSync(target) || statSync(target).isDirectory()) target = join(DIST, 'index.html');
+  if (!existsSync(target)) { res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }); res.end('No encontrado. Ejecuta npm run build.'); return; }
+  res.writeHead(200, { 'content-type': MIME[extname(target).toLowerCase()] || 'application/octet-stream' });
+  res.end(readFileSync(target));
+}
 const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const rooms = new Map();
 
@@ -126,12 +142,13 @@ function handleMessage(room, client, message) {
 
 const server = createServer((req, res) => {
     if (req.url === '/health') {
-        res.writeHead(200, { 'content-type': 'application/json' });
+        res.writeHead(200, { 'content-type': 'application/json', 'access-control-allow-origin': '*' });
         res.end(JSON.stringify({ ok: true, rooms: rooms.size }));
         return;
     }
-    res.writeHead(426, { 'content-type': 'text/plain; charset=utf-8' });
-    res.end('Pokémon PvP online: conéctate por WebSocket (ws://<host>:8787).');
+    if (existsSync(DIST)) return serveStatic(req, res);
+    res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8' });
+    res.end('Pokémon PvP online: conecta por WebSocket (ws://<host>:' + PORT + ') o ejecuta npm run build para servir la web.');
 });
 
 server.on('upgrade', (req, socket, head) => {
@@ -183,4 +200,4 @@ server.on('upgrade', (req, socket, head) => {
     };
 });
 
-server.listen(PORT, () => console.log(`Servidor online en ws://0.0.0.0:${PORT} (salas por código)`));
+server.listen(PORT, () => console.log(`Servidor online en http://0.0.0.0:${PORT} (web + salas por código)`));

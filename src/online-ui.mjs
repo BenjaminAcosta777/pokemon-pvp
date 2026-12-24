@@ -1,9 +1,18 @@
 import { MOVIMIENTOS } from './data/moves.js';
 import { getBuild } from './data/customization.mjs';
 
-const onlineUrl = () => globalThis.__ONLINE_URL__
-    || localStorage.getItem('pokemon-pvp-online-url')
-    || `ws://${globalThis.location?.hostname || '127.0.0.1'}:8787`;
+const onlineUrl = () => {
+    const saved = localStorage.getItem('pokemon-pvp-online-url');
+    if (globalThis.__ONLINE_URL__) return globalThis.__ONLINE_URL__;
+    if (saved) return saved;
+    const loc = globalThis.location;
+    if (!loc?.hostname) return 'ws://127.0.0.1:8787';
+    const proto = loc.protocol === 'https:' ? 'wss:' : 'ws:';
+    // Si la web se sirve desde el mismo servidor (cloud), usa el mismo host/puerto.
+    if (loc.port && loc.port !== '5173' && loc.port !== '4173') return `${proto}//${loc.host}`;
+    if (!loc.port || loc.port === '80' || loc.port === '443') return `${proto}//${loc.host}`;
+    return `${proto}//${loc.hostname}:8787`;
+};
 
 export const onlineUI = {
     closeOnlineSocket() {
