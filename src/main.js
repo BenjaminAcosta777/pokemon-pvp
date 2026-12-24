@@ -696,6 +696,8 @@ class MainScene extends withBattleAI(withBattleStats(Phaser.Scene)) {
             return;
         }
 
+        const escenarios = ['yermo', 'bosque', 'estadio', 'helado', 'volcan', 'galaxia'];
+        this.gameAudio?.setBattleZone?.(escenarios[this.selectedScenario ?? 0] || 'yermo');
         this.gameAudio?.setMode('battle');
         this.gameAudio?.effect('ability');
         this.battleSettings = readBattleSettings();

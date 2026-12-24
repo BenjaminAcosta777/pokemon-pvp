@@ -132,10 +132,17 @@ export class GameAudio {
             this.nextTime = this.context.currentTime + .04;
         }
     }
+    musicFileForMode() {
+        if (this.mode !== 'battle') return 'audio/menu.mp3';
+        const zone = this.battleZone || 'yermo';
+        const map = { helado: 'hielo' };
+        const name = map[zone] || zone;
+        return `audio/${name}.mp3`;
+    }
     syncFileMusic() {
         const AudioCtor = globalThis.Audio;
         if (typeof AudioCtor !== 'function') return;
-        const file = this.mode === 'battle' ? 'audio/battle.mp3' : 'audio/menu.mp3';
+        const file = this.musicFileForMode();
         if (this.musicFileMode === file && this.musicAudio) {
             this.applyVolumes();
             if (!this.settings.muted) this.musicAudio.play().catch(() => {});
@@ -158,8 +165,15 @@ export class GameAudio {
         });
         this.applyVolumes();
     }
+    setBattleZone(zone) {
+        this.battleZone = zone;
+        if (this.mode === 'battle') this.syncFileMusic();
+    }
     setMode(mode) {
-        if (!THEMES[mode] || mode === this.mode) return;
+        if (!THEMES[mode] || mode === this.mode) {
+            if (mode === 'battle') this.syncFileMusic();
+            return;
+        }
         this.mode = mode;
         if (this.context) {
             for (const voice of this.voices) { try { voice.stop(); } catch {} }
