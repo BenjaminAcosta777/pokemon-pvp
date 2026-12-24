@@ -1,4 +1,4 @@
-import { STATS, NATURES, ABILITIES, ABILITY_DESCRIPTIONS, getAbilityOptions, getBuild, getLevel, setLevel, saveBuild, calculateStats, natureMultiplier, setBuildValue, setNickname, displayName } from './data/customization.mjs';
+import { STATS, NATURES, ABILITIES, ABILITY_DESCRIPTIONS, ALL_ABILITY_NAMES, getAbilityOptions, getBuild, getLevel, setLevel, saveBuild, calculateStats, natureMultiplier, setBuildValue, setNickname, displayName } from './data/customization.mjs';
 import { ITEMS, canEquipItem } from './data/items.mjs';
 
 export const customizationUI = {
@@ -206,17 +206,38 @@ export const customizationUI = {
         const pokemon = this.currentBuildPokemon();
         const build = getBuild(pokemon);
         this.buildPanel('HABILIDAD · ' + pokemon.name.toUpperCase());
-        this.addText(500, 115, 'Elige una habilidad disponible para esta especie.', { fontSize: '16px', color: '#c5edc4' });
-        (ABILITIES[pokemon.name] || []).forEach((ability, index) => {
-            const y = 180 + index * 95;
-            this.buildButton(500, y, 520, 44, ability, () => {
+        const mode = this.abilityMode ?? 'species';
+        const query = (this.abilityQuery || '').toLowerCase().trim();
+        this.buildButton(240, 96, 220, 34, mode === 'species' ? 'DE LA ESPECIE ✓' : 'DE LA ESPECIE', () => { this.abilityMode = 'species'; this.abilityPage = 0; this.showAbilityEditor(); }, mode === 'species');
+        this.buildButton(500, 96, 220, 34, mode === 'all' ? 'TODAS ✓' : 'TODAS', () => { this.abilityMode = 'all'; this.abilityPage = 0; this.showAbilityEditor(); }, mode === 'all');
+        this.buildButton(760, 96, 220, 34, query ? 'BUSCAR: ' + this.abilityQuery.slice(0, 10) : 'BUSCAR HABILIDAD', () => {
+            this.openTextInput({
+                title: 'BUSCAR HABILIDAD',
+                value: this.abilityQuery || '',
+                maxLength: 30,
+                placeholder: 'Ej: Intimidación',
+                onSubmit: value => { this.abilityQuery = String(value || '').trim(); this.abilityPage = 0; this.showAbilityEditor(); }
+            });
+        });
+        const base = (mode === 'all' ? ALL_ABILITY_NAMES : (ABILITIES[pokemon.name] || []));
+        const list = base.filter(a => !query || a.toLowerCase().includes(query) || (ABILITY_DESCRIPTIONS[a] || '').toLowerCase().includes(query));
+        const pages = Math.max(1, Math.ceil(list.length / 5));
+        const page = Math.min(this.abilityPage ?? 0, pages - 1);
+        this.abilityPage = page;
+        if (!list.length) this.addText(500, 300, 'Sin resultados.', { fontSize: '18px', color: '#c5edc4' });
+        list.slice(page * 5, page * 5 + 5).forEach((ability, index) => {
+            const y = 165 + index * 72;
+            this.buildButton(500, y, 700, 42, ability, () => {
                 build.ability = ability;
                 saveBuild(pokemon);
                 this.showBuildEditor();
             }, build.ability === ability);
-            this.addText(500, y + 33, ABILITY_DESCRIPTIONS[ability] || '', { fontSize: '12px', color: '#c5edc4' });
+            this.addText(500, y + 30, ABILITY_DESCRIPTIONS[ability] || '', { fontSize: '12px', color: '#c5edc4', wordWrap: { width: 860 } });
         });
-        this.createButton(500, 552, 'VOLVER', () => this.showBuildEditor());
+        this.buildButton(345, 525, 135, 34, '← Anterior', () => { this.abilityPage = Math.max(0, page - 1); this.showAbilityEditor(); });
+        this.addText(500, 525, (page + 1) + ' / ' + pages, { fontSize: '15px', color: '#f5d982' });
+        this.buildButton(655, 525, 135, 34, 'Siguiente →', () => { this.abilityPage = Math.min(pages - 1, page + 1); this.showAbilityEditor(); });
+        this.createButton(500, 565, 'VOLVER', () => this.showBuildEditor());
         this.backAction = () => this.showBuildEditor();
     }
 };

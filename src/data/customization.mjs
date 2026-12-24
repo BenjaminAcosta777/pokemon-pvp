@@ -301,12 +301,15 @@ export function getBuild(pokemon) {
         remaining -= evs[key];
     }
     const abilities = ABILITIES[pokemon.name] || [];
+    const ability = abilities.includes(saved?.ability) ? saved.ability
+        : (saved?.ability && ALL_ABILITY_NAMES.includes(saved.ability)) ? saved.ability
+        : abilities[0];
     pokemon.build = {
         ivs, evs,
         nickname: cleanNickname(saved?.nickname),
         level: Number.isInteger(saved?.level) && saved.level >= 1 && saved.level <= 100 ? saved.level : (pokemon.level ?? 50),
         nature: NATURES.some(n => n.name === saved?.nature) ? saved.nature : 'Fuerte',
-        ability: abilities.includes(saved?.ability) ? saved.ability : abilities[0],
+        ability,
         item: canEquipItem(saved?.item, pokemon.name) ? saved.item : 'ninguno'
     };
     return pokemon.build;

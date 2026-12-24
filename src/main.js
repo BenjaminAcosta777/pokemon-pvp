@@ -407,9 +407,10 @@ class MainScene extends withBattleAI(withBattleStats(Phaser.Scene)) {
             }
         });
         this.buildButton(687, 371, 480, 42, 'COMBATE ONLINE', () => this.showOnlineMenu());
-        this.buildButton(687, 424, 480, 42, 'OPCIONES', () => this.showOptions());
-        this.buildButton(562, 477, 230, 40, 'EQUIPOS GUARDADOS', () => this.showSavedTeams());
-        this.buildButton(812, 477, 230, 40, 'EQUIPO RIVAL', () => this.openOpponentEditor());
+        this.buildButton(687, 424, 480, 42, 'MODO RANDOM (LOCKE)', () => this.showRandomMode());
+        this.buildButton(562, 477, 230, 40, 'OPCIONES', () => this.showOptions());
+        this.buildButton(812, 477, 230, 40, 'EQUIPOS GUARDADOS', () => this.showSavedTeams());
+        this.buildButton(687, 522, 230, 34, 'EQUIPO RIVAL', () => this.openOpponentEditor());
         for (let i = 0; i < 6; i++) {
             const x = 530 + i * 63;
             const slot = this.addElement(this.add.graphics());
@@ -1355,8 +1356,12 @@ class MainScene extends withBattleAI(withBattleStats(Phaser.Scene)) {
         if (this.moveQueryPokemon !== pokemon.name) {
             this.moveQueryPokemon = pokemon.name;
             this.moveQuery = '';
+            this.moveMode = 'learned';
         }
-        this.buildButton(800, 85, 300, 32, this.moveQuery ? 'BUSCAR · ' + this.moveQuery.slice(0, 16) : 'BUSCAR MOVIMIENTO', () => this.searchMoves());
+        const mode = this.moveMode ?? 'learned';
+        this.buildButton(695, 85, 95, 30, mode === 'learned' ? 'APRENDIBLES ✓' : 'APRENDIBLES', () => { this.moveMode = 'learned'; this.moveListOffset = 0; this.showMoveEditor(); }, mode === 'learned');
+        this.buildButton(800, 85, 70, 30, mode === 'all' ? 'TODOS ✓' : 'TODOS', () => { this.moveMode = 'all'; this.moveListOffset = 0; this.showMoveEditor(); }, mode === 'all');
+        this.buildButton(905, 85, 90, 30, this.moveQuery ? 'BUSCAR' : 'BUSCAR', () => this.searchMoves());
 
         roster.forEach((member, index) => {
             const y = 130 + index * 65;
@@ -1411,7 +1416,8 @@ class MainScene extends withBattleAI(withBattleStats(Phaser.Scene)) {
             slot.on('pointerdown', selectSlot);
             this.registerKeyboardControl({ x: 465, y, width: 275, height: 46, callback: selectSlot });
         });
-        const moves = (APRENDIZAJE[pokemon.name] || []).filter(key => MOVIMIENTOS[key] && matchesSearch(MOVIMIENTOS[key].nombre, this.moveQuery));
+        const source = mode === 'all' ? Object.keys(MOVIMIENTOS) : (APRENDIZAJE[pokemon.name] || []);
+        const moves = source.filter(key => MOVIMIENTOS[key] && matchesSearch(MOVIMIENTOS[key].nombre, this.moveQuery));
         const visible = 6;
         if (!moves.length) this.addText(800, 255, 'Sin resultados', { fontSize: '16px', color: '#c5edc4' });
         const maxOffset = Math.max(0, moves.length - visible);
@@ -1468,7 +1474,97 @@ class MainScene extends withBattleAI(withBattleStats(Phaser.Scene)) {
         this.backAction = () => this.editingOpponent ? this.showOpponentEditor() : this.showMainMenu();
     }
 
-        getPlayerMoves() {
+        showRandomMode() {
+        this.clearScreen();
+        this.randomTeam ??= [];
+        this.addElement(this.add.rectangle(500, 300, 960, 570, 0x172d3b, 0.98).setStrokeStyle(3, 0xe8d49b));
+        this.addText(500, 45, 'MODO RANDOM (LOCKE)', { fontSize: '28px', fontStyle: 'bold', color: '#f5d982' });
+        this.addText(500, 78, 'Genera o arma un equipo random y personalízalo (EVs/IVs/habilidad/movimientos).', { fontSize: '14px', color: '#c5edc4' });
+
+        const ensureMoves = (p) => {
+            if (!p.moveset || !p.moveset.length) p.moveset = [...(MOVIMIENTOS_INICIALES[p.name] || Object.keys(MOVIMIENTOS).slice(0, 4))].slice(0, 4);
+            while (p.moveset.length < 4) p.moveset.push('placaje');
+        };
+
+        const renderSlots = () => {
+            this.showRandomMode();
+        };
+
+        for (let i = 0; i < 6; i++) {
+            const x = 170 + (i % 3) * 330;
+            const y = 170 + Math.floor(i / 3) * 150;
+            const p = this.randomTeam[i];
+            const box = this.addElement(this.add.rectangle(x, y, 300, 125, 0x263f50).setStrokeStyle(2, 0x9bb8c4).setInteractive({ useHandCursor: true }));
+            if (p) {
+                ensureMoves(p);
+                this.addElement(this.add.image(x - 105, y - 10, p.name).setScale(0.9));
+                this.addText(x + 20, y - 35, displayName(p), { fontSize: '15px', fontStyle: 'bold', color: '#f5d982' });
+                this.addText(x + 20, y - 12, p.type, { fontSize: '11px', color: '#c5edc4' });
+                this.addText(x + 20, y + 10, (p.moveset || []).slice(0,2).map(k=>MOVIMIENTOS[k]?.nombre||k).join(', '), { fontSize: '10px', wordWrap:{width:170} });
+                this.addText(x + 20, y + 28, (p.moveset || []).slice(2,4).map(k=>MOVIMIENTOS[k]?.nombre||k).join(', '), { fontSize: '10px', wordWrap:{width:170} });
+            } else {
+                this.addText(x, y, '+ Vacío', { fontSize: '18px', color: '#9bb8c4' });
+            }
+            box.on('pointerdown', () => {
+                this.selectedRandomSlot = i;
+                this.openTextInput({
+                    title: 'BUSCAR POKÉMON (RANDOM)',
+                    value: '',
+                    maxLength: 30,
+                    placeholder: 'Ej: Scizor',
+                    onSubmit: value => {
+                        const q = String(value || '').toLowerCase().trim();
+                        const found = POKEMON.find(mon => mon.name.toLowerCase() === q) || POKEMON.find(mon => mon.name.toLowerCase().includes(q));
+                        if (!found) { this.showMessage('No se encontró ese Pokémon.'); return; }
+                        this.randomTeam[i] = JSON.parse(JSON.stringify(found));
+                        ensureMoves(this.randomTeam[i]);
+                        this.showRandomMode();
+                    }
+                });
+            });
+            if (p) {
+                this.buildButton(x - 70, y + 48, 70, 24, 'EDITAR', () => {
+                    this.team = this.randomTeam.filter(Boolean);
+                    this.selectedMovePokemonIndex = this.team.findIndex(mon => mon === p);
+                    if (this.selectedMovePokemonIndex < 0) this.selectedMovePokemonIndex = 0;
+                    this.selectedMoveSlot = 0;
+                    this.editingOpponent = false;
+                    this.showMoveEditor();
+                });
+                this.buildButton(x + 20, y + 48, 70, 24, 'QUITAR', () => { this.randomTeam[i] = null; this.showRandomMode(); });
+                this.buildButton(x + 100, y + 48, 70, 24, 'RANDOM', () => {
+                    const r = POKEMON[Math.floor(Math.random() * POKEMON.length)];
+                    this.randomTeam[i] = JSON.parse(JSON.stringify(r));
+                    ensureMoves(this.randomTeam[i]);
+                    this.showRandomMode();
+                });
+            }
+        }
+
+        this.buildButton(210, 470, 180, 40, 'GENERAR 6 RANDOM', () => {
+            this.randomTeam = Array.from({ length: 6 }, () => {
+                const r = POKEMON[Math.floor(Math.random() * POKEMON.length)];
+                const p = JSON.parse(JSON.stringify(r));
+                const learn = (APRENDIZAJE[p.name] || []).filter(k => MOVIMIENTOS[k]);
+                p.moveset = (learn.length ? learn.sort(() => Math.random() - 0.5).slice(0, 4) : (MOVIMIENTOS_INICIALES[p.name] || ['placaje'])).slice(0,4);
+                while (p.moveset.length < 4) p.moveset.push('placaje');
+                return p;
+            });
+            this.showRandomMode();
+        });
+        this.buildButton(420, 470, 180, 40, 'LIMPIAR', () => { this.randomTeam = []; this.showRandomMode(); });
+        this.buildButton(630, 470, 180, 40, 'USAR COMO EQUIPO', () => {
+            const team = this.randomTeam.filter(Boolean);
+            if (!team.length) { this.showMessage('Genera o elige al menos un Pokémon.'); return; }
+            this.team = team;
+            this.showMessage('Equipo random cargado. Ya podés editarlo o combatir.');
+            this.showMainMenu();
+        });
+        this.createButton(820, 470, 'VOLVER', () => this.showMainMenu());
+        this.backAction = () => this.showMainMenu();
+    }
+
+    getPlayerMoves() {
         const moves = this.playerPokemon.moveset.map(key => MOVIMIENTOS[key] || STRUGGLE);
         return moves.some(move => availablePP(this.playerPokemon, move.key) > 0) ? moves : moves.map(() => STRUGGLE);
     }
