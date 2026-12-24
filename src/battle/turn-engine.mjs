@@ -389,6 +389,28 @@ export function performMoveOnTarget(ctx, move, attacker, defender) {
         return;
     }
 
+    if (move.key === 'espacioRaro') {
+        if (ctx.battleField.trickRoomTurns > 0) {
+            ctx.battleField.trickRoomTurns = 0;
+            setMessage(ctx, '¡El espacio raro volvió a la normalidad!');
+        } else {
+            ctx.battleField.trickRoomTurns = 5;
+            setMessage(ctx, '¡Las dimensiones se retorcieron! (Espacio Raro)');
+        }
+        ctx.syncFieldDisplay?.();
+        return;
+    }
+    if (move.key === 'vientoAfin') {
+        const key = side === 'enemy' ? 'tailwindEnemyTurns' : 'tailwindPlayerTurns';
+        if (ctx.battleField[key] > 0) {
+            setMessage(ctx, '¡Pero falló!');
+        } else {
+            ctx.battleField[key] = 4;
+            setMessage(ctx, side === 'enemy' ? '¡Un viento afín sopla a favor del rival!' : '¡Un viento afín sopla a favor de tu equipo!');
+        }
+        ctx.syncFieldDisplay?.();
+        return;
+    }
     if (move.fieldEffect) {
         const message = setField(ctx.battleField, ...move.fieldEffect);
         const rockWeather = { rocaMojada: 'rain', rocaCalor: 'sun', rocaSuave: 'sand', rocaHelada: 'snow' }[attacker.item];

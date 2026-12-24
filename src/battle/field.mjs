@@ -11,7 +11,7 @@ export const FIELD_ABILITIES = {
 };
 
 export function createField() {
-    return { weather: null, weatherTurns: 0, terrain: null, terrainTurns: 0 };
+    return { weather: null, weatherTurns: 0, terrain: null, terrainTurns: 0, trickRoomTurns: 0, tailwindPlayerTurns: 0, tailwindEnemyTurns: 0 };
 }
 
 export function setField(field, kind, value) {
@@ -117,6 +117,16 @@ export function tickField(field) {
             messages.push(`${FIELD_NAMES[field[kind]]} terminó.`);
             field[kind] = null;
             field[kind + 'Turns'] = 0;
+        }
+    }
+    if (field.trickRoomTurns > 0 && --field.trickRoomTurns <= 0) {
+        field.trickRoomTurns = 0;
+        messages.push('El espacio raro volvió a la normalidad.');
+    }
+    for (const [key, label] of [['tailwindPlayerTurns', 'tu lado'], ['tailwindEnemyTurns', 'el lado rival']]) {
+        if (field[key] > 0 && --field[key] <= 0) {
+            field[key] = 0;
+            messages.push(`El viento afín desapareció de ${label}.`);
         }
     }
     return messages;

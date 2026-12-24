@@ -1,5 +1,5 @@
 import { POKEMON, APRENDIZAJE } from '../data/species.mjs';
-import { attackStyle } from './attack-effects.mjs';
+import { attackStyle, attackMotion } from './attack-effects.mjs';
 
 const LEARN_COUNT = (() => {
   const counts = {};
@@ -98,34 +98,65 @@ export const signatureEffects = {
         for (let i = 0; i < 4; i++) { const q = Math.max(0, p - i * .12); g.lineStyle(3, 0xe2b783, alpha).strokeEllipse(tx, floor, 20 + q * 170, 6 + q * 30); }
         for (let i = 0; i < 12; i++) { const xx = tx - 70 + i * 13; const yy = floor - Math.sin(p * Math.PI) * (14 + i % 3 * 9); g.fillStyle(i % 2 ? 0x98704e : 0xc9a06a, alpha).fillTriangle(xx - 6, yy + 5, xx + 6, yy + 5, xx, yy - 10); }
       } else if (isPowerMove(move) || isExclusiveMove(move.key)) {
-        // Generic powerful/special animation by type
-        // charge aura at source
+        const motion = attackMotion(move);
+        const contact = motion !== 'projectile';
+        const pivot = move?.pivot && (move?.poder || 0) > 0;
+        // aura at source
         g.fillStyle(bright, alpha * .25).fillCircle(sx, sy, 18 + Math.sin(p * 20) * 4);
         g.lineStyle(2, bright, alpha * .8).strokeCircle(sx, sy, 22 + Math.sin(p * 18) * 5);
 
-        if (kind === 'bolt') {
-          const points = [[sx, sy]];
-          for (let i = 1; i < 10; i++) { const q = t * i / 10; points.push([sx + (tx - sx) * q, sy + (ty - sy) * q + Math.sin(i * 5 + p * 25) * 20]); }
-          points.push([x, y]); line(g, points, color, 8, alpha * .7); line(g, points, bright, 3, alpha);
-        } else if (kind === 'flame') {
-          for (let i = 0; i < 16; i++) { const q = Math.max(0, t - i * .02); const xx = sx + (tx - sx) * q; const yy = sy + (ty - sy) * q + Math.sin(p * 15 + i) * 10; g.fillStyle(i % 2 ? color : bright, alpha * .8).fillCircle(xx, yy, 10 - i * .35); }
-        } else if (kind === 'wave') {
-          for (let i = 0; i < 4; i++) { const q = Math.max(0, t - i * .05); g.lineStyle(4 - i * .5, i % 2 ? color : bright, alpha).strokeEllipse(sx + (tx - sx) * q, sy + (ty - sy) * q, 44 - i * 7, 24 - i * 4); }
-          orb(g, x, y, 18, color, bright, alpha);
-        } else if (kind === 'ring') {
-          orb(g, x, y, 22 * Math.min(1, p * 5), color, bright, alpha);
-          for (let i = 0; i < 3; i++) { const q = Math.max(0, t - i * .08); g.lineStyle(3, bright, alpha * .8).strokeCircle(sx + (tx - sx) * q, sy + (ty - sy) * q, 18 - i * 3); }
-        } else if (kind === 'leaf') {
-          for (let i = 0; i < 10; i++) { const q = Math.max(0, t - i * .03); const xx = sx + (tx - sx) * q; const yy = sy + (ty - sy) * q + Math.sin(p * 10 + i * 1.4) * 18; g.fillStyle(i % 2 ? color : bright, alpha * .85).fillEllipse(xx, yy, 18, 8); }
-        } else if (kind === 'rock') {
-          for (let i = 0; i < 8; i++) { const q = Math.max(0, t - i * .035); const xx = sx + (tx - sx) * q + (i % 2 ? 10 : -10); const yy = sy + (ty - sy) * q - Math.sin(q * Math.PI) * 30; g.fillStyle(i % 2 ? color : bright, alpha * .85).fillTriangle(xx - 8, yy + 8, xx + 8, yy + 8, xx, yy - 10); }
-        } else if (kind === 'shard' || kind === 'spark') {
-          for (let i = 0; i < 10; i++) { const q = Math.max(0, t - i * .03); const xx = sx + (tx - sx) * q; const yy = sy + (ty - sy) * q; g.fillStyle(i % 2 ? color : bright, alpha * .9).fillTriangle(xx, yy - 10, xx - 7, yy + 6, xx + 7, yy + 6); }
+        if (contact) {
+          // Physical/contact: show power at target on impact, not a ranged beam.
+          const impactP = Math.max(0, (p - 0.25) / 0.75);
+          const flash = Math.sin(p * 18);
+          g.lineStyle(3, bright, alpha * .6).strokeCircle(tx, ty, 26 + flash * 4);
+          if (kind === 'flame') {
+            for (let i = 0; i < 10; i++) { const a = i * Math.PI * 2 / 10; const r = 12 + impactP * 34; g.fillStyle(i % 2 ? color : bright, alpha * .8).fillCircle(tx + Math.cos(a) * r * .4, ty + Math.sin(a) * r * .4, 7 - i * .2); }
+          } else if (kind === 'bolt') {
+            for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; g.lineStyle(3, i%2?bright:color, alpha).lineBetween(tx + Math.cos(a) * 10, ty + Math.sin(a) * 10, tx + Math.cos(a) * (28 + impactP * 30), ty + Math.sin(a) * (28 + impactP * 30)); }
+          } else if (kind === 'leaf') {
+            for (let i = 0; i < 8; i++) { const a = i * Math.PI * 2 / 8; g.fillStyle(i % 2 ? color : bright, alpha * .85).fillEllipse(tx + Math.cos(a) * impactP * 24, ty + Math.sin(a) * impactP * 18, 16, 7); }
+          } else if (kind === 'rock') {
+            for (let i = 0; i < 6; i++) { const a = i * Math.PI * 2 / 6; const xx = tx + Math.cos(a) * impactP * 20; const yy = ty + Math.sin(a) * impactP * 16; g.fillStyle(i % 2 ? color : bright, alpha * .85).fillTriangle(xx - 8, yy + 8, xx + 8, yy + 8, xx, yy - 10); }
+          } else {
+            // slash/strike impact marks
+            for (let i = 0; i < 3; i++) {
+              const off = (i - 1) * 14;
+              g.lineStyle(5 - i, bright, alpha * .9).lineBetween(tx - 28 + off, ty - 28 - off * .2, tx + 28 + off, ty + 28 - off * .2);
+            }
+          }
+          if (pivot && p > 0.6) {
+            // hint of quick retreat for hit-and-run moves
+            const rp = (p - 0.6) / 0.4;
+            const rx = tx + (sx - tx) * rp * 0.25;
+            const ry = ty + (sy - ty) * rp * 0.25;
+            g.lineStyle(2, bright, alpha * .5).strokeCircle(rx, ry, 10 + rp * 8);
+          }
         } else {
-          // impact / bubble / default beam
-          g.lineStyle(10, color, alpha * .35).lineBetween(sx, sy, x, y);
-          g.lineStyle(4, bright, alpha * .9).lineBetween(sx, sy, x, y);
-          orb(g, x, y, 16, color, bright, alpha);
+          // Special/ranged powerful move: projectile/beam by type
+          if (kind === 'bolt') {
+            const points = [[sx, sy]];
+            for (let i = 1; i < 10; i++) { const q = t * i / 10; points.push([sx + (tx - sx) * q, sy + (ty - sy) * q + Math.sin(i * 5 + p * 25) * 20]); }
+            points.push([x, y]); line(g, points, color, 8, alpha * .7); line(g, points, bright, 3, alpha);
+          } else if (kind === 'flame') {
+            for (let i = 0; i < 16; i++) { const q = Math.max(0, t - i * .02); const xx = sx + (tx - sx) * q; const yy = sy + (ty - sy) * q + Math.sin(p * 15 + i) * 10; g.fillStyle(i % 2 ? color : bright, alpha * .8).fillCircle(xx, yy, 10 - i * .35); }
+          } else if (kind === 'wave') {
+            for (let i = 0; i < 4; i++) { const q = Math.max(0, t - i * .05); g.lineStyle(4 - i * .5, i % 2 ? color : bright, alpha).strokeEllipse(sx + (tx - sx) * q, sy + (ty - sy) * q, 44 - i * 7, 24 - i * 4); }
+            orb(g, x, y, 18, color, bright, alpha);
+          } else if (kind === 'ring') {
+            orb(g, x, y, 22 * Math.min(1, p * 5), color, bright, alpha);
+            for (let i = 0; i < 3; i++) { const q = Math.max(0, t - i * .08); g.lineStyle(3, bright, alpha * .8).strokeCircle(sx + (tx - sx) * q, sy + (ty - sy) * q, 18 - i * 3); }
+          } else if (kind === 'leaf') {
+            for (let i = 0; i < 10; i++) { const q = Math.max(0, t - i * .03); const xx = sx + (tx - sx) * q; const yy = sy + (ty - sy) * q + Math.sin(p * 10 + i * 1.4) * 18; g.fillStyle(i % 2 ? color : bright, alpha * .85).fillEllipse(xx, yy, 18, 8); }
+          } else if (kind === 'rock') {
+            for (let i = 0; i < 8; i++) { const q = Math.max(0, t - i * .035); const xx = sx + (tx - sx) * q + (i % 2 ? 10 : -10); const yy = sy + (ty - sy) * q - Math.sin(q * Math.PI) * 30; g.fillStyle(i % 2 ? color : bright, alpha * .85).fillTriangle(xx - 8, yy + 8, xx + 8, yy + 8, xx, yy - 10); }
+          } else if (kind === 'shard' || kind === 'spark') {
+            for (let i = 0; i < 10; i++) { const q = Math.max(0, t - i * .03); const xx = sx + (tx - sx) * q; const yy = sy + (ty - sy) * q; g.fillStyle(i % 2 ? color : bright, alpha * .9).fillTriangle(xx, yy - 10, xx - 7, yy + 6, xx + 7, yy + 6); }
+          } else {
+            g.lineStyle(10, color, alpha * .35).lineBetween(sx, sy, x, y);
+            g.lineStyle(4, bright, alpha * .9).lineBetween(sx, sy, x, y);
+            orb(g, x, y, 16, color, bright, alpha);
+          }
         }
         // impact burst at target for powerful moves
         if (p > 0.55) burst(g, tx, ty, 18 + (p - .55) * 90, color, bright, alpha, 14);

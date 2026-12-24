@@ -313,7 +313,8 @@ class MainScene extends withBattleAI(withBattleStats(Phaser.Scene)) {
         const sprite = layout?.sprite ?? (isPlayer ? this.battlePlayerSprite : this.battleEnemySprite);
         if (!sprite?.active) return;
         const motion = attackMotion(move);
-        const distance = motion === 'ground' ? 0 : motion === 'projectile' ? 8 : 55;
+        const pivot = !!(move?.pivot && (move?.poder || 0) > 0);
+        const distance = motion === 'ground' ? 0 : motion === 'projectile' ? 8 : (pivot ? 70 : 55);
         if (distance) {
             const startX = sprite.x, startY = sprite.y, startScaleX = sprite.scaleX, startScaleY = sprite.scaleY;
             const towards = isPlayer ? 1 : -1;
@@ -324,8 +325,17 @@ class MainScene extends withBattleAI(withBattleStats(Phaser.Scene)) {
             this.tweens.add({
                 targets: sprite, x: startX + towards * distance,
                 y: motion === 'projectile' ? startY - 7 : startY,
-                duration: motion === 'projectile' ? 100 : 140, yoyo: true, ease: 'Quad.Out',
-                onComplete: () => { if (sprite.active) sprite.setPosition(startX, startY); }
+                duration: pivot ? 110 : (motion === 'projectile' ? 100 : 140), yoyo: true, ease: 'Quad.Out',
+                onComplete: () => {
+                    if (!sprite.active) return;
+                    if (pivot) {
+                        // golpea y se va: pequeño retroceso rápido antes de volver
+                        this.tweens.add({ targets: sprite, x: startX - towards * 28, duration: 90, yoyo: true, ease: 'Quad.Out',
+                            onComplete: () => { if (sprite.active) sprite.setPosition(startX, startY); } });
+                    } else {
+                        sprite.setPosition(startX, startY);
+                    }
+                }
             });
         }
     }

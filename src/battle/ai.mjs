@@ -335,18 +335,18 @@ chooseEnemySwitch() {
     if (playerPriority < enemyPriority) return false;
 
     // Velocidad modificada por las etapas.
-    const playerSpeed = this.getModifiedStat(
-        this.playerPokemon,
-        'spe'
-    );
+    let playerSpeed = this.getModifiedStat(this.playerPokemon, 'spe');
+    let enemySpeed = this.getModifiedStat(this.enemyPokemon, 'spe');
+    if (this.battleField?.tailwindPlayerTurns > 0) playerSpeed *= 2;
+    if (this.battleField?.tailwindEnemyTurns > 0) enemySpeed *= 2;
 
-    const enemySpeed = this.getModifiedStat(
-        this.enemyPokemon,
-        'spe'
-    );
-
-    if (playerSpeed > enemySpeed) return true;
-    if (playerSpeed < enemySpeed) return false;
+    if (this.battleField?.trickRoomTurns > 0) {
+        if (playerSpeed < enemySpeed) return true;
+        if (playerSpeed > enemySpeed) return false;
+    } else {
+        if (playerSpeed > enemySpeed) return true;
+        if (playerSpeed < enemySpeed) return false;
+    }
 
     // Si empatan, se decide aleatoriamente.
     return Math.random() < 0.5;

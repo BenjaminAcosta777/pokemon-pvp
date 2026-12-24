@@ -38,6 +38,38 @@ export const fieldUI = {
                 }
             }
         }
+        // Trick Room visual
+        if (field?.trickRoomTurns > 0) {
+            tint.fillStyle(0x7a4fb3, .10).fillRect(0, 145, 1000, 300);
+            tint.lineStyle(2, 0xd7b6ff, .35).strokeRect(18, 152, 964, 286);
+            for (let i = 0; i < 6; i++) {
+                tint.lineStyle(1.5, 0xcfa8ff, .28).strokeEllipse(500, 300, 180 + i * 90, 40 + i * 24);
+            }
+            tint.lineStyle(2, 0xe9d2ff, .35);
+            tint.lineBetween(70, 180, 930, 420);
+            tint.lineBetween(930, 180, 70, 420);
+        }
+        // Tailwind visual (gusts)
+        const drawWind = (side) => {
+            const left = side === 'player';
+            const color = left ? 0xbff3ff : 0xffd8b8;
+            for (let i = 0; i < 8; i++) {
+                const y = 190 + i * 32;
+                const x = left ? 40 + (i % 2) * 20 : 650 + (i % 2) * 20;
+                const len = 140 + (i % 3) * 35;
+                tint.lineStyle(2, color, .28).beginPath();
+                tint.moveTo(x, y);
+                tint.lineTo(x + len, y - 8);
+                tint.strokePath();
+                tint.lineStyle(1, color, .18).beginPath();
+                tint.moveTo(x + 25, y + 10);
+                tint.lineTo(x + len - 10, y + 2);
+                tint.strokePath();
+            }
+        };
+        if (field?.tailwindPlayerTurns > 0) drawWind('player');
+        if (field?.tailwindEnemyTurns > 0) drawWind('enemy');
+
         if (field?.weather === 'sun') {
             tint.fillStyle(0xffcf70, .22).fillEllipse(500, 160, 850, 75);
         }
@@ -52,9 +84,14 @@ export const fieldUI = {
                 }
             }
         }
-        const labels = ['weather', 'terrain'].filter(kind => field?.[kind])
-            .map(kind => FIELD_NAMES[field[kind]] + ' · ' + field[kind + 'Turns'] + 'T');
+        const labels = [];
+        if (field?.weather) labels.push(FIELD_NAMES[field.weather] + ' · ' + field.weatherTurns + 'T');
+        if (field?.terrain) labels.push(FIELD_NAMES[field.terrain] + ' · ' + field.terrainTurns + 'T');
+        if (field?.trickRoomTurns > 0) labels.push('Espacio Raro · ' + field.trickRoomTurns + 'T');
+        if (field?.tailwindPlayerTurns > 0) labels.push('Viento Afín (tú) · ' + field.tailwindPlayerTurns + 'T');
+        if (field?.tailwindEnemyTurns > 0) labels.push('Viento Afín (rival) · ' + field.tailwindEnemyTurns + 'T');
         this.fieldBadge.setVisible(labels.length > 0);
         this.fieldLabel.setVisible(labels.length > 0).setText(labels.join('\n'));
+        this.fieldBadge.height = 22 + labels.length * 18;
     }
 };
