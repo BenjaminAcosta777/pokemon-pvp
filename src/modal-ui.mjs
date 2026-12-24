@@ -96,6 +96,10 @@ export const modalUI = {
         if (!modal) return;
         this.modal = null;
         if (modal.caret) this.tweens.killTweensOf(modal.caret);
+        if (modal.hiddenInput) {
+            modal.hiddenInput.remove();
+            modal.hiddenInput = null;
+        }
         for (const element of modal.elements) {
             if (element?.destroy) element.destroy();
         }
@@ -144,6 +148,7 @@ export const modalUI = {
     handleModalKey(event) {
         const modal = this.modal;
         if (!modal) return false;
+        if (modal.hiddenInput) return false; // el input HTML maneja el teclado (incluye móvil)
         if (event.key === 'Escape') {
             event.preventDefault();
             this.closeModal();
@@ -239,7 +244,6 @@ export const modalUI = {
             fontSize: '13px', fontStyle: 'bold', color: '#ff9292'
         }).setDepth(MODAL_DEPTH.content);
         elements.push(modal.errorText);
-        field.on('pointerdown', () => {});
         this.addModalButton(elements, 360, 378, 210, 44, options.cancelLabel || 'CANCELAR', () => {
             this.closeModal();
             options.onCancel?.();
@@ -249,7 +253,28 @@ export const modalUI = {
             fontSize: '11px', color: '#7193a3'
         }).setDepth(MODAL_DEPTH.content));
         this.modal = modal;
+        const input = document.createElement('input');
+        input.type = modal.numeric ? 'number' : 'text';
+        input.value = modal.value;
+        input.maxLength = modal.maxLength;
+        input.setAttribute('autocomplete', 'off');
+        input.setAttribute('autocapitalize', 'off');
+        input.setAttribute('spellcheck', 'false');
+        Object.assign(input.style, { position: 'fixed', left: '50%', top: '20px', width: '1px', height: '1px', opacity: '0.01', border: '0', padding: '0', background: 'transparent', color: 'transparent', zIndex: '10000' });
+        document.body.appendChild(input);
+        modal.hiddenInput = input;
+        const focusInput = () => { try { input.focus({ preventScroll: true }); } catch { input.focus(); } };
+        field.on('pointerdown', focusInput);
+        input.addEventListener('input', () => {
+            modal.value = normalizeTextInput(input.value, { maxLength: modal.maxLength, numeric: modal.numeric === true });
+            this.refreshModal();
+        });
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') { e.preventDefault(); this.submitModal(); }
+            if (e.key === 'Escape') { e.preventDefault(); this.closeModal(); options.onCancel?.(); }
+        });
         this.refreshModal();
+        focusInput();
         if (this.motionEnabled()) {
             this.tweens.add({
                 targets: modal.caret, alpha: { from: 1, to: 0.15 },

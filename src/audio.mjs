@@ -52,6 +52,8 @@ export class GameAudio {
         this.mode = 'menu';
         this.context = null;
         this.voices = new Set();
+        this.musicAudio = null;
+        this.musicFileMode = null;
     }
     unlock() {
         if (!this.context) {
@@ -68,12 +70,17 @@ export class GameAudio {
             this.timer = setInterval(() => this.schedule(), 80);
         }
         if (this.context.state === 'suspended') this.context.resume().catch(() => {});
+        this.syncFileMusic();
     }
     applyVolumes() {
-        if (!this.context) return;
-        const now = this.context.currentTime;
-        this.musicBus.gain.setTargetAtTime(this.settings.muted ? 0 : this.settings.music * .38, now, .025);
-        this.fxBus.gain.setTargetAtTime(this.settings.muted ? 0 : this.settings.effects * .55, now, .025);
+        if (this.context) {
+            const now = this.context.currentTime;
+            this.musicBus.gain.setTargetAtTime(this.settings.muted || this.musicAudio ? 0 : this.settings.music * .38, now, .025);
+            this.fxBus.gain.setTargetAtTime(this.settings.muted ? 0 : this.settings.effects * .55, now, .025);
+        }
+        if (this.musicAudio) {
+            this.musicAudio.volume = this.settings.muted ? 0 : clamp(this.settings.music);
+        }
     }
     update(patch) {
         this.settings = { ...this.settings, ...patch };
@@ -96,6 +103,7 @@ export class GameAudio {
     }
     schedule() {
         if (!this.context || this.context.state !== 'running') return;
+        if (this.musicAudio) { this.step = 0; this.nextTime = this.context.currentTime + .1; return; }
         const theme = this.mode === 'battle' ? (THEMES[this.settings.track] || THEMES.kanto) : THEMES[this.mode], ctx = this.context;
         if (this.nextTime < ctx.currentTime) this.nextTime = ctx.currentTime + .04;
         const beat = 60 / theme.bpm / 2;
@@ -124,6 +132,32 @@ export class GameAudio {
             this.nextTime = this.context.currentTime + .04;
         }
     }
+    syncFileMusic() {
+        const AudioCtor = globalThis.Audio;
+        if (typeof AudioCtor !== 'function') return;
+        const file = this.mode === 'battle' ? 'audio/battle.mp3' : 'audio/menu.mp3';
+        if (this.musicFileMode === file && this.musicAudio) {
+            this.applyVolumes();
+            if (!this.settings.muted) this.musicAudio.play().catch(() => {});
+            return;
+        }
+        if (this.musicAudio) { try { this.musicAudio.pause(); } catch {} this.musicAudio = null; }
+        this.musicFileMode = file;
+        const audio = new AudioCtor(file);
+        audio.loop = true;
+        audio.preload = 'auto';
+        audio.volume = this.settings.muted ? 0 : clamp(this.settings.music);
+        this.musicAudio = audio;
+        // if file fails to load/play, fall back to synth
+        audio.addEventListener('error', () => {
+            if (this.musicAudio === audio) { this.musicAudio = null; this.musicFileMode = null; this.applyVolumes(); }
+        }, { once: true });
+        audio.play().catch(() => {
+            // autoplay blocked or missing file -> synth fallback
+            if (this.musicAudio === audio) { this.musicAudio = null; this.musicFileMode = null; this.applyVolumes(); }
+        });
+        this.applyVolumes();
+    }
     setMode(mode) {
         if (!THEMES[mode] || mode === this.mode) return;
         this.mode = mode;
@@ -133,6 +167,7 @@ export class GameAudio {
             this.step = 0;
             this.nextTime = this.context.currentTime + .04;
         }
+        this.syncFileMusic();
     }
     effect(name) {
         if (!this.context || this.context.state !== 'running' || this.settings.muted || !this.settings.effects) return;
@@ -149,6 +184,7 @@ export class GameAudio {
     }
     dispose() {
         clearInterval(this.timer);
+        if (this.musicAudio) { try { this.musicAudio.pause(); } catch {} this.musicAudio = null; }
         this.context?.close().catch(() => {});
         this.context = null;
     }
