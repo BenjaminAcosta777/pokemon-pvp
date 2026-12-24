@@ -1,17 +1,19 @@
 import { MOVIMIENTOS } from './data/moves.js';
 import { getBuild } from './data/customization.mjs';
 
+const DEFAULT_ONLINE_URL = 'wss://pokemon-pvp-17e7.onrender.com';
+
 const onlineUrl = () => {
     const saved = localStorage.getItem('pokemon-pvp-online-url');
     if (globalThis.__ONLINE_URL__) return globalThis.__ONLINE_URL__;
     if (saved) return saved;
     const loc = globalThis.location;
-    if (!loc?.hostname) return 'ws://127.0.0.1:8787';
+    if (!loc?.hostname) return DEFAULT_ONLINE_URL;
     const proto = loc.protocol === 'https:' ? 'wss:' : 'ws:';
     // Si la web se sirve desde el mismo servidor (cloud), usa el mismo host/puerto.
     if (loc.port && loc.port !== '5173' && loc.port !== '4173') return `${proto}//${loc.host}`;
     if (!loc.port || loc.port === '80' || loc.port === '443') return `${proto}//${loc.host}`;
-    return `${proto}//${loc.hostname}:8787`;
+    return DEFAULT_ONLINE_URL;
 };
 
 export const onlineUI = {
