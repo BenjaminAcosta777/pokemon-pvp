@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Pokemon PvP</string>
+    <string name="title_activity_main">Pokemon PvP</string>
+    <string name="package_name">com.benjaminacosta.pokemonpvp</string>
+    <string name="custom_url_scheme">com.benjaminacosta.pokemonpvp</string>
+</resources>
